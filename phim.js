@@ -679,7 +679,7 @@ function layout(cast){
   hs.forEach((k,i)=>out[k]=hs.length===1?640:190+i*(end-190)/(hs.length-1));
   return out;
 }
-const SAMPLE=()=>({voices:{b:'TE6-01',m:'Trúc Ly',d:'Minh Đức',v:'TE6-02',c:'Adam bựa'},scenes:[
+const SAMPLE=()=>({voices:{b:'TE6-01',m:'Trúc Ly',d:'Minh Đức',v:'TE3-03',c:'Adam bựa'},scenes:[
  {bg:'road',cast:['b'],lines:[L('b','A ha! Điểm mười môn toán! Mình phải chạy về khoe bố mẹ mới được.','show')]},
  {bg:'yard',cast:['b','v'],lines:[L('v','','sleep'),L('b','Vện ơi! Anh về rồi đây!','wave'),L('v','','cheer'),L('b','Từ từ thôi nào, nhột quá!','hug')]},
  {bg:'kitchen',cast:['m','b'],lines:[L('m','Phải nấu nhanh kẻo con trai về lại kêu đói.','cook'),L('b','Mẹ ơi! Con được điểm mười môn toán đấy!','run'),L('m','Trời ơi, con mẹ giỏi quá! Mẹ đang nấu món con thích đây.','cheer')]},
@@ -688,7 +688,8 @@ const SAMPLE=()=>({voices:{b:'TE6-01',m:'Trúc Ly',d:'Minh Đức',v:'TE6-02',c:
 let doc;
 try{doc=JSON.parse(localStorage.getItem('phim-kich-ban'))}catch(e){}
 if(!doc||!Array.isArray(doc.scenes))doc=SAMPLE();
-doc.voices={b:'TE6-01',m:'Trúc Ly',d:'Minh Đức',v:'TE6-02',c:'Adam bựa',...doc.voices};
+doc.voices={b:'TE6-01',m:'Trúc Ly',d:'Minh Đức',v:'TE3-03',c:'Adam bựa',...doc.voices};
+if(!doc.vven){if(doc.voices.v==='TE6-02')doc.voices.v='TE3-03';doc.vven=1}
 for(const sc of doc.scenes){sc.cast=sc.cast.filter(k=>NAMES[k]);sc.lines=sc.lines.filter(l=>NAMES[l.who])}
 const store=()=>{try{localStorage.setItem('phim-kich-ban',JSON.stringify(doc))}catch(e){}};
 
