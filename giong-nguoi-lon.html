@@ -1,0 +1,615 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giọng người lớn theo độ tuổi</title>
+<style>
+:root{color-scheme:dark;--bg:#111a2b;--panel:#1a2740;--border:#485974;--text:#eef6ff;--muted:#bfcde1;--green:#a3ecd9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 system-ui,sans-serif}main{max-width:74rem;margin:auto;padding:1.25rem}nav,.chips{display:flex;gap:.5rem;flex-wrap:wrap}nav>* ,.chips a{border:1px solid var(--border);border-radius:.55rem;padding:.4rem .65rem}a{color:var(--green);text-underline-offset:.18em}.chips a{text-decoration:none}.chips a:hover{background:var(--panel)}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;margin-bottom:.65rem}h2{margin:1.6rem 0 .3rem}.intro,#count,.meta,.why,.total,footer{color:var(--muted)}.intro{max-width:70ch;margin-top:.25rem}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.7rem;margin-top:1rem}label{display:flex;flex-direction:column;gap:.35rem}input,select{width:100%;padding:.6rem;border:1px solid var(--border);border-radius:.5rem;background:var(--panel);font:inherit;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}article,.empty{border:1px solid var(--border);border-radius:.7rem;background:var(--panel);min-width:0;padding:.85rem}article:target{outline:2px solid var(--green)}article h3,article p{margin:.25rem 0 .5rem}audio{width:100%;margin:.3rem 0}.meta,.why,.total{font-size:.9rem}.meta strong{color:var(--green)}details{margin:.35rem 0;cursor:pointer}footer{margin-top:1.5rem}section,article{scroll-margin-top:1rem}[hidden]{display:none!important}@media(max-width:720px){.filters{grid-template-columns:repeat(2,1fr)}.query{grid-column:1/-1}}
+</style></head><body><main>
+<nav aria-label="Các kho giọng"><a href="index.html">Kho báu của Cường</a><a href="vbee.html">Kho VB</a><a href="vieneu-v4.html">Kho V4</a><a href="giong-viet.html#giong-tre-em">Giọng trẻ em</a><span aria-current="page">Giọng người lớn theo tuổi</span></nav>
+<h1>Giọng người lớn theo độ tuổi</h1>
+<p class="intro">Xếp theo <strong>độ tuổi gợi cảm giác khi dùng cho nhân vật</strong>, dựa vào nhịp đọc, khoảng nghỉ và âm sắc của mẫu. Đây không phải tuổi thật của người thu. Các tệp âm thanh cũ giữ nguyên.</p>
+<div class="chips" aria-label="Nhảy tới nhóm"><a href="#18-30">18–30 tuổi</a><a href="#30-50">30–50 tuổi</a><a href="#50-70">50–70 tuổi</a><a href="#tren-70">Trên 70 tuổi</a></div>
+<div class="filters"><label class="query">Tìm theo tên hoặc mã<input id="query" type="search" placeholder="Ví dụ: Hải Đăng, V4T-02"></label>
+<label>Tuổi vai diễn<select id="age"><option value="">Tất cả</option><option value="18–30">18–30 tuổi</option><option value="30–50">30–50 tuổi</option><option value="50–70">50–70 tuổi</option><option value="70+">Trên 70 tuổi</option><option>Chưa rõ</option></select></label>
+<label>Nguồn<select id="source"><option value="">Tất cả</option><option value="VB">Nhóm VB</option><option value="V3">Nhóm V3</option><option value="V4">Nhóm V4</option></select></label>
+<label>Loại mẫu<select id="kind"><option value="">Cả gốc và thay thế</option><option value="main">Giọng gốc / có sẵn</option><option value="alt">Chỉ bản thay thế</option></select></label></div>
+<p id="count" aria-live="polite"></p><section id="18-30" data-group="18–30"><h2>18–30 tuổi <span class="total"></span></h2><p class="intro">Chất giọng trẻ: sáng, linh hoạt, nhịp vừa đến nhanh.</p><div class="grid"><article id="V4-22" data-age="18–30" data-source="V4" data-kind="main" data-search="Trí Phương V4-22  ">
+ <p class="meta"><strong>V4-22</strong> · Mẫu gốc</p><h3>Trí Phương</h3>
+ <audio controls preload="none" src="audio-v4/22.mp3" aria-label="Nghe Trí Phương"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/22.mp3" download>Tải MP3</a></article><article id="VB-18" data-age="18–30" data-source="VB" data-kind="main" data-search="Giọng Tin Tức Nam chuẩn VB-18  ">
+ <p class="meta"><strong>VB-18</strong> · Mẫu gốc</p><h3>Giọng Tin Tức Nam chuẩn</h3>
+ <audio controls preload="none" src="audio/18.mp3" aria-label="Nghe Giọng Tin Tức Nam chuẩn"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/18.mp3" download>Tải MP3</a></article><article id="VB-12" data-age="18–30" data-source="VB" data-kind="main" data-search="Pro Trainer VB-12  ">
+ <p class="meta"><strong>VB-12</strong> · Mẫu gốc</p><h3>Pro Trainer</h3>
+ <audio controls preload="none" src="audio/12.mp3" aria-label="Nghe Pro Trainer"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/12.mp3" download>Tải MP3</a></article><article id="V4-10" data-age="18–30" data-source="V4" data-kind="main" data-search="Nhỏ Ngọt Ngào V4-10  ">
+ <p class="meta"><strong>V4-10</strong> · Mẫu gốc</p><h3>Nhỏ Ngọt Ngào</h3>
+ <audio controls preload="none" src="audio-v4/10.mp3" aria-label="Nghe Nhỏ Ngọt Ngào"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/10.mp3" download>Tải MP3</a></article><article id="VB-17" data-age="18–30" data-source="VB" data-kind="main" data-search="Mr CU VB-17  ">
+ <p class="meta"><strong>VB-17</strong> · Mẫu gốc</p><h3>Mr CU</h3>
+ <audio controls preload="none" src="audio/17.mp3" aria-label="Nghe Mr CU"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/17.mp3" download>Tải MP3</a></article><article id="V4-36" data-age="18–30" data-source="V4" data-kind="main" data-search="Anh Khang V4-36  ">
+ <p class="meta"><strong>V4-36</strong> · Mẫu gốc</p><h3>Anh Khang</h3>
+ <audio controls preload="none" src="audio-v4/36.mp3" aria-label="Nghe Anh Khang"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/36.mp3" download>Tải MP3</a></article><article id="VN-05" data-age="18–30" data-source="V3" data-kind="main" data-search="Hải Đăng VN-05 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-05</strong> · Giọng có sẵn</p><h3>Hải Đăng</h3>
+ <audio controls preload="none" src="audio-viet/VN-05.mp3" aria-label="Nghe Hải Đăng"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-viet/VN-05.mp3" download>Tải MP3</a></article><article id="VN-02" data-age="18–30" data-source="V3" data-kind="main" data-search="Trúc Ly VN-02 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-02</strong> · Giọng có sẵn</p><h3>Trúc Ly</h3>
+ <audio controls preload="none" src="audio-viet/VN-02.mp3" aria-label="Nghe Trúc Ly"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-viet/VN-02.mp3" download>Tải MP3</a></article><article id="V4-16" data-age="18–30" data-source="V4" data-kind="main" data-search="Ngọc Tuấn V4-16  ">
+ <p class="meta"><strong>V4-16</strong> · Mẫu gốc</p><h3>Ngọc Tuấn</h3>
+ <audio controls preload="none" src="audio-v4/16.mp3" aria-label="Nghe Ngọc Tuấn"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/16.mp3" download>Tải MP3</a></article><article id="V4-43" data-age="18–30" data-source="V4" data-kind="main" data-search="Tú Khai V4-43  ">
+ <p class="meta"><strong>V4-43</strong> · Mẫu gốc</p><h3>Tú Khai</h3>
+ <audio controls preload="none" src="audio-v4/43.mp3" aria-label="Nghe Tú Khai"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/43.mp3" download>Tải MP3</a></article><article id="VB-05" data-age="18–30" data-source="VB" data-kind="main" data-search="MR CU VB-05  ">
+ <p class="meta"><strong>VB-05</strong> · Mẫu gốc</p><h3>MR CU</h3>
+ <audio controls preload="none" src="audio/05.mp3" aria-label="Nghe MR CU"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/05.mp3" download>Tải MP3</a></article><article id="V4-15" data-age="18–30" data-source="V4" data-kind="main" data-search="Thái Duy Bình V4-15  ">
+ <p class="meta"><strong>V4-15</strong> · Mẫu gốc</p><h3>Thái Duy Bình</h3>
+ <audio controls preload="none" src="audio-v4/15.mp3" aria-label="Nghe Thái Duy Bình"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/15.mp3" download>Tải MP3</a></article><article id="V4-32" data-age="18–30" data-source="V4" data-kind="main" data-search="Nam Nũng Nịu V4-32  ">
+ <p class="meta"><strong>V4-32</strong> · Mẫu gốc</p><h3>Nam Nũng Nịu</h3>
+ <audio controls preload="none" src="audio-v4/32.mp3" aria-label="Nghe Nam Nũng Nịu"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/32.mp3" download>Tải MP3</a></article><article id="VB-03" data-age="18–30" data-source="VB" data-kind="main" data-search="Phóng viên Nam VB-03  ">
+ <p class="meta"><strong>VB-03</strong> · Mẫu gốc</p><h3>Phóng viên Nam</h3>
+ <audio controls preload="none" src="audio/03.mp3" aria-label="Nghe Phóng viên Nam"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/03.mp3" download>Tải MP3</a></article><article id="V4-02" data-age="18–30" data-source="V4" data-kind="main" data-search="Hải Đăng V4-02  ">
+ <p class="meta"><strong>V4-02</strong> · Mẫu gốc</p><h3>Hải Đăng</h3>
+ <audio controls preload="none" src="audio-v4/02.mp3" aria-label="Nghe Hải Đăng"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/02.mp3" download>Tải MP3</a></article><article id="VB-09" data-age="18–30" data-source="VB" data-kind="main" data-search="Tuấn Anh News VB-09  ">
+ <p class="meta"><strong>VB-09</strong> · Mẫu gốc</p><h3>Tuấn Anh News</h3>
+ <audio controls preload="none" src="audio/09.mp3" aria-label="Nghe Tuấn Anh News"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/09.mp3" download>Tải MP3</a></article><article id="VB-24" data-age="18–30" data-source="VB" data-kind="main" data-search="Mona Phạm Thanh Thuỳ 3773 VB-24  ">
+ <p class="meta"><strong>VB-24</strong> · Mẫu gốc</p><h3>Mona Phạm Thanh Thuỳ 3773</h3>
+ <audio controls preload="none" src="audio/24.mp3" aria-label="Nghe Mona Phạm Thanh Thuỳ 3773"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/24.mp3" download>Tải MP3</a></article><article id="VB-28" data-age="18–30" data-source="VB" data-kind="main" data-search="HN Anh Tú VB-28  ">
+ <p class="meta"><strong>VB-28</strong> · Mẫu gốc</p><h3>HN Anh Tú</h3>
+ <audio controls preload="none" src="audio/28.mp3" aria-label="Nghe HN Anh Tú"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio/28.mp3" download>Tải MP3</a></article><article id="V4-17" data-age="18–30" data-source="V4" data-kind="main" data-search="Bình Bon V4-17  ">
+ <p class="meta"><strong>V4-17</strong> · Mẫu gốc</p><h3>Bình Bon</h3>
+ <audio controls preload="none" src="audio-v4/17.mp3" aria-label="Nghe Bình Bon"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/17.mp3" download>Tải MP3</a></article><article id="V4-06" data-age="18–30" data-source="V4" data-kind="main" data-search="Đăng Quân V4-06  ">
+ <p class="meta"><strong>V4-06</strong> · Mẫu gốc</p><h3>Đăng Quân</h3>
+ <audio controls preload="none" src="audio-v4/06.mp3" aria-label="Nghe Đăng Quân"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><a href="audio-v4/06.mp3" download>Tải MP3</a></article><article id="V4T-22" data-age="18–30" data-source="V4" data-kind="alt" data-search="Trí Phương · Bản thay thế V4T-22  ">
+ <p class="meta"><strong>V4T-22</strong> · Bản thay thế</p><h3>Trí Phương · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/22.mp3" aria-label="Nghe Trí Phương · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/22-moi.mp3"></audio></details><a href="audio-v4-thay-the/22.mp3" download>Tải MP3</a></article><article id="VBT-20" data-age="18–30" data-source="VB" data-kind="alt" data-search="Bố Ủn Tin Tức · Bản thay thế VBT-20  ">
+ <p class="meta"><strong>VBT-20</strong> · Bản thay thế</p><h3>Bố Ủn Tin Tức · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/20.mp3" aria-label="Nghe Bố Ủn Tin Tức · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/20.mp3"></audio></details><a href="audio-alt/20.mp3" download>Tải MP3</a></article><article id="V4T-10" data-age="18–30" data-source="V4" data-kind="alt" data-search="Nhỏ Ngọt Ngào · Bản thay thế V4T-10  ">
+ <p class="meta"><strong>V4T-10</strong> · Bản thay thế</p><h3>Nhỏ Ngọt Ngào · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/10.mp3" aria-label="Nghe Nhỏ Ngọt Ngào · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/10-moi.mp3"></audio></details><a href="audio-v4-thay-the/10.mp3" download>Tải MP3</a></article><article id="VBT-17" data-age="18–30" data-source="VB" data-kind="alt" data-search="Mr CU · Bản thay thế VBT-17  ">
+ <p class="meta"><strong>VBT-17</strong> · Bản thay thế</p><h3>Mr CU · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/17.mp3" aria-label="Nghe Mr CU · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/17.mp3"></audio></details><a href="audio-alt/17.mp3" download>Tải MP3</a></article><article id="V4T-17" data-age="18–30" data-source="V4" data-kind="alt" data-search="Bình Bon · Bản thay thế V4T-17  ">
+ <p class="meta"><strong>V4T-17</strong> · Bản thay thế</p><h3>Bình Bon · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/17.mp3" aria-label="Nghe Bình Bon · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/17-moi.mp3"></audio></details><a href="audio-v4-thay-the/17.mp3" download>Tải MP3</a></article><article id="VBT-09" data-age="18–30" data-source="VB" data-kind="alt" data-search="Tuấn Anh News · Bản thay thế VBT-09  ">
+ <p class="meta"><strong>VBT-09</strong> · Bản thay thế</p><h3>Tuấn Anh News · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/09.mp3" aria-label="Nghe Tuấn Anh News · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/09.mp3"></audio></details><a href="audio-alt/09.mp3" download>Tải MP3</a></article><article id="V4T-36" data-age="18–30" data-source="V4" data-kind="alt" data-search="Anh Khang · Bản thay thế V4T-36  ">
+ <p class="meta"><strong>V4T-36</strong> · Bản thay thế</p><h3>Anh Khang · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/36.mp3" aria-label="Nghe Anh Khang · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/36-moi.mp3"></audio></details><a href="audio-v4-thay-the/36.mp3" download>Tải MP3</a></article><article id="VBT-03" data-age="18–30" data-source="VB" data-kind="alt" data-search="Phóng viên Nam · Bản thay thế VBT-03  ">
+ <p class="meta"><strong>VBT-03</strong> · Bản thay thế</p><h3>Phóng viên Nam · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/03.mp3" aria-label="Nghe Phóng viên Nam · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/03.mp3"></audio></details><a href="audio-alt/03.mp3" download>Tải MP3</a></article><article id="V4T-02" data-age="18–30" data-source="V4" data-kind="alt" data-search="Hải Đăng · Bản thay thế V4T-02  ">
+ <p class="meta"><strong>V4T-02</strong> · Bản thay thế</p><h3>Hải Đăng · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/02.mp3" aria-label="Nghe Hải Đăng · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/02-moi.mp3"></audio></details><a href="audio-v4-thay-the/02.mp3" download>Tải MP3</a></article><article id="VBT-12" data-age="18–30" data-source="VB" data-kind="alt" data-search="Pro Trainer · Bản thay thế VBT-12  ">
+ <p class="meta"><strong>VBT-12</strong> · Bản thay thế</p><h3>Pro Trainer · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/12.mp3" aria-label="Nghe Pro Trainer · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/12.mp3"></audio></details><a href="audio-alt/12.mp3" download>Tải MP3</a></article><article id="V4T-46" data-age="18–30" data-source="V4" data-kind="alt" data-search="Tuấn Duy · Bản thay thế V4T-46  ">
+ <p class="meta"><strong>V4T-46</strong> · Bản thay thế</p><h3>Tuấn Duy · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/46.mp3" aria-label="Nghe Tuấn Duy · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/46-moi.mp3"></audio></details><a href="audio-v4-thay-the/46.mp3" download>Tải MP3</a></article><article id="V4T-42" data-age="18–30" data-source="V4" data-kind="alt" data-search="Trân Ngọc Hà · Bản thay thế V4T-42  ">
+ <p class="meta"><strong>V4T-42</strong> · Bản thay thế</p><h3>Trân Ngọc Hà · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/42.mp3" aria-label="Nghe Trân Ngọc Hà · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/42-moi.mp3"></audio></details><a href="audio-v4-thay-the/42.mp3" download>Tải MP3</a></article><article id="VBT-28" data-age="18–30" data-source="VB" data-kind="alt" data-search="HN Anh Tú · Bản thay thế VBT-28  ">
+ <p class="meta"><strong>VBT-28</strong> · Bản thay thế</p><h3>HN Anh Tú · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/28.mp3" aria-label="Nghe HN Anh Tú · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/28.mp3"></audio></details><a href="audio-alt/28.mp3" download>Tải MP3</a></article><article id="VBT-05" data-age="18–30" data-source="VB" data-kind="alt" data-search="MR CU · Bản thay thế VBT-05  ">
+ <p class="meta"><strong>VBT-05</strong> · Bản thay thế</p><h3>MR CU · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/05.mp3" aria-label="Nghe MR CU · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/05.mp3"></audio></details><a href="audio-alt/05.mp3" download>Tải MP3</a></article><article id="V4T-43" data-age="18–30" data-source="V4" data-kind="alt" data-search="Tú Khai · Bản thay thế V4T-43  ">
+ <p class="meta"><strong>V4T-43</strong> · Bản thay thế</p><h3>Tú Khai · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/43.mp3" aria-label="Nghe Tú Khai · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/43-moi.mp3"></audio></details><a href="audio-v4-thay-the/43.mp3" download>Tải MP3</a></article><article id="V4T-34" data-age="18–30" data-source="V4" data-kind="alt" data-search="Trâm Anh · Bản thay thế V4T-34  ">
+ <p class="meta"><strong>V4T-34</strong> · Bản thay thế</p><h3>Trâm Anh · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/34.mp3" aria-label="Nghe Trâm Anh · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/34-moi.mp3"></audio></details><a href="audio-v4-thay-the/34.mp3" download>Tải MP3</a></article><article id="V4T-48" data-age="18–30" data-source="V4" data-kind="alt" data-search="Anh Kiệt · Bản thay thế V4T-48  ">
+ <p class="meta"><strong>V4T-48</strong> · Bản thay thế</p><h3>Anh Kiệt · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/48.mp3" aria-label="Nghe Anh Kiệt · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/48-moi.mp3"></audio></details><a href="audio-v4-thay-the/48.mp3" download>Tải MP3</a></article><article id="V4T-16" data-age="18–30" data-source="V4" data-kind="alt" data-search="Ngọc Tuấn · Bản thay thế V4T-16  ">
+ <p class="meta"><strong>V4T-16</strong> · Bản thay thế</p><h3>Ngọc Tuấn · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/16.mp3" aria-label="Nghe Ngọc Tuấn · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/16-moi.mp3"></audio></details><a href="audio-v4-thay-the/16.mp3" download>Tải MP3</a></article><article id="V4T-07" data-age="18–30" data-source="V4" data-kind="alt" data-search="Mai Bé Phương · Bản thay thế V4T-07  ">
+ <p class="meta"><strong>V4T-07</strong> · Bản thay thế</p><h3>Mai Bé Phương · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/07.mp3" aria-label="Nghe Mai Bé Phương · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/07-moi.mp3"></audio></details><a href="audio-v4-thay-the/07.mp3" download>Tải MP3</a></article><article id="V4T-32" data-age="18–30" data-source="V4" data-kind="alt" data-search="Nam Nũng Nịu · Bản thay thế V4T-32  ">
+ <p class="meta"><strong>V4T-32</strong> · Bản thay thế</p><h3>Nam Nũng Nịu · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/32.mp3" aria-label="Nghe Nam Nũng Nịu · Bản thay thế"></audio>
+ <p class="why">Nhịp và âm sắc thiên về chất giọng trẻ, linh hoạt.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/32-moi.mp3"></audio></details><a href="audio-v4-thay-the/32.mp3" download>Tải MP3</a></article></div></section><section id="30-50" data-group="30–50"><h2>30–50 tuổi <span class="total"></span></h2><p class="intro">Chất giọng trưởng thành: vững, rõ, điềm đạm, nhịp vừa phải.</p><div class="grid"><article id="VN-19" data-age="30–50" data-source="V3" data-kind="main" data-search="Minh Triết VN-19 Phong cách tin tức Nam">
+ <p class="meta"><strong>VN-19</strong> · Giọng có sẵn</p><h3>Minh Triết</h3>
+ <audio controls preload="none" src="audio-viet/VN-19.mp3" aria-label="Nghe Minh Triết"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-19.mp3" download>Tải MP3</a></article><article id="VN-15" data-age="30–50" data-source="V3" data-kind="main" data-search="Thanh Bình VN-15 Phong cách kể chuyện Bắc">
+ <p class="meta"><strong>VN-15</strong> · Giọng có sẵn</p><h3>Thanh Bình</h3>
+ <audio controls preload="none" src="audio-viet/VN-15.mp3" aria-label="Nghe Thanh Bình"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-15.mp3" download>Tải MP3</a></article><article id="V4-49" data-age="30–50" data-source="V4" data-kind="main" data-search="Hoàng Long V4-49  ">
+ <p class="meta"><strong>V4-49</strong> · Mẫu gốc</p><h3>Hoàng Long</h3>
+ <audio controls preload="none" src="audio-v4/49.mp3" aria-label="Nghe Hoàng Long"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/49.mp3" download>Tải MP3</a></article><article id="VB-25" data-age="30–50" data-source="VB" data-kind="main" data-search="MR CU 3 VB-25  ">
+ <p class="meta"><strong>VB-25</strong> · Mẫu gốc</p><h3>MR CU 3</h3>
+ <audio controls preload="none" src="audio/25.mp3" aria-label="Nghe MR CU 3"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/25.mp3" download>Tải MP3</a></article><article id="V4-27" data-age="30–50" data-source="V4" data-kind="main" data-search="Trung Dũng V4-27  ">
+ <p class="meta"><strong>V4-27</strong> · Mẫu gốc</p><h3>Trung Dũng</h3>
+ <audio controls preload="none" src="audio-v4/27.mp3" aria-label="Nghe Trung Dũng"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/27.mp3" download>Tải MP3</a></article><article id="V4-46" data-age="30–50" data-source="V4" data-kind="main" data-search="Tuấn Duy V4-46  ">
+ <p class="meta"><strong>V4-46</strong> · Mẫu gốc</p><h3>Tuấn Duy</h3>
+ <audio controls preload="none" src="audio-v4/46.mp3" aria-label="Nghe Tuấn Duy"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/46.mp3" download>Tải MP3</a></article><article id="V4-14" data-age="30–50" data-source="V4" data-kind="main" data-search="Châu Thảo V4-14  ">
+ <p class="meta"><strong>V4-14</strong> · Mẫu gốc</p><h3>Châu Thảo</h3>
+ <audio controls preload="none" src="audio-v4/14.mp3" aria-label="Nghe Châu Thảo"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/14.mp3" download>Tải MP3</a></article><article id="VB-15" data-age="30–50" data-source="VB" data-kind="main" data-search="Quảng Cáo 02 VB-15  ">
+ <p class="meta"><strong>VB-15</strong> · Mẫu gốc</p><h3>Quảng Cáo 02</h3>
+ <audio controls preload="none" src="audio/15.mp3" aria-label="Nghe Quảng Cáo 02"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/15.mp3" download>Tải MP3</a></article><article id="VN-25" data-age="30–50" data-source="V3" data-kind="main" data-search="Quốc Tuấn VN-25 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-25</strong> · Giọng có sẵn</p><h3>Quốc Tuấn</h3>
+ <audio controls preload="none" src="audio-viet/VN-25.mp3" aria-label="Nghe Quốc Tuấn"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-25.mp3" download>Tải MP3</a></article><article id="V4-25" data-age="30–50" data-source="V4" data-kind="main" data-search="Hoàng Nam V4-25  ">
+ <p class="meta"><strong>V4-25</strong> · Mẫu gốc</p><h3>Hoàng Nam</h3>
+ <audio controls preload="none" src="audio-v4/25.mp3" aria-label="Nghe Hoàng Nam"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/25.mp3" download>Tải MP3</a></article><article id="V4-26" data-age="30–50" data-source="V4" data-kind="main" data-search="Vân Uyên V4-26  ">
+ <p class="meta"><strong>V4-26</strong> · Mẫu gốc</p><h3>Vân Uyên</h3>
+ <audio controls preload="none" src="audio-v4/26.mp3" aria-label="Nghe Vân Uyên"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/26.mp3" download>Tải MP3</a></article><article id="VN-24" data-age="30–50" data-source="V3" data-kind="main" data-search="Adam VN-24 Giọng đọc tự nhiên Nam">
+ <p class="meta"><strong>VN-24</strong> · Giọng có sẵn</p><h3>Adam</h3>
+ <audio controls preload="none" src="audio-viet/VN-24.mp3" aria-label="Nghe Adam"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-24.mp3" download>Tải MP3</a></article><article id="VN-17" data-age="30–50" data-source="V3" data-kind="main" data-search="Đoan Trang VN-17 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-17</strong> · Giọng có sẵn</p><h3>Đoan Trang</h3>
+ <audio controls preload="none" src="audio-viet/VN-17.mp3" aria-label="Nghe Đoan Trang"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-17.mp3" download>Tải MP3</a></article><article id="VB-21" data-age="30–50" data-source="VB" data-kind="main" data-search="HuiSheng VB-21  ">
+ <p class="meta"><strong>VB-21</strong> · Mẫu gốc</p><h3>HuiSheng</h3>
+ <audio controls preload="none" src="audio/21.mp3" aria-label="Nghe HuiSheng"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/21.mp3" download>Tải MP3</a></article><article id="V4-40" data-age="30–50" data-source="V4" data-kind="main" data-search="Kim Chi V4-40  ">
+ <p class="meta"><strong>V4-40</strong> · Mẫu gốc</p><h3>Kim Chi</h3>
+ <audio controls preload="none" src="audio-v4/40.mp3" aria-label="Nghe Kim Chi"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/40.mp3" download>Tải MP3</a></article><article id="VB-22" data-age="30–50" data-source="VB" data-kind="main" data-search="Bảo Trung đọc truyện VB-22  ">
+ <p class="meta"><strong>VB-22</strong> · Mẫu gốc</p><h3>Bảo Trung đọc truyện</h3>
+ <audio controls preload="none" src="audio/22.mp3" aria-label="Nghe Bảo Trung đọc truyện"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/22.mp3" download>Tải MP3</a></article><article id="V4-42" data-age="30–50" data-source="V4" data-kind="main" data-search="Trân Ngọc Hà V4-42  ">
+ <p class="meta"><strong>V4-42</strong> · Mẫu gốc</p><h3>Trân Ngọc Hà</h3>
+ <audio controls preload="none" src="audio-v4/42.mp3" aria-label="Nghe Trân Ngọc Hà"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/42.mp3" download>Tải MP3</a></article><article id="VN-12" data-age="30–50" data-source="V3" data-kind="main" data-search="Phạm Tuyên VN-12 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-12</strong> · Giọng có sẵn</p><h3>Phạm Tuyên</h3>
+ <audio controls preload="none" src="audio-viet/VN-12.mp3" aria-label="Nghe Phạm Tuyên"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-12.mp3" download>Tải MP3</a></article><article id="VN-04" data-age="30–50" data-source="V3" data-kind="main" data-search="Mai Anh VN-04 Phong cách tin tức Bắc">
+ <p class="meta"><strong>VN-04</strong> · Giọng có sẵn</p><h3>Mai Anh</h3>
+ <audio controls preload="none" src="audio-viet/VN-04.mp3" aria-label="Nghe Mai Anh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-04.mp3" download>Tải MP3</a></article><article id="VB-20" data-age="30–50" data-source="VB" data-kind="main" data-search="Bố Ủn Tin Tức VB-20  ">
+ <p class="meta"><strong>VB-20</strong> · Mẫu gốc</p><h3>Bố Ủn Tin Tức</h3>
+ <audio controls preload="none" src="audio/20.mp3" aria-label="Nghe Bố Ủn Tin Tức"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/20.mp3" download>Tải MP3</a></article><article id="VN-01" data-age="30–50" data-source="V3" data-kind="main" data-search="Adam bựa VN-01 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-01</strong> · Giọng có sẵn</p><h3>Adam bựa</h3>
+ <audio controls preload="none" src="audio-viet/VN-01.mp3" aria-label="Nghe Adam bựa"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-01.mp3" download>Tải MP3</a></article><article id="VB-14" data-age="30–50" data-source="VB" data-kind="main" data-search="Vy quảng cáo VB-14  ">
+ <p class="meta"><strong>VB-14</strong> · Mẫu gốc</p><h3>Vy quảng cáo</h3>
+ <audio controls preload="none" src="audio/14.mp3" aria-label="Nghe Vy quảng cáo"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/14.mp3" download>Tải MP3</a></article><article id="V4-48" data-age="30–50" data-source="V4" data-kind="main" data-search="Anh Kiệt V4-48  ">
+ <p class="meta"><strong>V4-48</strong> · Mẫu gốc</p><h3>Anh Kiệt</h3>
+ <audio controls preload="none" src="audio-v4/48.mp3" aria-label="Nghe Anh Kiệt"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/48.mp3" download>Tải MP3</a></article><article id="VB-13" data-age="30–50" data-source="VB" data-kind="main" data-search="HN Bảo Trung VB-13  ">
+ <p class="meta"><strong>VB-13</strong> · Mẫu gốc</p><h3>HN Bảo Trung</h3>
+ <audio controls preload="none" src="audio/13.mp3" aria-label="Nghe HN Bảo Trung"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/13.mp3" download>Tải MP3</a></article><article id="VB-23" data-age="30–50" data-source="VB" data-kind="main" data-search="Hồng Hoàn Kiếm VB-23  ">
+ <p class="meta"><strong>VB-23</strong> · Mẫu gốc</p><h3>Hồng Hoàn Kiếm</h3>
+ <audio controls preload="none" src="audio/23.mp3" aria-label="Nghe Hồng Hoàn Kiếm"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/23.mp3" download>Tải MP3</a></article><article id="V4-11" data-age="30–50" data-source="V4" data-kind="main" data-search="Tưởng Vy V4-11  ">
+ <p class="meta"><strong>V4-11</strong> · Mẫu gốc</p><h3>Tưởng Vy</h3>
+ <audio controls preload="none" src="audio-v4/11.mp3" aria-label="Nghe Tưởng Vy"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/11.mp3" download>Tải MP3</a></article><article id="VB-38" data-age="30–50" data-source="VB" data-kind="main" data-search="HN - Mạnh Dũng VB-38  ">
+ <p class="meta"><strong>VB-38</strong> · Mẫu gốc</p><h3>HN - Mạnh Dũng</h3>
+ <audio controls preload="none" src="audio/38.mp3" aria-label="Nghe HN - Mạnh Dũng"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/38.mp3" download>Tải MP3</a></article><article id="VB-10" data-age="30–50" data-source="VB" data-kind="main" data-search="Hạnh Quang VB-10  ">
+ <p class="meta"><strong>VB-10</strong> · Mẫu gốc</p><h3>Hạnh Quang</h3>
+ <audio controls preload="none" src="audio/10.mp3" aria-label="Nghe Hạnh Quang"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/10.mp3" download>Tải MP3</a></article><article id="VB-07" data-age="30–50" data-source="VB" data-kind="main" data-search="Tuệ Giác VB-07  ">
+ <p class="meta"><strong>VB-07</strong> · Mẫu gốc</p><h3>Tuệ Giác</h3>
+ <audio controls preload="none" src="audio/07.mp3" aria-label="Nghe Tuệ Giác"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/07.mp3" download>Tải MP3</a></article><article id="VB-16" data-age="30–50" data-source="VB" data-kind="main" data-search="Nam Nhẹ nhàng Ấm áp VB-16  ">
+ <p class="meta"><strong>VB-16</strong> · Mẫu gốc</p><h3>Nam Nhẹ nhàng Ấm áp</h3>
+ <audio controls preload="none" src="audio/16.mp3" aria-label="Nghe Nam Nhẹ nhàng Ấm áp"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/16.mp3" download>Tải MP3</a></article><article id="VB-31" data-age="30–50" data-source="VB" data-kind="main" data-search="HN - Ngọc Huyền VB-31  ">
+ <p class="meta"><strong>VB-31</strong> · Mẫu gốc</p><h3>HN - Ngọc Huyền</h3>
+ <audio controls preload="none" src="audio/31.mp3" aria-label="Nghe HN - Ngọc Huyền"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/31.mp3" download>Tải MP3</a></article><article id="V4-31" data-age="30–50" data-source="V4" data-kind="main" data-search="Mai Phương V4-31  ">
+ <p class="meta"><strong>V4-31</strong> · Mẫu gốc</p><h3>Mai Phương</h3>
+ <audio controls preload="none" src="audio-v4/31.mp3" aria-label="Nghe Mai Phương"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/31.mp3" download>Tải MP3</a></article><article id="V4-05" data-age="30–50" data-source="V4" data-kind="main" data-search="Nhật Phong V4-05  ">
+ <p class="meta"><strong>V4-05</strong> · Mẫu gốc</p><h3>Nhật Phong</h3>
+ <audio controls preload="none" src="audio-v4/05.mp3" aria-label="Nghe Nhật Phong"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/05.mp3" download>Tải MP3</a></article><article id="VN-06" data-age="30–50" data-source="V3" data-kind="main" data-search="Thùy Dung VN-06 Phong cách tin tức Nam">
+ <p class="meta"><strong>VN-06</strong> · Giọng có sẵn</p><h3>Thùy Dung</h3>
+ <audio controls preload="none" src="audio-viet/VN-06.mp3" aria-label="Nghe Thùy Dung"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-06.mp3" download>Tải MP3</a></article><article id="V4-01" data-age="30–50" data-source="V4" data-kind="main" data-search="Duyên Hà My V4-01  ">
+ <p class="meta"><strong>V4-01</strong> · Mẫu gốc</p><h3>Duyên Hà My</h3>
+ <audio controls preload="none" src="audio-v4/01.mp3" aria-label="Nghe Duyên Hà My"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/01.mp3" download>Tải MP3</a></article><article id="VB-30" data-age="30–50" data-source="VB" data-kind="main" data-search="Khánh Linh Đọc Tin VB-30  ">
+ <p class="meta"><strong>VB-30</strong> · Mẫu gốc</p><h3>Khánh Linh Đọc Tin</h3>
+ <audio controls preload="none" src="audio/30.mp3" aria-label="Nghe Khánh Linh Đọc Tin"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/30.mp3" download>Tải MP3</a></article><article id="VN-14" data-age="30–50" data-source="V3" data-kind="main" data-search="Xuân Vĩnh VN-14 Phong cách tự nhiên Bắc">
+ <p class="meta"><strong>VN-14</strong> · Giọng có sẵn</p><h3>Xuân Vĩnh</h3>
+ <audio controls preload="none" src="audio-viet/VN-14.mp3" aria-label="Nghe Xuân Vĩnh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-14.mp3" download>Tải MP3</a></article><article id="VN-08" data-age="30–50" data-source="V3" data-kind="main" data-search="Ngọc Huyền VN-08 Giọng đọc tự nhiên Bắc">
+ <p class="meta"><strong>VN-08</strong> · Giọng có sẵn</p><h3>Ngọc Huyền</h3>
+ <audio controls preload="none" src="audio-viet/VN-08.mp3" aria-label="Nghe Ngọc Huyền"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-08.mp3" download>Tải MP3</a></article><article id="V4-09" data-age="30–50" data-source="V4" data-kind="main" data-search="Thiện Minh V4-09  ">
+ <p class="meta"><strong>V4-09</strong> · Mẫu gốc</p><h3>Thiện Minh</h3>
+ <audio controls preload="none" src="audio-v4/09.mp3" aria-label="Nghe Thiện Minh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/09.mp3" download>Tải MP3</a></article><article id="VN-21" data-age="30–50" data-source="V3" data-kind="main" data-search="Quỳnh Anh VN-21 Phong cách đọc truyện Bắc">
+ <p class="meta"><strong>VN-21</strong> · Giọng có sẵn</p><h3>Quỳnh Anh</h3>
+ <audio controls preload="none" src="audio-viet/VN-21.mp3" aria-label="Nghe Quỳnh Anh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-21.mp3" download>Tải MP3</a></article><article id="V4-03" data-age="30–50" data-source="V4" data-kind="main" data-search="Adam Tốp Tốp V4-03  ">
+ <p class="meta"><strong>V4-03</strong> · Mẫu gốc</p><h3>Adam Tốp Tốp</h3>
+ <audio controls preload="none" src="audio-v4/03.mp3" aria-label="Nghe Adam Tốp Tốp"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/03.mp3" download>Tải MP3</a></article><article id="VN-16" data-age="30–50" data-source="V3" data-kind="main" data-search="Ngọc Linh VN-16 Phong cách kể chuyện Bắc">
+ <p class="meta"><strong>VN-16</strong> · Giọng có sẵn</p><h3>Ngọc Linh</h3>
+ <audio controls preload="none" src="audio-viet/VN-16.mp3" aria-label="Nghe Ngọc Linh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-16.mp3" download>Tải MP3</a></article><article id="VN-13" data-age="30–50" data-source="V3" data-kind="main" data-search="Thái Sơn VN-13 Phong cách kể chuyện Nam">
+ <p class="meta"><strong>VN-13</strong> · Giọng có sẵn</p><h3>Thái Sơn</h3>
+ <audio controls preload="none" src="audio-viet/VN-13.mp3" aria-label="Nghe Thái Sơn"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-13.mp3" download>Tải MP3</a></article><article id="VB-26" data-age="30–50" data-source="VB" data-kind="main" data-search="Biên tập viên Lê Vân VB-26  ">
+ <p class="meta"><strong>VB-26</strong> · Mẫu gốc</p><h3>Biên tập viên Lê Vân</h3>
+ <audio controls preload="none" src="audio/26.mp3" aria-label="Nghe Biên tập viên Lê Vân"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/26.mp3" download>Tải MP3</a></article><article id="V4-04" data-age="30–50" data-source="V4" data-kind="main" data-search="Minh Quân V4-04  ">
+ <p class="meta"><strong>V4-04</strong> · Mẫu gốc</p><h3>Minh Quân</h3>
+ <audio controls preload="none" src="audio-v4/04.mp3" aria-label="Nghe Minh Quân"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/04.mp3" download>Tải MP3</a></article><article id="V4-23" data-age="30–50" data-source="V4" data-kind="main" data-search="Adam V4-23  ">
+ <p class="meta"><strong>V4-23</strong> · Mẫu gốc</p><h3>Adam</h3>
+ <audio controls preload="none" src="audio-v4/23.mp3" aria-label="Nghe Adam"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/23.mp3" download>Tải MP3</a></article><article id="VB-35" data-age="30–50" data-source="VB" data-kind="main" data-search="SG - Tường Vy VB-35  ">
+ <p class="meta"><strong>VB-35</strong> · Mẫu gốc</p><h3>SG - Tường Vy</h3>
+ <audio controls preload="none" src="audio/35.mp3" aria-label="Nghe SG - Tường Vy"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/35.mp3" download>Tải MP3</a></article><article id="V4-24" data-age="30–50" data-source="V4" data-kind="main" data-search="Bảo Long V4-24  ">
+ <p class="meta"><strong>V4-24</strong> · Mẫu gốc</p><h3>Bảo Long</h3>
+ <audio controls preload="none" src="audio-v4/24.mp3" aria-label="Nghe Bảo Long"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/24.mp3" download>Tải MP3</a></article><article id="VB-29" data-age="30–50" data-source="VB" data-kind="main" data-search="Nguyễn Anh TTCUDV VB-29  ">
+ <p class="meta"><strong>VB-29</strong> · Mẫu gốc</p><h3>Nguyễn Anh TTCUDV</h3>
+ <audio controls preload="none" src="audio/29.mp3" aria-label="Nghe Nguyễn Anh TTCUDV"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/29.mp3" download>Tải MP3</a></article><article id="V4-08" data-age="30–50" data-source="V4" data-kind="main" data-search="Ban Mai V4-08  ">
+ <p class="meta"><strong>V4-08</strong> · Mẫu gốc</p><h3>Ban Mai</h3>
+ <audio controls preload="none" src="audio-v4/08.mp3" aria-label="Nghe Ban Mai"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/08.mp3" download>Tải MP3</a></article><article id="VB-02" data-age="30–50" data-source="VB" data-kind="main" data-search="Ngạn Kể Chuyện VB-02  ">
+ <p class="meta"><strong>VB-02</strong> · Mẫu gốc</p><h3>Ngạn Kể Chuyện</h3>
+ <audio controls preload="none" src="audio/02.mp3" aria-label="Nghe Ngạn Kể Chuyện"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/02.mp3" download>Tải MP3</a></article><article id="V4-45" data-age="30–50" data-source="V4" data-kind="main" data-search="Sơn Tường V4-45  ">
+ <p class="meta"><strong>V4-45</strong> · Mẫu gốc</p><h3>Sơn Tường</h3>
+ <audio controls preload="none" src="audio-v4/45.mp3" aria-label="Nghe Sơn Tường"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/45.mp3" download>Tải MP3</a></article><article id="VN-10" data-age="30–50" data-source="V3" data-kind="main" data-search="Ngọc Trân VN-10 Phong cách tự nhiên Trung">
+ <p class="meta"><strong>VN-10</strong> · Giọng có sẵn</p><h3>Ngọc Trân</h3>
+ <audio controls preload="none" src="audio-viet/VN-10.mp3" aria-label="Nghe Ngọc Trân"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-10.mp3" download>Tải MP3</a></article><article id="VN-03" data-age="30–50" data-source="V3" data-kind="main" data-search="Thiện Minh VN-03 Phong cách kể chuyện Bắc">
+ <p class="meta"><strong>VN-03</strong> · Giọng có sẵn</p><h3>Thiện Minh</h3>
+ <audio controls preload="none" src="audio-viet/VN-03.mp3" aria-label="Nghe Thiện Minh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-03.mp3" download>Tải MP3</a></article><article id="VB-08" data-age="30–50" data-source="VB" data-kind="main" data-search="Duy Onyx VB-08  ">
+ <p class="meta"><strong>VB-08</strong> · Mẫu gốc</p><h3>Duy Onyx</h3>
+ <audio controls preload="none" src="audio/08.mp3" aria-label="Nghe Duy Onyx"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/08.mp3" download>Tải MP3</a></article><article id="V4-33" data-age="30–50" data-source="V4" data-kind="main" data-search="Thế Anh V4-33  ">
+ <p class="meta"><strong>V4-33</strong> · Mẫu gốc</p><h3>Thế Anh</h3>
+ <audio controls preload="none" src="audio-v4/33.mp3" aria-label="Nghe Thế Anh"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/33.mp3" download>Tải MP3</a></article><article id="V4-19" data-age="30–50" data-source="V4" data-kind="main" data-search="Bích Ngọc V4-19  ">
+ <p class="meta"><strong>V4-19</strong> · Mẫu gốc</p><h3>Bích Ngọc</h3>
+ <audio controls preload="none" src="audio-v4/19.mp3" aria-label="Nghe Bích Ngọc"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/19.mp3" download>Tải MP3</a></article><article id="VB-27" data-age="30–50" data-source="VB" data-kind="main" data-search="GP sách nói VB-27  ">
+ <p class="meta"><strong>VB-27</strong> · Mẫu gốc</p><h3>GP sách nói</h3>
+ <audio controls preload="none" src="audio/27.mp3" aria-label="Nghe GP sách nói"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/27.mp3" download>Tải MP3</a></article><article id="V4-50" data-age="30–50" data-source="V4" data-kind="main" data-search="Sơn Trần V4-50  ">
+ <p class="meta"><strong>V4-50</strong> · Mẫu gốc</p><h3>Sơn Trần</h3>
+ <audio controls preload="none" src="audio-v4/50.mp3" aria-label="Nghe Sơn Trần"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/50.mp3" download>Tải MP3</a></article><article id="VB-36" data-age="30–50" data-source="VB" data-kind="main" data-search="HN - Hà Chi VB-36  ">
+ <p class="meta"><strong>VB-36</strong> · Mẫu gốc</p><h3>HN - Hà Chi</h3>
+ <audio controls preload="none" src="audio/36.mp3" aria-label="Nghe HN - Hà Chi"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/36.mp3" download>Tải MP3</a></article><article id="V4-29" data-age="30–50" data-source="V4" data-kind="main" data-search="Ái Cúc V4-29  ">
+ <p class="meta"><strong>V4-29</strong> · Mẫu gốc</p><h3>Ái Cúc</h3>
+ <audio controls preload="none" src="audio-v4/29.mp3" aria-label="Nghe Ái Cúc"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/29.mp3" download>Tải MP3</a></article><article id="V4-39" data-age="30–50" data-source="V4" data-kind="main" data-search="Bảo Ngân V4-39  ">
+ <p class="meta"><strong>V4-39</strong> · Mẫu gốc</p><h3>Bảo Ngân</h3>
+ <audio controls preload="none" src="audio-v4/39.mp3" aria-label="Nghe Bảo Ngân"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/39.mp3" download>Tải MP3</a></article><article id="V4-13" data-age="30–50" data-source="V4" data-kind="main" data-search="Huyền My V4-13  ">
+ <p class="meta"><strong>V4-13</strong> · Mẫu gốc</p><h3>Huyền My</h3>
+ <audio controls preload="none" src="audio-v4/13.mp3" aria-label="Nghe Huyền My"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/13.mp3" download>Tải MP3</a></article><article id="VN-11" data-age="30–50" data-source="V3" data-kind="main" data-search="Minh Đức VN-11 Phong cách tin tức Bắc">
+ <p class="meta"><strong>VN-11</strong> · Giọng có sẵn</p><h3>Minh Đức</h3>
+ <audio controls preload="none" src="audio-viet/VN-11.mp3" aria-label="Nghe Minh Đức"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-viet/VN-11.mp3" download>Tải MP3</a></article><article id="V4-21" data-age="30–50" data-source="V4" data-kind="main" data-search="Adam kể chuyện V4-21  ">
+ <p class="meta"><strong>V4-21</strong> · Mẫu gốc</p><h3>Adam kể chuyện</h3>
+ <audio controls preload="none" src="audio-v4/21.mp3" aria-label="Nghe Adam kể chuyện"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/21.mp3" download>Tải MP3</a></article><article id="VB-01" data-age="30–50" data-source="VB" data-kind="main" data-search="Thiện Tâm VB-01  ">
+ <p class="meta"><strong>VB-01</strong> · Mẫu gốc</p><h3>Thiện Tâm</h3>
+ <audio controls preload="none" src="audio/01.mp3" aria-label="Nghe Thiện Tâm"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/01.mp3" download>Tải MP3</a></article><article id="VB-04" data-age="30–50" data-source="VB" data-kind="main" data-search="Nguyệt Nga Podcast VB-04  ">
+ <p class="meta"><strong>VB-04</strong> · Mẫu gốc</p><h3>Nguyệt Nga Podcast</h3>
+ <audio controls preload="none" src="audio/04.mp3" aria-label="Nghe Nguyệt Nga Podcast"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/04.mp3" download>Tải MP3</a></article><article id="VB-37" data-age="30–50" data-source="VB" data-kind="main" data-search="SG - Chí Đạt VB-37  ">
+ <p class="meta"><strong>VB-37</strong> · Mẫu gốc</p><h3>SG - Chí Đạt</h3>
+ <audio controls preload="none" src="audio/37.mp3" aria-label="Nghe SG - Chí Đạt"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/37.mp3" download>Tải MP3</a></article><article id="VB-06" data-age="30–50" data-source="VB" data-kind="main" data-search="Thắng Chuyên Nghiệp VB-06  ">
+ <p class="meta"><strong>VB-06</strong> · Mẫu gốc</p><h3>Thắng Chuyên Nghiệp</h3>
+ <audio controls preload="none" src="audio/06.mp3" aria-label="Nghe Thắng Chuyên Nghiệp"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio/06.mp3" download>Tải MP3</a></article><article id="V4-38" data-age="30–50" data-source="V4" data-kind="main" data-search="Anh Dũng V4-38  ">
+ <p class="meta"><strong>V4-38</strong> · Mẫu gốc</p><h3>Anh Dũng</h3>
+ <audio controls preload="none" src="audio-v4/38.mp3" aria-label="Nghe Anh Dũng"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/38.mp3" download>Tải MP3</a></article><article id="V4-18" data-age="30–50" data-source="V4" data-kind="main" data-search="Thiền Tâm Đức V4-18  ">
+ <p class="meta"><strong>V4-18</strong> · Mẫu gốc</p><h3>Thiền Tâm Đức</h3>
+ <audio controls preload="none" src="audio-v4/18.mp3" aria-label="Nghe Thiền Tâm Đức"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><a href="audio-v4/18.mp3" download>Tải MP3</a></article><article id="VBT-13" data-age="30–50" data-source="VB" data-kind="alt" data-search="HN Bảo Trung · Bản thay thế VBT-13  ">
+ <p class="meta"><strong>VBT-13</strong> · Bản thay thế</p><h3>HN Bảo Trung · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/13.mp3" aria-label="Nghe HN Bảo Trung · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/13.mp3"></audio></details><a href="audio-alt/13.mp3" download>Tải MP3</a></article><article id="VBT-29" data-age="30–50" data-source="VB" data-kind="alt" data-search="Nguyễn Anh TTCUDV · Bản thay thế VBT-29  ">
+ <p class="meta"><strong>VBT-29</strong> · Bản thay thế</p><h3>Nguyễn Anh TTCUDV · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/29.mp3" aria-label="Nghe Nguyễn Anh TTCUDV · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/29.mp3"></audio></details><a href="audio-alt/29.mp3" download>Tải MP3</a></article><article id="VBT-14" data-age="30–50" data-source="VB" data-kind="alt" data-search="Vy quảng cáo · Bản thay thế VBT-14  ">
+ <p class="meta"><strong>VBT-14</strong> · Bản thay thế</p><h3>Vy quảng cáo · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/14.mp3" aria-label="Nghe Vy quảng cáo · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/14.mp3"></audio></details><a href="audio-alt/14.mp3" download>Tải MP3</a></article><article id="VBT-08" data-age="30–50" data-source="VB" data-kind="alt" data-search="Duy Onyx · Bản thay thế VBT-08  ">
+ <p class="meta"><strong>VBT-08</strong> · Bản thay thế</p><h3>Duy Onyx · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/08.mp3" aria-label="Nghe Duy Onyx · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/08.mp3"></audio></details><a href="audio-alt/08.mp3" download>Tải MP3</a></article><article id="V4T-15" data-age="30–50" data-source="V4" data-kind="alt" data-search="Thái Duy Bình · Bản thay thế V4T-15  ">
+ <p class="meta"><strong>V4T-15</strong> · Bản thay thế</p><h3>Thái Duy Bình · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/15.mp3" aria-label="Nghe Thái Duy Bình · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/15-moi.mp3"></audio></details><a href="audio-v4-thay-the/15.mp3" download>Tải MP3</a></article><article id="VBT-18" data-age="30–50" data-source="VB" data-kind="alt" data-search="Giọng Tin Tức Nam chuẩn · Bản thay thế VBT-18  ">
+ <p class="meta"><strong>VBT-18</strong> · Bản thay thế</p><h3>Giọng Tin Tức Nam chuẩn · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/18.mp3" aria-label="Nghe Giọng Tin Tức Nam chuẩn · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/18.mp3"></audio></details><a href="audio-alt/18.mp3" download>Tải MP3</a></article><article id="V4T-23" data-age="30–50" data-source="V4" data-kind="alt" data-search="Adam · Bản thay thế V4T-23  ">
+ <p class="meta"><strong>V4T-23</strong> · Bản thay thế</p><h3>Adam · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/23.mp3" aria-label="Nghe Adam · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/23-moi.mp3"></audio></details><a href="audio-v4-thay-the/23.mp3" download>Tải MP3</a></article><article id="V4T-14" data-age="30–50" data-source="V4" data-kind="alt" data-search="Châu Thảo · Bản thay thế V4T-14  ">
+ <p class="meta"><strong>V4T-14</strong> · Bản thay thế</p><h3>Châu Thảo · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/14.mp3" aria-label="Nghe Châu Thảo · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/14-moi.mp3"></audio></details><a href="audio-v4-thay-the/14.mp3" download>Tải MP3</a></article><article id="V4T-06" data-age="30–50" data-source="V4" data-kind="alt" data-search="Đăng Quân · Bản thay thế V4T-06  ">
+ <p class="meta"><strong>V4T-06</strong> · Bản thay thế</p><h3>Đăng Quân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/06.mp3" aria-label="Nghe Đăng Quân · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/06-moi.mp3"></audio></details><a href="audio-v4-thay-the/06.mp3" download>Tải MP3</a></article><article id="V4T-21" data-age="30–50" data-source="V4" data-kind="alt" data-search="Adam kể chuyện · Bản thay thế V4T-21  ">
+ <p class="meta"><strong>V4T-21</strong> · Bản thay thế</p><h3>Adam kể chuyện · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/21.mp3" aria-label="Nghe Adam kể chuyện · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/21-moi.mp3"></audio></details><a href="audio-v4-thay-the/21.mp3" download>Tải MP3</a></article><article id="V4T-03" data-age="30–50" data-source="V4" data-kind="alt" data-search="Adam Tốp Tốp · Bản thay thế V4T-03  ">
+ <p class="meta"><strong>V4T-03</strong> · Bản thay thế</p><h3>Adam Tốp Tốp · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/03.mp3" aria-label="Nghe Adam Tốp Tốp · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/03-moi.mp3"></audio></details><a href="audio-v4-thay-the/03.mp3" download>Tải MP3</a></article><article id="VBT-38" data-age="30–50" data-source="VB" data-kind="alt" data-search="HN - Mạnh Dũng · Bản thay thế VBT-38  ">
+ <p class="meta"><strong>VBT-38</strong> · Bản thay thế</p><h3>HN - Mạnh Dũng · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/38.mp3" aria-label="Nghe HN - Mạnh Dũng · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/38.mp3"></audio></details><a href="audio-alt/38.mp3" download>Tải MP3</a></article><article id="V4T-09" data-age="30–50" data-source="V4" data-kind="alt" data-search="Thiện Minh · Bản thay thế V4T-09  ">
+ <p class="meta"><strong>V4T-09</strong> · Bản thay thế</p><h3>Thiện Minh · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/09.mp3" aria-label="Nghe Thiện Minh · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/09-moi.mp3"></audio></details><a href="audio-v4-thay-the/09.mp3" download>Tải MP3</a></article><article id="VBT-15" data-age="30–50" data-source="VB" data-kind="alt" data-search="Quảng Cáo 02 · Bản thay thế VBT-15  ">
+ <p class="meta"><strong>VBT-15</strong> · Bản thay thế</p><h3>Quảng Cáo 02 · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/15.mp3" aria-label="Nghe Quảng Cáo 02 · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/15.mp3"></audio></details><a href="audio-alt/15.mp3" download>Tải MP3</a></article><article id="V4T-40" data-age="30–50" data-source="V4" data-kind="alt" data-search="Kim Chi · Bản thay thế V4T-40  ">
+ <p class="meta"><strong>V4T-40</strong> · Bản thay thế</p><h3>Kim Chi · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/40.mp3" aria-label="Nghe Kim Chi · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/40-moi.mp3"></audio></details><a href="audio-v4-thay-the/40.mp3" download>Tải MP3</a></article><article id="VBT-16" data-age="30–50" data-source="VB" data-kind="alt" data-search="Nam Nhẹ nhàng Ấm áp · Bản thay thế VBT-16  ">
+ <p class="meta"><strong>VBT-16</strong> · Bản thay thế</p><h3>Nam Nhẹ nhàng Ấm áp · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/16.mp3" aria-label="Nghe Nam Nhẹ nhàng Ấm áp · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/16.mp3"></audio></details><a href="audio-alt/16.mp3" download>Tải MP3</a></article><article id="VBT-26" data-age="30–50" data-source="VB" data-kind="alt" data-search="Biên tập viên Lê Vân · Bản thay thế VBT-26  ">
+ <p class="meta"><strong>VBT-26</strong> · Bản thay thế</p><h3>Biên tập viên Lê Vân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/26.mp3" aria-label="Nghe Biên tập viên Lê Vân · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/26.mp3"></audio></details><a href="audio-alt/26.mp3" download>Tải MP3</a></article><article id="V4T-27" data-age="30–50" data-source="V4" data-kind="alt" data-search="Trung Dũng · Bản thay thế V4T-27  ">
+ <p class="meta"><strong>V4T-27</strong> · Bản thay thế</p><h3>Trung Dũng · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/27.mp3" aria-label="Nghe Trung Dũng · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/27-moi.mp3"></audio></details><a href="audio-v4-thay-the/27.mp3" download>Tải MP3</a></article><article id="VBT-25" data-age="30–50" data-source="VB" data-kind="alt" data-search="MR CU 3 · Bản thay thế VBT-25  ">
+ <p class="meta"><strong>VBT-25</strong> · Bản thay thế</p><h3>MR CU 3 · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/25.mp3" aria-label="Nghe MR CU 3 · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/25.mp3"></audio></details><a href="audio-alt/25.mp3" download>Tải MP3</a></article><article id="VBT-36" data-age="30–50" data-source="VB" data-kind="alt" data-search="HN - Hà Chi · Bản thay thế VBT-36  ">
+ <p class="meta"><strong>VBT-36</strong> · Bản thay thế</p><h3>HN - Hà Chi · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/36.mp3" aria-label="Nghe HN - Hà Chi · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/36.mp3"></audio></details><a href="audio-alt/36.mp3" download>Tải MP3</a></article><article id="V4T-49" data-age="30–50" data-source="V4" data-kind="alt" data-search="Hoàng Long · Bản thay thế V4T-49  ">
+ <p class="meta"><strong>V4T-49</strong> · Bản thay thế</p><h3>Hoàng Long · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/49.mp3" aria-label="Nghe Hoàng Long · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/49-moi.mp3"></audio></details><a href="audio-v4-thay-the/49.mp3" download>Tải MP3</a></article><article id="V4T-08" data-age="30–50" data-source="V4" data-kind="alt" data-search="Ban Mai · Bản thay thế V4T-08  ">
+ <p class="meta"><strong>V4T-08</strong> · Bản thay thế</p><h3>Ban Mai · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/08.mp3" aria-label="Nghe Ban Mai · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/08-moi.mp3"></audio></details><a href="audio-v4-thay-the/08.mp3" download>Tải MP3</a></article><article id="V4T-04" data-age="30–50" data-source="V4" data-kind="alt" data-search="Minh Quân · Bản thay thế V4T-04  ">
+ <p class="meta"><strong>V4T-04</strong> · Bản thay thế</p><h3>Minh Quân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/04.mp3" aria-label="Nghe Minh Quân · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/04-moi.mp3"></audio></details><a href="audio-v4-thay-the/04.mp3" download>Tải MP3</a></article><article id="V4T-38" data-age="30–50" data-source="V4" data-kind="alt" data-search="Anh Dũng · Bản thay thế V4T-38  ">
+ <p class="meta"><strong>V4T-38</strong> · Bản thay thế</p><h3>Anh Dũng · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/38.mp3" aria-label="Nghe Anh Dũng · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/38-moi.mp3"></audio></details><a href="audio-v4-thay-the/38.mp3" download>Tải MP3</a></article><article id="V4T-13" data-age="30–50" data-source="V4" data-kind="alt" data-search="Huyền My · Bản thay thế V4T-13  ">
+ <p class="meta"><strong>V4T-13</strong> · Bản thay thế</p><h3>Huyền My · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/13.mp3" aria-label="Nghe Huyền My · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/13-moi.mp3"></audio></details><a href="audio-v4-thay-the/13.mp3" download>Tải MP3</a></article><article id="VBT-23" data-age="30–50" data-source="VB" data-kind="alt" data-search="Hồng Hoàn Kiếm · Bản thay thế VBT-23  ">
+ <p class="meta"><strong>VBT-23</strong> · Bản thay thế</p><h3>Hồng Hoàn Kiếm · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/23.mp3" aria-label="Nghe Hồng Hoàn Kiếm · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/23.mp3"></audio></details><a href="audio-alt/23.mp3" download>Tải MP3</a></article><article id="V4T-25" data-age="30–50" data-source="V4" data-kind="alt" data-search="Hoàng Nam · Bản thay thế V4T-25  ">
+ <p class="meta"><strong>V4T-25</strong> · Bản thay thế</p><h3>Hoàng Nam · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/25.mp3" aria-label="Nghe Hoàng Nam · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/25-moi.mp3"></audio></details><a href="audio-v4-thay-the/25.mp3" download>Tải MP3</a></article><article id="V4T-31" data-age="30–50" data-source="V4" data-kind="alt" data-search="Mai Phương · Bản thay thế V4T-31  ">
+ <p class="meta"><strong>V4T-31</strong> · Bản thay thế</p><h3>Mai Phương · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/31.mp3" aria-label="Nghe Mai Phương · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/31-moi.mp3"></audio></details><a href="audio-v4-thay-the/31.mp3" download>Tải MP3</a></article><article id="V4T-50" data-age="30–50" data-source="V4" data-kind="alt" data-search="Sơn Trần · Bản thay thế V4T-50  ">
+ <p class="meta"><strong>V4T-50</strong> · Bản thay thế</p><h3>Sơn Trần · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/50.mp3" aria-label="Nghe Sơn Trần · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/50-moi.mp3"></audio></details><a href="audio-v4-thay-the/50.mp3" download>Tải MP3</a></article><article id="V4T-26" data-age="30–50" data-source="V4" data-kind="alt" data-search="Vân Uyên · Bản thay thế V4T-26  ">
+ <p class="meta"><strong>V4T-26</strong> · Bản thay thế</p><h3>Vân Uyên · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/26.mp3" aria-label="Nghe Vân Uyên · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/26-moi.mp3"></audio></details><a href="audio-v4-thay-the/26.mp3" download>Tải MP3</a></article><article id="V4T-41" data-age="30–50" data-source="V4" data-kind="alt" data-search="Anh Đạt · Bản thay thế V4T-41  ">
+ <p class="meta"><strong>V4T-41</strong> · Bản thay thế</p><h3>Anh Đạt · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/41.mp3" aria-label="Nghe Anh Đạt · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/41-moi.mp3"></audio></details><a href="audio-v4-thay-the/41.mp3" download>Tải MP3</a></article><article id="VBT-31" data-age="30–50" data-source="VB" data-kind="alt" data-search="HN - Ngọc Huyền · Bản thay thế VBT-31  ">
+ <p class="meta"><strong>VBT-31</strong> · Bản thay thế</p><h3>HN - Ngọc Huyền · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/31.mp3" aria-label="Nghe HN - Ngọc Huyền · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/31.mp3"></audio></details><a href="audio-alt/31.mp3" download>Tải MP3</a></article><article id="V4T-44" data-age="30–50" data-source="V4" data-kind="alt" data-search="Huy Lê · Bản thay thế V4T-44  ">
+ <p class="meta"><strong>V4T-44</strong> · Bản thay thế</p><h3>Huy Lê · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/44.mp3" aria-label="Nghe Huy Lê · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/44-moi.mp3"></audio></details><a href="audio-v4-thay-the/44.mp3" download>Tải MP3</a></article><article id="VBT-37" data-age="30–50" data-source="VB" data-kind="alt" data-search="SG - Chí Đạt · Bản thay thế VBT-37  ">
+ <p class="meta"><strong>VBT-37</strong> · Bản thay thế</p><h3>SG - Chí Đạt · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/37.mp3" aria-label="Nghe SG - Chí Đạt · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/37.mp3"></audio></details><a href="audio-alt/37.mp3" download>Tải MP3</a></article><article id="V4T-11" data-age="30–50" data-source="V4" data-kind="alt" data-search="Tưởng Vy · Bản thay thế V4T-11  ">
+ <p class="meta"><strong>V4T-11</strong> · Bản thay thế</p><h3>Tưởng Vy · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/11.mp3" aria-label="Nghe Tưởng Vy · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/11-moi.mp3"></audio></details><a href="audio-v4-thay-the/11.mp3" download>Tải MP3</a></article><article id="V4T-05" data-age="30–50" data-source="V4" data-kind="alt" data-search="Nhật Phong · Bản thay thế V4T-05  ">
+ <p class="meta"><strong>V4T-05</strong> · Bản thay thế</p><h3>Nhật Phong · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/05.mp3" aria-label="Nghe Nhật Phong · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/05-moi.mp3"></audio></details><a href="audio-v4-thay-the/05.mp3" download>Tải MP3</a></article><article id="VBT-32" data-age="30–50" data-source="VB" data-kind="alt" data-search="HN - Minh Quân · Bản thay thế VBT-32  ">
+ <p class="meta"><strong>VBT-32</strong> · Bản thay thế</p><h3>HN - Minh Quân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/32.mp3" aria-label="Nghe HN - Minh Quân · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/32.mp3"></audio></details><a href="audio-alt/32.mp3" download>Tải MP3</a></article><article id="VBT-21" data-age="30–50" data-source="VB" data-kind="alt" data-search="HuiSheng · Bản thay thế VBT-21  ">
+ <p class="meta"><strong>VBT-21</strong> · Bản thay thế</p><h3>HuiSheng · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/21.mp3" aria-label="Nghe HuiSheng · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/21.mp3"></audio></details><a href="audio-alt/21.mp3" download>Tải MP3</a></article><article id="VBT-02" data-age="30–50" data-source="VB" data-kind="alt" data-search="Ngạn Kể Chuyện · Bản thay thế VBT-02  ">
+ <p class="meta"><strong>VBT-02</strong> · Bản thay thế</p><h3>Ngạn Kể Chuyện · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/02.mp3" aria-label="Nghe Ngạn Kể Chuyện · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/02.mp3"></audio></details><a href="audio-alt/02.mp3" download>Tải MP3</a></article><article id="VBT-04" data-age="30–50" data-source="VB" data-kind="alt" data-search="Nguyệt Nga Podcast · Bản thay thế VBT-04  ">
+ <p class="meta"><strong>VBT-04</strong> · Bản thay thế</p><h3>Nguyệt Nga Podcast · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/04.mp3" aria-label="Nghe Nguyệt Nga Podcast · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/04.mp3"></audio></details><a href="audio-alt/04.mp3" download>Tải MP3</a></article><article id="V4T-19" data-age="30–50" data-source="V4" data-kind="alt" data-search="Bích Ngọc · Bản thay thế V4T-19  ">
+ <p class="meta"><strong>V4T-19</strong> · Bản thay thế</p><h3>Bích Ngọc · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/19.mp3" aria-label="Nghe Bích Ngọc · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/19-moi.mp3"></audio></details><a href="audio-v4-thay-the/19.mp3" download>Tải MP3</a></article><article id="VBT-11" data-age="30–50" data-source="VB" data-kind="alt" data-search="NoNa Phạm · Bản thay thế VBT-11  ">
+ <p class="meta"><strong>VBT-11</strong> · Bản thay thế</p><h3>NoNa Phạm · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/11.mp3" aria-label="Nghe NoNa Phạm · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/11.mp3"></audio></details><a href="audio-alt/11.mp3" download>Tải MP3</a></article><article id="V4T-39" data-age="30–50" data-source="V4" data-kind="alt" data-search="Bảo Ngân · Bản thay thế V4T-39  ">
+ <p class="meta"><strong>V4T-39</strong> · Bản thay thế</p><h3>Bảo Ngân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/39.mp3" aria-label="Nghe Bảo Ngân · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/39-moi.mp3"></audio></details><a href="audio-v4-thay-the/39.mp3" download>Tải MP3</a></article><article id="VBT-22" data-age="30–50" data-source="VB" data-kind="alt" data-search="Bảo Trung đọc truyện · Bản thay thế VBT-22  ">
+ <p class="meta"><strong>VBT-22</strong> · Bản thay thế</p><h3>Bảo Trung đọc truyện · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/22.mp3" aria-label="Nghe Bảo Trung đọc truyện · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/22.mp3"></audio></details><a href="audio-alt/22.mp3" download>Tải MP3</a></article><article id="VBT-19" data-age="30–50" data-source="VB" data-kind="alt" data-search="Lập Bia · Bản thay thế VBT-19  ">
+ <p class="meta"><strong>VBT-19</strong> · Bản thay thế</p><h3>Lập Bia · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/19.mp3" aria-label="Nghe Lập Bia · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/19.mp3"></audio></details><a href="audio-alt/19.mp3" download>Tải MP3</a></article><article id="V4T-45" data-age="30–50" data-source="V4" data-kind="alt" data-search="Sơn Tường · Bản thay thế V4T-45  ">
+ <p class="meta"><strong>V4T-45</strong> · Bản thay thế</p><h3>Sơn Tường · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/45.mp3" aria-label="Nghe Sơn Tường · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/45-moi.mp3"></audio></details><a href="audio-v4-thay-the/45.mp3" download>Tải MP3</a></article><article id="V4T-28" data-age="30–50" data-source="V4" data-kind="alt" data-search="Bảo Ngọc · Bản thay thế V4T-28  ">
+ <p class="meta"><strong>V4T-28</strong> · Bản thay thế</p><h3>Bảo Ngọc · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/28.mp3" aria-label="Nghe Bảo Ngọc · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/28-moi.mp3"></audio></details><a href="audio-v4-thay-the/28.mp3" download>Tải MP3</a></article><article id="V4T-29" data-age="30–50" data-source="V4" data-kind="alt" data-search="Ái Cúc · Bản thay thế V4T-29  ">
+ <p class="meta"><strong>V4T-29</strong> · Bản thay thế</p><h3>Ái Cúc · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/29.mp3" aria-label="Nghe Ái Cúc · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/29-moi.mp3"></audio></details><a href="audio-v4-thay-the/29.mp3" download>Tải MP3</a></article><article id="VBT-24" data-age="30–50" data-source="VB" data-kind="alt" data-search="Mona Phạm Thanh Thuỳ 3773 · Bản thay thế VBT-24  ">
+ <p class="meta"><strong>VBT-24</strong> · Bản thay thế</p><h3>Mona Phạm Thanh Thuỳ 3773 · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/24.mp3" aria-label="Nghe Mona Phạm Thanh Thuỳ 3773 · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/24.mp3"></audio></details><a href="audio-alt/24.mp3" download>Tải MP3</a></article><article id="VBT-27" data-age="30–50" data-source="VB" data-kind="alt" data-search="GP sách nói · Bản thay thế VBT-27  ">
+ <p class="meta"><strong>VBT-27</strong> · Bản thay thế</p><h3>GP sách nói · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/27.mp3" aria-label="Nghe GP sách nói · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/27.mp3"></audio></details><a href="audio-alt/27.mp3" download>Tải MP3</a></article><article id="V4T-12" data-age="30–50" data-source="V4" data-kind="alt" data-search="Ngọc Lan · Bản thay thế V4T-12  ">
+ <p class="meta"><strong>V4T-12</strong> · Bản thay thế</p><h3>Ngọc Lan · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/12.mp3" aria-label="Nghe Ngọc Lan · Bản thay thế"></audio>
+ <p class="why">Chất giọng tương đối ổn định hoặc chưa có dấu hiệu rõ để xếp sang vai trẻ hay lớn tuổi.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/12-moi.mp3"></audio></details><a href="audio-v4-thay-the/12.mp3" download>Tải MP3</a></article></div></section><section id="50-70" data-group="50–70"><h2>50–70 tuổi <span class="total"></span></h2><p class="intro">Chất giọng từng trải: nhịp chậm hơn, có khoảng nghỉ; có thể trầm hoặc hơi khàn.</p><div class="grid"><article id="V4-47" data-age="50–70" data-source="V4" data-kind="main" data-search="Hữu Phước V4-47  ">
+ <p class="meta"><strong>V4-47</strong> · Mẫu gốc</p><h3>Hữu Phước</h3>
+ <audio controls preload="none" src="audio-v4/47.mp3" aria-label="Nghe Hữu Phước"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/47.mp3" download>Tải MP3</a></article><article id="VB-32" data-age="50–70" data-source="VB" data-kind="main" data-search="HN - Minh Quân VB-32  ">
+ <p class="meta"><strong>VB-32</strong> · Mẫu gốc</p><h3>HN - Minh Quân</h3>
+ <audio controls preload="none" src="audio/32.mp3" aria-label="Nghe HN - Minh Quân"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio/32.mp3" download>Tải MP3</a></article><article id="VB-19" data-age="50–70" data-source="VB" data-kind="main" data-search="Lập Bia VB-19  ">
+ <p class="meta"><strong>VB-19</strong> · Mẫu gốc</p><h3>Lập Bia</h3>
+ <audio controls preload="none" src="audio/19.mp3" aria-label="Nghe Lập Bia"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio/19.mp3" download>Tải MP3</a></article><article id="V4-28" data-age="50–70" data-source="V4" data-kind="main" data-search="Bảo Ngọc V4-28  ">
+ <p class="meta"><strong>V4-28</strong> · Mẫu gốc</p><h3>Bảo Ngọc</h3>
+ <audio controls preload="none" src="audio-v4/28.mp3" aria-label="Nghe Bảo Ngọc"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/28.mp3" download>Tải MP3</a></article><article id="V4-41" data-age="50–70" data-source="V4" data-kind="main" data-search="Anh Đạt V4-41  ">
+ <p class="meta"><strong>V4-41</strong> · Mẫu gốc</p><h3>Anh Đạt</h3>
+ <audio controls preload="none" src="audio-v4/41.mp3" aria-label="Nghe Anh Đạt"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/41.mp3" download>Tải MP3</a></article><article id="V4-37" data-age="50–70" data-source="V4" data-kind="main" data-search="Thiện Nhân V4-37  ">
+ <p class="meta"><strong>V4-37</strong> · Mẫu gốc</p><h3>Thiện Nhân</h3>
+ <audio controls preload="none" src="audio-v4/37.mp3" aria-label="Nghe Thiện Nhân"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/37.mp3" download>Tải MP3</a></article><article id="VN-07" data-age="50–70" data-source="V3" data-kind="main" data-search="Thiền Tâm Đức VN-07 Phong cách kể chuyện Bắc">
+ <p class="meta"><strong>VN-07</strong> · Giọng có sẵn</p><h3>Thiền Tâm Đức</h3>
+ <audio controls preload="none" src="audio-viet/VN-07.mp3" aria-label="Nghe Thiền Tâm Đức"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-07.mp3" download>Tải MP3</a></article><article id="V4-44" data-age="50–70" data-source="V4" data-kind="main" data-search="Huy Lê V4-44  ">
+ <p class="meta"><strong>V4-44</strong> · Mẫu gốc</p><h3>Huy Lê</h3>
+ <audio controls preload="none" src="audio-v4/44.mp3" aria-label="Nghe Huy Lê"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/44.mp3" download>Tải MP3</a></article><article id="VN-22" data-age="50–70" data-source="V3" data-kind="main" data-search="Đức Trí VN-22 Phong cách đọc truyện Nam">
+ <p class="meta"><strong>VN-22</strong> · Giọng có sẵn</p><h3>Đức Trí</h3>
+ <audio controls preload="none" src="audio-viet/VN-22.mp3" aria-label="Nghe Đức Trí"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-22.mp3" download>Tải MP3</a></article><article id="VN-23" data-age="50–70" data-source="V3" data-kind="main" data-search="Kim Thanh VN-23 Phong cách đọc truyện Nam">
+ <p class="meta"><strong>VN-23</strong> · Giọng có sẵn</p><h3>Kim Thanh</h3>
+ <audio controls preload="none" src="audio-viet/VN-23.mp3" aria-label="Nghe Kim Thanh"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-23.mp3" download>Tải MP3</a></article><article id="VN-09" data-age="50–70" data-source="V3" data-kind="main" data-search="Quang Sơn VN-09 Phong cách tự nhiên Trung">
+ <p class="meta"><strong>VN-09</strong> · Giọng có sẵn</p><h3>Quang Sơn</h3>
+ <audio controls preload="none" src="audio-viet/VN-09.mp3" aria-label="Nghe Quang Sơn"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-09.mp3" download>Tải MP3</a></article><article id="VB-11" data-age="50–70" data-source="VB" data-kind="main" data-search="NoNa Phạm VB-11  ">
+ <p class="meta"><strong>VB-11</strong> · Mẫu gốc</p><h3>NoNa Phạm</h3>
+ <audio controls preload="none" src="audio/11.mp3" aria-label="Nghe NoNa Phạm"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio/11.mp3" download>Tải MP3</a></article><article id="VN-20" data-age="50–70" data-source="V3" data-kind="main" data-search="Mỹ Duyên VN-20 Phong cách đọc truyện Nam">
+ <p class="meta"><strong>VN-20</strong> · Giọng có sẵn</p><h3>Mỹ Duyên</h3>
+ <audio controls preload="none" src="audio-viet/VN-20.mp3" aria-label="Nghe Mỹ Duyên"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-20.mp3" download>Tải MP3</a></article><article id="VN-18" data-age="50–70" data-source="V3" data-kind="main" data-search="Thục Đoan VN-18 Phong cách kể chuyện Nam">
+ <p class="meta"><strong>VN-18</strong> · Giọng có sẵn</p><h3>Thục Đoan</h3>
+ <audio controls preload="none" src="audio-viet/VN-18.mp3" aria-label="Nghe Thục Đoan"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-viet/VN-18.mp3" download>Tải MP3</a></article><article id="V4-12" data-age="50–70" data-source="V4" data-kind="main" data-search="Ngọc Lan V4-12  ">
+ <p class="meta"><strong>V4-12</strong> · Mẫu gốc</p><h3>Ngọc Lan</h3>
+ <audio controls preload="none" src="audio-v4/12.mp3" aria-label="Nghe Ngọc Lan"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/12.mp3" download>Tải MP3</a></article><article id="V4-35" data-age="50–70" data-source="V4" data-kind="main" data-search="Bảo Khánh V4-35  ">
+ <p class="meta"><strong>V4-35</strong> · Mẫu gốc</p><h3>Bảo Khánh</h3>
+ <audio controls preload="none" src="audio-v4/35.mp3" aria-label="Nghe Bảo Khánh"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><a href="audio-v4/35.mp3" download>Tải MP3</a></article><article id="V4T-47" data-age="50–70" data-source="V4" data-kind="alt" data-search="Hữu Phước · Bản thay thế V4T-47  ">
+ <p class="meta"><strong>V4T-47</strong> · Bản thay thế</p><h3>Hữu Phước · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/47.mp3" aria-label="Nghe Hữu Phước · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/47-moi.mp3"></audio></details><a href="audio-v4-thay-the/47.mp3" download>Tải MP3</a></article><article id="VBT-01" data-age="50–70" data-source="VB" data-kind="alt" data-search="Thiện Tâm · Bản thay thế VBT-01  ">
+ <p class="meta"><strong>VBT-01</strong> · Bản thay thế</p><h3>Thiện Tâm · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/01.mp3" aria-label="Nghe Thiện Tâm · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/01.mp3"></audio></details><a href="audio-alt/01.mp3" download>Tải MP3</a></article><article id="VBT-10" data-age="50–70" data-source="VB" data-kind="alt" data-search="Hạnh Quang · Bản thay thế VBT-10  ">
+ <p class="meta"><strong>VBT-10</strong> · Bản thay thế</p><h3>Hạnh Quang · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/10.mp3" aria-label="Nghe Hạnh Quang · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/10.mp3"></audio></details><a href="audio-alt/10.mp3" download>Tải MP3</a></article><article id="V4T-18" data-age="50–70" data-source="V4" data-kind="alt" data-search="Thiền Tâm Đức · Bản thay thế V4T-18  ">
+ <p class="meta"><strong>V4T-18</strong> · Bản thay thế</p><h3>Thiền Tâm Đức · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/18.mp3" aria-label="Nghe Thiền Tâm Đức · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/18-moi.mp3"></audio></details><a href="audio-v4-thay-the/18.mp3" download>Tải MP3</a></article><article id="VBT-06" data-age="50–70" data-source="VB" data-kind="alt" data-search="Thắng Chuyên Nghiệp · Bản thay thế VBT-06  ">
+ <p class="meta"><strong>VBT-06</strong> · Bản thay thế</p><h3>Thắng Chuyên Nghiệp · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/06.mp3" aria-label="Nghe Thắng Chuyên Nghiệp · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/06.mp3"></audio></details><a href="audio-alt/06.mp3" download>Tải MP3</a></article><article id="V4T-37" data-age="50–70" data-source="V4" data-kind="alt" data-search="Thiện Nhân · Bản thay thế V4T-37  ">
+ <p class="meta"><strong>V4T-37</strong> · Bản thay thế</p><h3>Thiện Nhân · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/37.mp3" aria-label="Nghe Thiện Nhân · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/37-moi.mp3"></audio></details><a href="audio-v4-thay-the/37.mp3" download>Tải MP3</a></article><article id="V4T-01" data-age="50–70" data-source="V4" data-kind="alt" data-search="Duyên Hà My · Bản thay thế V4T-01  ">
+ <p class="meta"><strong>V4T-01</strong> · Bản thay thế</p><h3>Duyên Hà My · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/01.mp3" aria-label="Nghe Duyên Hà My · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/01-moi.mp3"></audio></details><a href="audio-v4-thay-the/01.mp3" download>Tải MP3</a></article><article id="V4T-35" data-age="50–70" data-source="V4" data-kind="alt" data-search="Bảo Khánh · Bản thay thế V4T-35  ">
+ <p class="meta"><strong>V4T-35</strong> · Bản thay thế</p><h3>Bảo Khánh · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/35.mp3" aria-label="Nghe Bảo Khánh · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/35-moi.mp3"></audio></details><a href="audio-v4-thay-the/35.mp3" download>Tải MP3</a></article><article id="VBT-07" data-age="50–70" data-source="VB" data-kind="alt" data-search="Tuệ Giác · Bản thay thế VBT-07  ">
+ <p class="meta"><strong>VBT-07</strong> · Bản thay thế</p><h3>Tuệ Giác · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/07.mp3" aria-label="Nghe Tuệ Giác · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/07.mp3"></audio></details><a href="audio-alt/07.mp3" download>Tải MP3</a></article><article id="V4T-33" data-age="50–70" data-source="V4" data-kind="alt" data-search="Thế Anh · Bản thay thế V4T-33  ">
+ <p class="meta"><strong>V4T-33</strong> · Bản thay thế</p><h3>Thế Anh · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/33.mp3" aria-label="Nghe Thế Anh · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/33-moi.mp3"></audio></details><a href="audio-v4-thay-the/33.mp3" download>Tải MP3</a></article><article id="V4T-24" data-age="50–70" data-source="V4" data-kind="alt" data-search="Bảo Long · Bản thay thế V4T-24  ">
+ <p class="meta"><strong>V4T-24</strong> · Bản thay thế</p><h3>Bảo Long · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/24.mp3" aria-label="Nghe Bảo Long · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/24-moi.mp3"></audio></details><a href="audio-v4-thay-the/24.mp3" download>Tải MP3</a></article><article id="VBT-35" data-age="50–70" data-source="VB" data-kind="alt" data-search="SG - Tường Vy · Bản thay thế VBT-35  ">
+ <p class="meta"><strong>VBT-35</strong> · Bản thay thế</p><h3>SG - Tường Vy · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/35.mp3" aria-label="Nghe SG - Tường Vy · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/35.mp3"></audio></details><a href="audio-alt/35.mp3" download>Tải MP3</a></article><article id="VBT-30" data-age="50–70" data-source="VB" data-kind="alt" data-search="Khánh Linh Đọc Tin · Bản thay thế VBT-30  ">
+ <p class="meta"><strong>VBT-30</strong> · Bản thay thế</p><h3>Khánh Linh Đọc Tin · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-alt/30.mp3" aria-label="Nghe Khánh Linh Đọc Tin · Bản thay thế"></audio>
+ <p class="why">Nhịp chậm hơn các mẫu cùng nguồn, có khoảng nghỉ hoặc sắc giọng ít đều hơn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-new/30.mp3"></audio></details><a href="audio-alt/30.mp3" download>Tải MP3</a></article></div></section><section id="tren-70" data-group="70+"><h2>Trên 70 tuổi</h2><p class="intro">Ưu tiên mẫu chậm, câu ngắn, hơi nhẹ và có khoảng nghỉ tự nhiên.</p><p class="empty">Kho hiện chưa có mẫu đủ dấu hiệu để xếp vào nhóm này. Nếu ông muốn nghe chất giọng từng trải nhất trong kho, thử <a href="#V4-47">Hữu Phước</a> và <a href="#V4-41">Anh Đạt</a> ở nhóm 50–70.</p></section><section id="chua-ro" data-group="Chưa rõ"><h2>Chưa xếp nhóm <span class="total"></span></h2><p class="intro">Chưa đủ dấu hiệu là chất giọng người lớn để xếp vào bốn nhóm. Các mẫu vẫn có thể nghe thử.</p><div class="grid"><article id="V4-20" data-age="Chưa rõ" data-source="V4" data-kind="main" data-search="My Méo V4-20  ">
+ <p class="meta"><strong>V4-20</strong> · Mẫu gốc</p><h3>My Méo</h3>
+ <audio controls preload="none" src="audio-v4/20.mp3" aria-label="Nghe My Méo"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><a href="audio-v4/20.mp3" download>Tải MP3</a></article><article id="V4-34" data-age="Chưa rõ" data-source="V4" data-kind="main" data-search="Trâm Anh V4-34  ">
+ <p class="meta"><strong>V4-34</strong> · Mẫu gốc</p><h3>Trâm Anh</h3>
+ <audio controls preload="none" src="audio-v4/34.mp3" aria-label="Nghe Trâm Anh"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><a href="audio-v4/34.mp3" download>Tải MP3</a></article><article id="V4-07" data-age="Chưa rõ" data-source="V4" data-kind="main" data-search="Mai Bé Phương V4-07  ">
+ <p class="meta"><strong>V4-07</strong> · Mẫu gốc</p><h3>Mai Bé Phương</h3>
+ <audio controls preload="none" src="audio-v4/07.mp3" aria-label="Nghe Mai Bé Phương"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><a href="audio-v4/07.mp3" download>Tải MP3</a></article><article id="V4-30" data-age="Chưa rõ" data-source="V4" data-kind="main" data-search="Linh Thi V4-30  ">
+ <p class="meta"><strong>V4-30</strong> · Mẫu gốc</p><h3>Linh Thi</h3>
+ <audio controls preload="none" src="audio-v4/30.mp3" aria-label="Nghe Linh Thi"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><a href="audio-v4/30.mp3" download>Tải MP3</a></article><article id="V4T-20" data-age="Chưa rõ" data-source="V4" data-kind="alt" data-search="My Méo · Bản thay thế V4T-20  ">
+ <p class="meta"><strong>V4T-20</strong> · Bản thay thế</p><h3>My Méo · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/20.mp3" aria-label="Nghe My Méo · Bản thay thế"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/20-moi.mp3"></audio></details><a href="audio-v4-thay-the/20.mp3" download>Tải MP3</a></article><article id="V4T-30" data-age="Chưa rõ" data-source="V4" data-kind="alt" data-search="Linh Thi · Bản thay thế V4T-30  ">
+ <p class="meta"><strong>V4T-30</strong> · Bản thay thế</p><h3>Linh Thi · Bản thay thế</h3>
+ <audio controls preload="none" src="audio-v4-thay-the/30.mp3" aria-label="Nghe Linh Thi · Bản thay thế"></audio>
+ <p class="why">Cao độ rất cao, chưa đủ căn cứ xếp vào vai người lớn.</p><details><summary>Nghe lời mới</summary><audio controls preload="none" src="audio-v4-thay-the/30-moi.mp3"></audio></details><a href="audio-v4-thay-the/30.mp3" download>Tải MP3</a></article></div></section>
+<footer>Nhịp nói chỉ là một dấu hiệu, không dùng riêng cao độ để đoán tuổi. <a href="https://pubmed.ncbi.nlm.nih.gov/16968663/">Nghiên cứu về cách người nghe cảm nhận tuổi qua giọng</a>.</footer></main>
+<script>
+const get=x=>document.getElementById(x), q=get('query'),a=get('age'),s=get('source'),k=get('kind'), cards=[...document.querySelectorAll('article')], groups=[...document.querySelectorAll('[data-group]')];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replaceAll('đ','d');
+function filter(){let count=0;let query=norm(q.value).trim().split(/\s+/).filter(Boolean);
+for(const c of cards){c.hidden=!(query.every(t=>norm(c.dataset.search).includes(t))&&(!a.value||a.value===c.dataset.age)&&(!s.value||s.value===c.dataset.source)&&(!k.value||k.value===c.dataset.kind));if(c.hidden)for(const m of c.querySelectorAll('audio'))m.pause();else count++}
+for(const g of groups){if(g.dataset.group==='70+'){g.hidden=Boolean(a.value&&a.value!=='70+');continue;}let n=g.querySelectorAll('article:not([hidden])').length;g.hidden=!n;g.querySelector('.total').textContent='· '+n+' mẫu'}
+get('count').textContent=count?count+' mẫu nghe thử':(a.value==='70+'?'Chưa có mẫu phù hợp.':'Không tìm thấy mẫu khớp bộ lọc.')}
+q.addEventListener('input',filter);[a,s,k].forEach(x=>x.addEventListener('change',filter));filter();
+document.addEventListener('play',e=>{for(const m of document.querySelectorAll('audio'))if(m!==e.target)m.pause()},true);
+</script><script src="tai-mp3.js"></script></body></html>

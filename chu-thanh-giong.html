@@ -1,0 +1,90 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chữ thành giọng nói · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px}
+label{display:block;margin:14px 0 6px}textarea,select{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:220px;resize:vertical}input[type=range]{width:100%}
+button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
+audio{width:100%;margin-top:16px}.small{color:#aab6cf;font-size:14px}
+</style></head><body><main>
+<p><a href="index.html">← Về kho giọng</a></p>
+<h1>Chữ thành giọng nói</h1>
+<div class="box">
+<p id="engine" class="small" role="status">Đang chuẩn bị bộ đọc…</p>
+<label for="text">Nhập hoặc dán chữ cần đọc</label>
+<textarea id="text" maxlength="20000" placeholder="Ví dụ: Chào cả nhà, hôm nay ông kể một câu chuyện."></textarea>
+<label for="file">Hoặc tải file chữ lên (.txt)</label>
+<input id="file" type="file" accept=".txt,text/plain">
+<label for="voice">Chọn giọng</label>
+<select id="voice">
+<optgroup label="Đọc ngay trên web · VAIS1000"><option value="vais:1">Nữ miền Bắc</option><option value="vais:0.88">Nữ miền Bắc, trầm</option><option value="vais:1.08">Nữ trẻ (chỉnh cao)</option><option value="vais:1.22">Bé gái (mô phỏng)</option></optgroup>
+</select>
+<button id="try" type="button">▶ Nghe thử giọng này</button>
+<label for="speed">Tốc độ đọc: <strong id="speedText">1x</strong></label>
+<input id="speed" type="range" min="0.6" max="1.6" step="0.05" value="1">
+<button id="go" type="button">Tạo giọng đọc</button> <button type="button" id="stop" hidden>Dừng</button><button id="save" type="button" hidden>Tải MP3</button>
+<p id="status" role="status"></p>
+<audio id="player" controls hidden></audio>
+</div>
+<p class="small">Muốn đọc bài báo trên mạng: mở bài, chép phần chữ rồi dán vào ô trên. Giọng máy tạo từ Piper VAIS1000, dữ liệu VAIS‑1000 của Truong Do (CC BY 4.0), các kiểu VAIS1000 khác là bản chỉnh cao độ; khi đăng công khai nhớ ghi nguồn này. Nhóm V3 dùng VieNeu‑TTS v3 Turbo và sea‑g2p (Apache 2.0).</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let worker,blob,url;
+const say=t=>$('status').textContent=t;
+$('speed').oninput=()=>$('speedText').textContent=$('speed').value+'x';
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const t=await f.text();$('text').value=t.slice(0,20000);say(t.length>20000?'File dài quá, chỉ lấy 20.000 chữ cái đầu.':'Đã nạp '+f.name)};
+// Mẫu nghe thử thu sẵn nên bấm là nghe được ngay.
+const SAMPLE={'1':'co','0.88':'tram','1.08':'tre','1.22':'be-gai'};
+const demo=new Audio();let v3={};
+function sampleUrl(){
+  const [kind,key]=$('voice').value.split(':');
+  if(kind==='v3')return key;
+  return 'tts/mau-'+SAMPLE[key]+'.mp3';
+}
+const hear=()=>{demo.src=sampleUrl();demo.play().catch(()=>say('Ông bấm "Nghe thử giọng này" nhé.'))};
+$('try').onclick=hear;
+$('voice').onchange=()=>{hear();$('player').pause();$('player').hidden=true;$('save').hidden=true;say('');start($('voice').value.startsWith('v3:')?'v3':'vais')};
+fetch('tts/giong.json').then(r=>r.json()).then(d=>{
+  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
+  const vais=$('voice').firstElementChild;
+  for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));
+  if(vais)$('voice').append(vais);
+  $('voice').selectedIndex=0;start('v3');
+}).catch(()=>say('Chưa nạp được danh sách giọng, ông tải lại trang.'));
+let wanted=false,busy=false,kindNow;
+function fail(m){say('Chưa tạo được giọng: '+m);$('engine').textContent='Bộ đọc chưa sẵn sàng. Bấm "Tạo giọng đọc" để thử lại.';wanted=false;busy=false;$('go').disabled=false;$('voice').disabled=false;$('stop').hidden=true;if(worker){worker.terminate();worker=null}}
+// Mỗi nhóm giọng có một bộ đọc riêng; chỉ giữ một bộ trong máy cho nhẹ.
+function start(kind){
+  if(worker&&kindNow===kind)return;
+  if(worker)worker.terminate();
+  kindNow=kind;$('engine').textContent='Đang chuẩn bị bộ đọc…';
+  worker=new Worker(kind==='v3'?'tts/v3worker.js':'tts/worker.js');worker.onerror=e=>fail(e.message||'trình duyệt chặn bộ đọc');
+  worker.onmessage=e=>{const d=e.data;
+    if(d.loading!=null)$('engine').textContent='Đang tải bộ đọc: '+d.loading+'% (lần đầu lâu hơn, ông cứ nhập chữ trong lúc chờ)';
+    if(d.loaded)$('engine').textContent='✅ Bộ đọc đã sẵn sàng.';
+    if(d.status&&wanted)say(d.status);if(d.error)fail(d.error);
+    if(d.blob){wanted=false;busy=false;blob=d.blob;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('player').src=url;$('player').hidden=false;$('save').hidden=false;$('go').disabled=false;$('voice').disabled=false;$('stop').hidden=true;say('Xong. Ông bấm nghe thử.')}};
+  worker.postMessage({preload:true});
+}
+$('go').onclick=()=>{
+  const text=$('text').value.trim();if(!/[\p{L}\p{N}]/u.test(text)){say('Ông nhập chữ trước đã.');return}
+  const [kind,key]=$('voice').value.split(':'),speed=+$('speed').value;
+  say('Đang tạo giọng…');$('stop').hidden=false;$('go').disabled=true;$('voice').disabled=true;$('save').hidden=true;$('player').hidden=true;
+  try{start(kind);wanted=true;busy=true;
+    worker.postMessage(kind==='v3'?{text,speed,voice:v3[$('voice').value]}:{text,speed,pitch:+key})}catch(err){fail(err.message)}
+};
+$('stop').onclick=()=>{
+  if(worker){worker.terminate();worker=null}
+  wanted=false;busy=false;$('go').disabled=false;$('voice').disabled=false;$('stop').hidden=true;say('Đã dừng.');
+  start(kindNow);
+};
+$('save').onclick=async()=>{
+  const d=window.claude&&window.claude.use&&await window.claude.use('downloads');
+  if(d){try{await d.save({filename:'giong-doc.mp3',data:blob})}catch(e){if(e.code!=='declined')say('Chưa tải được, ông bấm lại.')}return}
+  if(window.claude){say('Chỗ này không cho tải file. Ông mở trang trên trình duyệt máy tính nhé.');return}
+  const a=document.createElement('a');a.href=url;a.download='giong-doc.mp3';a.click();
+};
+</script></body></html>
