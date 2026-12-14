@@ -1,0 +1,4 @@
+Tiếng kêu ghi âm thật, giấy phép CC0 (dùng tự do).
+- ESC-50 (gốc Freesound, các đoạn CC0): https://github.com/karolpiczak/ESC-50 — 3-163459, 4-192236, 2-110011, 4-120160, 3-146965, 3-146972, 4-133047
+- Pet Decoder audio fixtures (Red Library, CC0): https://huggingface.co/datasets/petdecoder/pet-decoder-audio-fixtures
+- Kerzoven, "Cat Purr & Meow" (CC0): https://opengameart.org/content/cat-purr-meow
