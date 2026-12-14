@@ -10,6 +10,7 @@ button:disabled{opacity:.45;cursor:default}button.mini{padding:4px 9px;border-co
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .line{display:grid;grid-template-columns:96px 1fr 150px 140px auto;gap:6px;margin-top:8px}
 .line textarea{resize:vertical;min-height:38px}
+.line>.petsel{display:flex;flex-direction:column;gap:4px;min-width:0}.petsel select{width:100%}
 @media(max-width:620px){.line{grid-template-columns:1fr 1fr}.line>span{display:none}.line textarea{grid-column:1/-1;order:3}}
 select{max-width:100%;min-width:0}.box .bar>span{max-width:100%}textarea{max-width:100%}
 .cast label{margin-right:10px;white-space:nowrap}.small{color:#aab6cf;font-size:13px}
@@ -37,17 +38,19 @@ select{max-width:100%;min-width:0}.box .bar>span{max-width:100%}textarea{max-wid
 <label>Trang phục <select id="nvOutfit"><option value="">Mặc định</option><option value="collar">Sơ mi + quần</option><option value="tee">Áo phông + quần</option><option value="shorts">Áo phông + quần đùi</option><option value="suit">Vest, cà vạt</option><option value="aodai">Áo dài</option><option value="baba">Áo bà ba</option><option value="dress">Váy liền</option><option value="skirt">Áo + chân váy</option><option value="scarf">Đồng phục khăn quàng</option><option value="hoodie">Áo hoodie</option><option value="sport">Đồ thể thao</option><option value="overall">Quần yếm</option><option value="pyjama">Đồ ngủ</option><option value="blouse">Bác sĩ</option><option value="soldier">Bộ đội</option><option value="chef">Đầu bếp</option></select></label>
 <label>Da <select id="nvSkin"><option value="#ffd2ac">Sáng</option><option value="#ffe3cc">Trắng hồng</option><option value="#f8c89e">Hơi ngăm</option><option value="#d9a06f">Ngăm</option></select></label>
 <div class="bar"><label>Mặt <select id="nvFace"><option value="tron">Tròn</option><option value="bau">Bầu bĩnh</option><option value="dai">Dài</option><option value="vuong">Vuông chữ điền</option><option value="vline">Cằm nhọn</option></select></label><label>Mắt <select id="nvEyes"><option value="tron">Tròn</option><option value="to">To, long lanh</option><option value="nho">Nhỏ</option><option value="mimot">Một mí</option><option value="xech">Xếch</option></select></label><label>Mũi <select id="nvNose"><option value="nho">Nhỏ</option><option value="cao">Cao</option><option value="to">To</option><option value="hech">Hếch</option></select></label><label>Miệng <select id="nvMouth"><option value="vua">Vừa</option><option value="rong">Rộng</option><option value="nho">Chúm chím</option></select></label><label>Lông mày <select id="nvBrow"><option value="cong">Cong</option><option value="dam">Rậm</option><option value="ngang">Ngang</option><option value="manh">Mảnh</option></select></label><label><input type="checkbox" id="nvOld"> Nếp nhăn</label></div>
-<div class="bar"><label>Tóc <input type="color" id="nvHair" value="#2b1a15"></label><label>Áo <input type="color" id="nvShirt" value="#4d9fe0"></label><label id="nvPantsL">Quần/váy <input type="color" id="nvPants" value="#34496b"></label><label>Giày <input type="color" id="nvShoe" value="#6b3f28"></label></div>
+<div class="bar"><label>Tóc <input type="color" id="nvHair" value="#2b1a15"></label><label>Áo <input type="color" id="nvShirt" value="#4d9fe0"></label><label id="nvPantsL">Quần/váy <input type="color" id="nvPants" value="#34496b"></label><label>Kiểu giày <select id="nvShoeStyle"><option value="leather">Giày da</option><option value="sneaker">Giày thể thao</option><option value="sandal">Dép</option></select></label>
+<label>Giày <input type="color" id="nvShoe" value="#6b3f28"></label></div>
 <div class="bar"><label><input type="checkbox" id="nvGlasses"> Kính</label><label><input type="checkbox" id="nvBeard"> Râu</label><label>Mũ <select id="nvHat"><option value="">Không</option><option value="cap">Mũ lưỡi trai</option><option value="non">Nón lá</option><option value="helmet">Mũ bảo hiểm</option><option value="wool">Mũ len</option><option value="khan">Khăn đóng</option><option value="crown">Vương miện</option><option value="bow">Nơ cài đầu</option></select></label></div>
 <label>Giọng đọc <select id="nvVoice"></select></label>
 <div class="bar"><button id="nvSave">Lưu nhân vật</button><button id="nvNew" class="mini">Làm người khác</button></div>
 </div></div>
 <div id="nvList"></div>
 <p class="small">Lưu xong, nhân vật hiện ở dòng "Có mặt" của mỗi cảnh, và gọi đúng tên trong kịch bản dán. Nhân vật được lưu trên máy này.</p></details>
-<div class="box"><div class="bar">Giọng: <span>Phong <select id="v_b"></select></span><span>Mẹ <select id="v_m"></select></span><span>Bố <select id="v_d"></select></span></div></div>
+<div class="box"><div class="bar">Giọng: <span>Phong <select id="v_b"></select></span><span>Mẹ <select id="v_m"></select></span><span>Bố <select id="v_d"></select></span><span>Chó Vện <select id="v_v"></select></span><span>Mèo Mướp <select id="v_c"></select></span></div></div>
 
 <div id="scenes"></div>
 <div class="bar" style="margin-top:12px"><button id="addScene">+ Thêm cảnh</button><button id="sample" class="mini">Nạp truyện mẫu</button><button id="clear" class="mini">Xoá hết</button></div>
+<p class="small">Chó và mèo nói được với nhau: cảnh chỉ có thú thì nghe tiếng nói, cảnh có người thì chỉ nghe gâu gâu, meo meo. Tiếng kêu của chó mèo chọn theo tâm trạng: ghi thêm <b>vui, đói, hoảng sợ, buồn, cáu</b>, ví dụ <b>Mèo Mướp (đói)</b>. Muốn đổi thì ghi thêm "tiếng nói" hoặc "tiếng kêu", ví dụ <b>Chó Vện (Hỏi, tiếng nói): Mẹ nấu gì thế?</b></p>
 <p class="small">Kịch bản dán: ghi biểu cảm sau động tác, ví dụ <b>Mẹ (Vẫy tay, Cười híp mắt): Chào con!</b></p>
 <p class="small">Mỗi dòng là một lượt của một nhân vật. Để trống ô lời thì nhân vật chỉ làm động tác (khoảng 2,5 giây). Lần xem đầu web phải đọc từng câu nên hơi lâu; câu không đổi thì lần sau dùng lại. Lúc xuất video, web quay đúng theo thời gian thật, ông giữ nguyên trang này trên màn hình.</p>
 </main>
