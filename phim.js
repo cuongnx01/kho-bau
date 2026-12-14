@@ -1570,7 +1570,7 @@ function showVideo(v){
   if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);
   $('lastVideo').src=videoUrl;$('last').hidden=false;
   $('lastInfo').textContent='· '+new Date(v.time).toLocaleString('vi-VN')+' · '+(videoBlob.size/1048576).toFixed(1)+' MB';
-  $('save').hidden=false;$('save').textContent=/iPhone|iPad|Android/i.test(navigator.userAgent)?'Lưu vào máy':'Tải video';
+  $('save').hidden=false;$('save').textContent=/iPhone|iPad|Android/i.test(navigator.userAgent)?'⬇ Lưu video vào máy':'⬇ Tải video về';
 }
 async function keepVideo(blob,name,seconds,title){
   const v={data:await blob.arrayBuffer(),type:blob.type,name,seconds,title,time:Date.now()};

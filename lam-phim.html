@@ -14,15 +14,16 @@ button:disabled{opacity:.45;cursor:default}button.mini{padding:4px 9px;border-co
 @media(max-width:620px){.line{grid-template-columns:1fr 1fr}.line>span{display:none}.line textarea{grid-column:1/-1;order:3}}
 select{max-width:100%;min-width:0}.box .bar>span{max-width:100%}textarea{max-width:100%}
 .cast label{margin-right:10px;white-space:nowrap}.small{color:#aab6cf;font-size:13px}
+#save[hidden]{display:none!important}
 </style></head><body><main>
 <p><a href="index.html">← Về kho giọng</a></p>
 <h1>Làm phim hoạt hình</h1>
 <canvas id="cv" width="1280" height="720"></canvas>
 <div class="bar" style="margin-top:10px">
-<button id="play">▶ Xem thử</button><button id="make">🎬 Xuất video</button><button id="stop" disabled>Dừng</button><button id="save" hidden>Tải video</button>
+<button id="play">▶ Xem thử</button><button id="make">🎬 Xuất video</button><button id="stop" disabled>Dừng</button>
 <label><input type="checkbox" id="voice" checked> Giọng đọc</label><label><input type="checkbox" id="subs" checked> Phụ đề</label><label><input type="checkbox" id="music" checked> Nhạc nền</label>
 </div>
-<div id="last" class="box" hidden><strong>Video đang mở</strong> <span id="lastInfo" class="small"></span><video id="lastVideo" controls playsinline preload="metadata" style="width:100%;margin-top:8px;border-radius:8px;background:#000"></video><button id="up" hidden style="margin-top:8px">⬆ Đưa video này lên web</button></div>
+<div id="last" class="box" hidden><strong>Video đang mở</strong> <span id="lastInfo" class="small"></span><video id="lastVideo" controls playsinline preload="metadata" style="width:100%;margin-top:8px;border-radius:8px;background:#000"></video><button id="save" hidden style="display:block;width:100%;margin-top:8px;padding:12px;font-size:1.15em;font-weight:700">Tải video</button><button id="up" hidden style="margin-top:8px">⬆ Đưa video này lên web</button></div>
 <div id="libBox" class="box" hidden><strong>Video đã lưu trên web</strong> <span id="libInfo" class="small"></span><div id="lib"></div></div>
 <p id="status" role="status">Chọn cảnh, gõ lời thoại rồi bấm Xem thử.</p>
 <div class="box"><strong>Dán kịch bản</strong>
