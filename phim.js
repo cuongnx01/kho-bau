@@ -226,7 +226,7 @@ function person(who,x,gy,p,scale){
     stroke([[-24,sh+24],[-12,sh-2]],'#e8785e',5);stroke([[24,sh+24],[12,sh-2]],'#e8785e',5);for(const [dx,dy] of [[-20,110],[16,86],[8,140],[-8,60]])ell(dx,sh+dy,5,5,'#e8785e',0)}
   if(p.bag)for(const side of [-1,1])stroke([[side*26,sh],[side*30,sh+60]],'#237a6e',8);
   /* đầu */
-  c.save();headT();const lk=p.look*R*.13*(1-abs(tn))+tn*R*.36;
+  c.save();headT();const lk=p.look*R*.04;
   for(const side of [-1,1])if(!(abs(tn)>.3&&side*tn>0))ell(side*R*.99+lk*.3-tn*R*.1,hy+R*.06,R*.16,R*.22,s.skin);
   if(s.face==='vuong'){rr(-R*1.02,hy-R*1.02,R*2.04,R*2.1,R*.6,s.skin)}
   else if(s.face==='vline'){path([[-R,hy],[-R,hy-R*1.38,R,hy-R*1.38,R,hy],[R*.98,hy+R*.62,R*.34,hy+R*1.14,0,hy+R*1.16],[-R*.34,hy+R*1.14,-R*.98,hy+R*.62,-R,hy]]);c.closePath();fill(s.skin)}
@@ -554,20 +554,15 @@ function personBack(who,x,gy,p,scale){
 /* chọn góc theo hành động: trả về {view, turn, dy, gy, scale} */
 function viewOf(who,st,sc,speaking,t,act,active){
   const u=st.cur?t-st.cur.s:0,side=st.dir||1;
-  const to=(k,dir)=>k<.34?{view:'front',turn:dir*k/.34*.9}:k<.68?{view:'side',dir}:{view:'back'};
+  const to=(k,dir)=>k<.34?{view:'front'}:k<.68?{view:'side',dir}:{view:'back'};
   if(st.walking)return {view:'side',dir:side};
   if(active&&act==='walk')return {view:'side',dir:1,walking:1};
   /* trên đường phố trôi: một người đi thì ai đang đứng cũng bước cùng */
   if(sc.bg==='road'&&['idle','explain','laugh','wave','point'].includes(act)&&sc.events.some(e=>e.act==='walk'&&t>=e.s&&t<e.e))return {view:'side',dir:1,walking:1};
-  if(active&&act==='side')return u<.18?{view:'front',turn:side*u/.18*.9}:{view:'side',dir:side};
+  if(active&&act==='side')return {view:'side',dir:side};
   if(active&&act==='turnback')return to(cl(u/.5),side);
   if(st.cur&&act==='away'){const q=ease((u-.4)/2.2);return {...to(cl(u/.45),side),walking:u>.4&&u<2.6?1:0,far:q}}
-  /* vừa đi tới nơi: xoay dần lại phía người xem */
-  if(st.cur&&MOVE.includes(st.cur.act)&&u>=st.span&&u<st.span+.22)return {view:'front',turn:st.dir*(1-(u-st.span)/.22)*.9};
-  /* trò chuyện thì quay 3/4 vào nhau */
-  if(speaking){const mine=speaking.who===who,others=sc.cast.filter(k=>k!==who&&!PET(k)),o=mine?others.sort((a,b)=>Math.abs(layout(sc.cast)[a]-st.x)-Math.abs(layout(sc.cast)[b]-st.x))[0]:speaking.who;
-    if(o){const d=layout(sc.cast)[o]-st.x;if(Math.abs(d)>60)return {view:'front',turn:Math.sign(d)*.6*Math.min(ease((t-speaking.s)/.3),ease((speaking.e-t)/.3))}}}
-  return {view:'front',turn:0};
+  return {view:'front'};
 }
 
 /* ---------- chó Vện ---------- */
@@ -636,7 +631,8 @@ function dogHead(p){
     path([[14,8],[52,10],[50,14,jx+4,jy-4,jx,jy],[30,jy+4,14,jy,10,16]]);c.closePath();fill('#7c2b28',0);
     const jaw=()=>path([[6,17],[14,jy+1,30,jy+5,jx,jy],[jx+5,jy+3,jx+2,jy+10,jx-7,jy+11],[26,jy+14,8,31,2,22]]);
     jaw();c.fillStyle=CREAM;c.fill();c.strokeStyle=INK;c.lineWidth=2.8;c.stroke();
-    if(m>.3){const q=sin((p.t||0)*9),L=(m-.3)*22+8,
+    if(p.talk)oval(jx-10,jy-1,9,3+m*3,'#f4868c');
+    else if(m>.3){const q=sin((p.t||0)*9),L=(m-.3)*22+8,
         T=[[22,jy-6],[31,jy-4],[37,jy+1],[39+q,jy+L*.55+1],[39+q*2.2,jy+L+1]],W=[8,11,12,12.5,11];
       tube(T,W,'#a23f45',2);tube(T,W,'#f4868c');
       path([[29,jy-4],[37,jy-2,38+q,jy+3,39+q*1.8,jy+L-2]]);c.strokeStyle='#d8636b';c.lineWidth=1.8;c.stroke();
@@ -724,7 +720,7 @@ function dog(x,gy,p,scale){
   const lac=(m==='ask'?.3+.04*sin(t*3):m==='wink'?-.12:0)+nghi*.24+st*(.16+.05*sin(t*2.2))-(m==='cheer'?.1:0)-(m==='bark'?.14*abs(sin(t*9)):0);
 
   c.save();c.translate(N[0],N[1]);c.rotate(p.tilt+lac-run*.07*sin(2*PI*(U-.2)));
-  dogHead({q:name==='sua'?DMOOD.sua:q,mouth:p.mouth,happy:p.happy,blink:p.blink,paper:p.paper,dir:p.dir,t,ear:run*(.45+.4*sin(2*PI*(U-.7)))+p.dy*.004+sin(t*2.3)**20*.25});
+  dogHead({q:name==='sua'?DMOOD.sua:q,talk:p.talk,mouth:p.mouth,happy:p.happy,blink:p.blink,paper:p.paper,dir:p.dir,t,ear:run*(.45+.4*sin(2*PI*(U-.7)))+p.dy*.004+sin(t*2.3)**20*.25});
   c.restore();
   /* vòng cổ và thẻ tên */
   stroke([[N[0]-33,N[1]+7],[N[0]-24,N[1]+27,N[0]-5,N[1]+33,N[0]+9,N[1]+26]],INK,12);
@@ -842,7 +838,7 @@ function cat(x,gy,p,scale){
   const name=p.sleep?'ngu':{cheer:'vui',hop:'vui',lick:'vui',stretch:'vui',ask:'hoi',wink:'lem',think:'nghingoi',teach:'day',surprise:'ngac',angry:'cau',sad:'buon',doubt:'nghi',play:'rinh'}[m]||'diem';
   const q=name==='diem'?{...CMOOD.diem,lx:1.5*ease(sin(t*.7)*3+.5)-.75}:CMOOD[name];
   const tilt=(m==='ask'?.24+.04*sin(t*3):0)+(m==='wink'?-.1:0)+(m==='doubt'?.12:0)+sad*.22-yawn*.3+lick*(.22+.07*sin(t*7))-think*.12+teach*.05*sin(t*3.4)+(m==='idle'?.035*sin(t*1.1):0);
-  const mouth=yawn>.05?yawn*1.1:m==='angry'?.55+.1*sin(t*22):lick?.3:m==='surprise'?Math.max(.35,p.mouth||0):p.mouth||0;
+  const mouth=p.talk?p.mouth:yawn>.05?yawn*1.1:m==='angry'?.55+.1*sin(t*22):lick?.3:m==='surprise'?Math.max(.35,p.mouth||0):p.mouth||0;
   c.save();c.translate(N[0],N[1]);c.rotate(p.tilt+tilt-run*.05*sin(2*PI*(U-.2)));
   catHead({q,mouth,shut:yawn>.25,blink:p.blink,t,ear:sin(t*2.9)**30*.22+run*.18,back:Math.max(angry,sad*.8,yawn*.5,crouch*.3)});
   c.restore();
@@ -1393,6 +1389,13 @@ function mouthLevel(e,t){
   let sum=0,n=0;for(let k=Math.max(0,i-500);k<Math.min(e.a.length,i+1500);k+=4){sum+=e.a[k]*e.a[k];n++}
   return cl(Math.sqrt(sum/n)/.2);
 }
+/* mồm thú: lọc tiếng ồn nhỏ, so với đỉnh của chính câu đó để mỗi âm tiết là một lần mở rồi ngậm */
+const rmsAt=(a,i,h)=>{let s=0,n=0;for(let k=Math.max(0,i-h);k<Math.min(a.length,i+h);k+=3){s+=a[k]*a[k];n++}return n?Math.sqrt(s/n):0};
+function petMouth(e,t){
+  if(!e||!e.a)return 0;const a=e.a,i=Math.floor((t-e.s-.12)*SR),h=Math.round(SR*.028);if(i<0||i>=a.length)return 0;
+  if(!e.pk){let m=.01;for(let k=h;k<a.length;k+=h)m=Math.max(m,rmsAt(a,k,h));e.pk=m}
+  const v=cl((rmsAt(a,i,h)/e.pk-.14)/.6);return v<.12?0:.16+.46*v;
+}
 function camera(sc,t){
   const key=e=>e.a&&!PET(e.who)&&!MOVE.includes(e.act)?[cl(layout(sc.cast)[e.who],460,820),who_y(e.who),1.22]:[640,360,1];
   let cur=[640,360,1],prev=cur,at=0;
@@ -1418,27 +1421,25 @@ function drawFrame(film,T,subs){
     let act=st.cur?st.cur.act:'idle';if(!active&&!['sleep','sit','paper','cook','away'].includes(act))act='idle';
     if(PET(who)){
       const dg=who==='v',talking=speaking&&speaking.who===who,lv=talking?mouthLevel(speaking,t):null;
-      const d={t,mood:act,dir:st.dir,ph:t*14,run:st.walking,dy:0,bow:0,tail:sin(t*(active?17:8)),tilt:sin(t*2)*.06,mouth:dg?.45+.2*sin(t*9):0,sleep:act==='sleep',paper:act==='paper',rot:0,sit:0,blink:blink(t,dg?.4:1.7,dg?3.3:4.1),happy:false};
+      const d={t,mood:act,dir:st.dir,ph:t*14,run:st.walking,dy:0,bow:0,tail:sin(t*(active?17:8)),tilt:sin(t*2)*.06,mouth:0,sleep:act==='sleep',paper:act==='paper',rot:0,sit:0,blink:blink(t,dg?.4:1.7,dg?3.3:4.1),happy:false};
       let x=st.x;const u=active?t-st.cur.s:0;
       /* quay mặt về phía bạn đang nói chuyện */
       if(!st.walking){const other=speaking&&speaking.who!==who?speaking.who:sc.cast.find(k=>PET(k)&&k!==who);if(other){const o=layout(sc.cast)[other];if(o!==undefined&&Math.abs(o-x)>60)d.dir=o>x?1:-1}}
       if(act==='sleep')d.ph=t*2.2;
-      if(act==='cheer'){const j=abs(sin(u*4.2));d.dy=j*(dg?115:85);d.rot=-j*.33;d.run=.35;d.happy=true;d.mouth=dg?.8:.3}
+      if(act==='cheer'){const j=u<1.5?abs(sin(u*4.2)):0;d.dy=j*(dg?34:30);d.rot=-j*.12;d.run=j?.3:0;d.happy=true;d.mouth=dg?.35:.2}
       if(act==='sit')d.sit=ease(u*2);
-      if(act==='bark'){d.dy=abs(sin(t*9))*(dg?20:8);d.mouth=u%.6<.3?.9:.1}
+      if(act==='bark'){d.dy=st.cur.a?0:abs(sin(t*9))*(dg?6:3);d.mouth=!st.cur.a&&u%.6<.3?.6:0}
       if(act==='paper'){d.run=.8;d.mouth=0;d.happy=true;x+=sin(u*2.4)*220;d.dir=cos(u*2.4)>0?1:-1}
       if(act==='spin'){d.dir=sin(u*9)>0?1:-1;d.run=.7;d.happy=true}
       if(act==='stand'){d.rot=-.62*ease(u*3);d.dy=38*ease(u*3);d.happy=true}
       if(act==='around'){d.run=1;x+=sin(u*2.4)*240;d.dir=cos(u*2.4)>0?1:-1}
       if(act==='play'&&active){d.bow=ease(u*4)*(.85+.15*sin(t*9));d.tail=sin(t*20);d.dy=abs(sin(t*7))*6}
-      if(act==='hop'&&active){const j=abs(sin(u*5.2));d.dy=j*60;d.rot=-.1*cos(u*5.2);d.run=.45;x+=sin(u*1.7)*130;d.dir=cos(u*1.7)>0?1:-1}
+      if(act==='hop'&&active){const j=abs(sin(u*5.2));d.dy=j*26;d.rot=-.05*cos(u*5.2);d.run=.45;x+=sin(u*1.7)*130;d.dir=cos(u*1.7)>0?1:-1}
       if(act==='wink')d.tail=sin(t*12);
-      /* Vện hiếu động: đứng yên một lúc là lại nhảy cẫng */
-      if(dg&&act==='idle'&&!talking&&!st.walking){const k=mod(t,4.6)-3.9;if(k>0&&k<.5)d.dy=sin(k/.5*PI)*30}
       if(st.walking)d.run=dg||act==='run'?1:.55;
       d.u=u;
-      if(talking){d.mouth=lv===null?0:lv*.95;d.tilt+=sin(t*7)*.05;if(!d.dy&&act!=='sit')d.dy=abs(sin(t*6))*4}
-      else if(speaking)d.mouth=dg?.12:0;
+      if(talking){d.talk=true;d.mouth=petMouth(speaking,t);d.tilt-=d.mouth*.06}
+      else if(speaking)d.mouth=0;
       drawPet(who,x,d,active||act==='away'?act:'idle',st.cur?t-st.cur.s:0);
       const top=dg?225:215;
       if(active&&act==='ask'&&!d.sleep)text('?',x+d.dir*112,684-top-d.dy+sin(t*5)*8,64,'#2f6fb0');
@@ -1481,7 +1482,7 @@ function drawFrame(film,T,subs){
     const gy=kid(who)?676:664;
     if(!SPEC[who].views){person(who,st.x,gy,p,1.06);continue}
     const V=viewOf(who,st,sc,speaking,t,act,active),deep=V.far||0;
-    p.turn=V.turn||0;p.dir=V.dir||1;p.run=act==='run'&&st.walking?1:0;p.hold=p.paper;
+    p.dir=V.dir||1;p.run=act==='run'&&st.walking?1:0;p.hold=p.paper;
     if(V.walking){p.walk=1;p.ph=t*6}
     if(V.view==='side'&&p.walk){const sp=SPEC[who],stride=2*reach(sp,p.run)/duty(p.run)*1.06;p.ph=(V.walking?off+(o*40):st.went)/stride*2*PI}
     if(V.view!=='front'&&!['wave','point','cheer','jump','cry','laugh'].includes(p.act)){p.armL=[10,12];p.armR=[10,12]}
