@@ -361,7 +361,7 @@ function knee(A,B,l1,l2){
 function shape(p){path(p);c.closePath()}
 /* giày nhìn ngang: gót phía sau, mũi phía trước */
 function sideFoot(x,y,rot,s,far){
-  const w=s.lw*.95,h=s.lw*.62,col=far?shade(s.shoe):s.shoe,sandal=s.shoeStyle==='sandal';
+  const w=s.lw*.84,h=s.lw*.56,col=far?shade(s.shoe):s.shoe,sandal=s.shoeStyle==='sandal';
   c.save();c.translate(x,y);c.rotate(rot);
   if(sandal){shape([[-w*.55,-h*.2],[w*.2,-h*.7,w*1.1,-h*.3,w*1.25,h*.35],[-w*.55,h*.35]]);fill(s.skin,2.6);rr(-w*.65,h*.3,w*1.95,h*.45,h*.2,col,2.6)}
   else{shape([[-w*.62,h*.6],[-w*.8,-h*.75,-w*.3,-h*.9,w*.05,-h*.85],[w*.4,-h*.8,w*.45,-h*.35,w*.85,-h*.25],[w*1.45,-h*.12,w*1.5,h*.5,w*1.25,h*.75],[w*.7,h*.95,-w*.2,h*.9,-w*.62,h*.6]]);fill(col);
@@ -369,24 +369,44 @@ function sideFoot(x,y,rot,s,far){
     stroke([[0,-h*.55],[w*.35,-h*.3]],'#ffffffaa',3)}
   c.restore();
 }
-function sideLeg(s,p,k,hip,bob,far){
-  const run=p.run||0,w=p.walk,ph=p.ph+k*PI,L=s.leg,l1=(L-6)*.52,l2=(L-6)*.52;
-  const step=sin(ph)*L*(run?.46:.3)*w,up=Math.max(0,cos(ph))*L*(run?.36:.17)*w;
-  const A=[far?5:-3,hip],kick=far?0:(p.kick||0),B=[A[0]+step+kick*L*.62,-9-up+bob-kick*L*.42],K=w||kick?knee(A,B,l1,l2):[(A[0]+B[0])/2+2,(A[1]+B[1])/2];
-  const bare=s.pants===s.skin,col=far?shade(s.pants):s.pants,P=[A,K,[K[0]+(B[0]-K[0])*.3-(bare?2:0),K[1]+(B[1]-K[1])*.3],B],D=(bare?[1.04,.72,.84,.5]:[1.08,.88,.84,.68]).map(v=>v*s.lw);
+/* một chu kỳ bước (u từ 0 đến 1): chân trụ lăn từ gót sang mũi trên đất, chân kia nhấc lên đưa về trước */
+const sm=q=>q*q*(3-2*q),duty=run=>run?.4:.6,reach=(s,run)=>s.leg*(run?.42:.3);
+function legGait(u,run,L,A){
+  const D=duty(run);u=mod(u,1);
+  if(u<D){const q=u/D,heel=Math.max(0,1-q/.18),push=sm(cl((q-.68)/.32));
+    return {x:A*(1-2*q),y:-push*L*(run?.09:.055),rot:-.32*heel+.6*push}}
+  const q=(u-D)/(1-D),up=sin(PI*q);
+  return {x:-A+2*A*sm(q)-(run?L*.14*up*(1-q):0),y:-up*L*(run?.3:.075)-(1-q)*(1-q)*L*(run?.09:.055),rot:.6*(1-q)-.32*q+up*(run?.5:.12)*(1-q)};
+}
+/* thân nhún: thấp nhất lúc hai chân dang, cao nhất lúc đi qua chân trụ (chạy thì cao lúc bay) */
+const sideDrop=(s,p)=>!p.walk?0:s.leg*(p.run?.07:.05)*(1-cos(4*PI*(p.ph/(2*PI)-(p.run?.45:.3))))/2;
+function sideLeg(s,p,k,hip,drop,far){
+  const w=p.walk,run=p.run||0,L=s.leg,A=[far?4:-2,hip],kick=far?0:(p.kick||0);
+  const g=w?legGait(p.ph/(2*PI)+k*.5,run,L,reach(s,run)):{x:0,y:0,rot:0},l=(L-9)/2;
+  const toe=g.rot>0?sin(g.rot)*s.lw*1.05:sin(-g.rot)*s.lw*.5; // giày nghiêng không lún xuống đất
+  const B=[A[0]+g.x+kick*L*.62,-9+g.y-toe-drop-kick*L*.42],K=w||kick?knee(A,B,l,l):[(A[0]+B[0])/2+2,(A[1]+B[1])/2];
+  const bare=s.pants===s.skin,col=far?shade(s.pants):s.pants,a1=mixP(A,K,.8),a2=mixP(K,B,.2),
+    Kr=[a1[0]*.25+K[0]*.5+a2[0]*.25,a1[1]*.25+K[1]*.5+a2[1]*.25],
+    P=[A,a1,Kr,a2,mixP(K,B,.45),B],D=(bare?[1.02,.76,.68,.72,.74,.46]:[1.08,.9,.86,.84,.8,.64]).map(v=>v*s.lw);
   tube(P,D,INK,3);tube(P,D,col);
-  if(s.top==='shorts'){const M=[K[0]-(K[0]-A[0])*.25,K[1]-(K[1]-A[1])*.25];tube([A,M],[s.lw*1.25,s.lw*1.12],INK,3);tube([A,M],[s.lw*1.25,s.lw*1.12],far?shade(s.bottom||s.pants):s.bottom||s.pants)}
-  const rot=(up>0?cos(ph)*(sin(ph)<0?.55:-.25):0)*w-kick*.5;
-  sideFoot(B[0],B[1]+4,rot,s,far);
+  if(s.top==='shorts'){const M=mixP(A,K,.75);tube([A,M],[s.lw*1.25,s.lw*1.12],INK,3);tube([A,M],[s.lw*1.25,s.lw*1.12],far?shade(s.bottom||s.pants):s.bottom||s.pants)}
+  sideFoot(B[0],B[1]+4,g.rot-kick*.5,s,far);
+}
+/* bàn tay buông nhìn từ bên: khum lại, ngón cái phía trước */
+function sideHand(E,H,r,skin){
+  c.save();c.translate(H[0],H[1]);c.rotate(Math.atan2(-(H[0]-E[0]),H[1]-E[1]));
+  shape([[-r*.55,-r*.2],[-r*.85,r*.6,-r*.7,r*1.45,-r*.1,r*1.55],[r*.35,r*1.6,r*.5,r*1.2,r*.4,r*.95],[r*.6,r*1.05,r*.95,r*.95,r*.9,r*.7],[r*.85,r*.35,r*.6,r*.1,r*.55,-r*.2]]);fill(skin,2.8);
+  stroke([[r*.4,r*.95],[r*.25,r*.75,r*.2,r*.55,r*.22,r*.4]],INK,1.8);c.restore();
 }
 function sideArm(s,p,k,sh,far){
   const w=p.walk,run=p.run||0;let th,fo;
-  if(w&&!p.hold){th=-sin(p.ph+k*PI)*(run?1.05:.55);fo=th+(run?1.55:.28+Math.max(0,th)*.5)}
+  if(w&&!p.hold){const q=cos(2*PI*(p.ph/(2*PI)+k*.5-.04));th=q*(run?.85:.36)+(run?.1:.03);fo=th+(run?1.45:.2+Math.max(0,q)*.32)}
   else{const a=far?p.armL:p.armR;th=a[0]*PI/180*.85;fo=a[1]*PI/180*.9}
-  const [L1,L2]=s.arm,S=[far?6:-4,sh+20],E=[S[0]+sin(th)*L1,S[1]+cos(th)*L1],H=[E[0]+sin(fo)*L2,E[1]+cos(fo)*L2];
-  const skin=far?shade(s.skin,.9):s.skin,shirt=far?shade(s.shirt):s.shirt,AD=[.9,.82,.58].map(v=>v*s.aw),AP=[E,[E[0]+(H[0]-E[0])*.3,E[1]+(H[1]-E[1])*.3],H],SD=[1.16,.96].map(v=>v*s.aw);
+  const [L1,L2]=s.arm,S=[far?5:-5,sh+22],E=[S[0]+sin(th)*L1,S[1]+cos(th)*L1],H=[E[0]+sin(fo)*L2,E[1]+cos(fo)*L2];
+  const skin=far?shade(s.skin,.9):s.skin,shirt=far?shade(s.shirt):s.shirt,AD=[.82,.76,.5].map(v=>v*s.aw),AP=[E,mixP(E,H,.35),H],SD=[1.08,.86].map(v=>v*s.aw);
   tube(AP,AD,INK,3);tube([S,E],SD,INK,3);tube(AP,AD,skin);tube([S,E],SD,shirt);
-  hand(E,H,s.aw*.68,handType(p.act,far?-1:1),1,skin);
+  const type=handType(p.act,far?-1:1);
+  if(type==='relax'||(w&&type==='fist'&&!run))sideHand(E,H,s.aw*.6,skin);else hand(E,H,s.aw*.62,type,1,skin);
   return H;
 }
 const HAIRBACK={layer:1.5,long:1.35,wavy:1.5,bob:.72};
@@ -467,15 +487,15 @@ function sideBody(s,p,who,sh,hip){
 function personSide(who,x,gy,p,scale){
   const s=SPEC[who],run=p.run||0;c.save();c.translate(x,gy);ell(0,2,s.sw*1.7*scale,11*scale,'#000',0,.16);
   c.scale(scale*(p.dir<0?-1:1),scale);c.translate(0,-p.dy);
-  const bob=abs(sin(p.ph))*(run?11:5)*p.walk;c.translate(0,-bob);c.rotate(p.walk?(run?.17:.045):0);
+  const drop=sideDrop(s,p);c.translate(0,drop);c.rotate(p.walk?(run?.15:.035):0);
   const hip=-s.leg,sh=hip-s.torso,R=s.R,hy=-R*.94,hny=sh-4-s.neck;
   sideArm(s,p,0,sh,true);
-  sideLeg(s,p,1,hip,bob,true);sideLeg(s,p,0,hip,bob,false);
+  sideLeg(s,p,1,hip,drop,true);sideLeg(s,p,0,hip,drop,false);
   if(p.bag){const b=who==='b'?s.sw*.78:s.sw*.62;rr(-b-30,sh+10,42,s.torso*.72,18,'#2f9e8f');rr(-b-24,sh+s.torso*.42,28,s.torso*.24,9,'#268575',2.5)}
   rr(-s.nw*.36,sh-s.neck-14,s.nw*.8,s.neck+28,8,s.skin);
   const {b}=sideBody(s,p,who,sh,hip);
   if(p.bag)stroke([[-b*.7,sh+6],[b*.1,sh-2,b*.45,sh+s.torso*.3,-b*.55,sh+s.torso*.55]],'#237a6e',8);
-  c.save();c.translate(3,hny);c.rotate((p.tilt||0)*.6);c.scale(s.hs,s.hs);sideHead(who,s,p,R,hy);c.restore();
+  c.save();c.translate(3,hny);c.rotate((p.tilt||0)*.6+(p.walk?sin(2*p.ph-.6)*.022:0));c.scale(s.hs,s.hs);sideHead(who,s,p,R,hy);c.restore();
   const H=sideArm(s,p,1,sh,false);
   if(p.paper)paper(H[0]+6,H[1]-28);
   c.restore();
@@ -1300,7 +1320,8 @@ async function build(my){
         else{fake=true;a=new Float32Array(Math.round((.5+line.length*.065)*SR));for(let i=0;i<a.length;i++)a[i]=.2*abs(sin(i/SR*14))}}
       else line='';
       const moving=['enterL','enterR','run','exit','walk'].includes(ln.act);
-      const dur=a?a.length/SR+.45:(moving?2.4:ln.act==='sleep'?2:2.5);
+      let dur=a?a.length/SR+.45:(moving?2.4:ln.act==='sleep'?2:2.5);
+      if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
       events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||'',a,fake,cry,text:line});t+=dur;
     }
     out.push({bg:sc.bg,cast,events,start:T,dur:t+.8});T+=t+.8;
@@ -1344,6 +1365,12 @@ const arm=(name,side,t)=>{
   }
 };
 const MOVE=['enterL','enterR','run','exit'];
+/* tốc độ đi thong thả (điểm ảnh/giây): vào ra cảnh lâu hay mau tuỳ quãng đường */
+const ROAD=170;
+const travelFrom=(act,home)=>act==='enterR'?1420:act==='exit'?home:-140;
+function travel(who,act,home){const to=act==='exit'?(home<640?-160:1440):home,run=act==='run',v=PET(who)?(run?470:250):kid(who)?(run?320:165):(run?390:205);
+  return cl(Math.abs(to-travelFrom(act,home))/v,1,6)}
+const glide=u=>{u=cl(u);const a=.14,k=1/(1-a);return u<a?u*u*k/(2*a):u>1-a?1-(1-u)*(1-u)*k/(2*a):(u-a/2)*k};
 function actorState(sc,who,t){
   const mine=sc.events.filter(e=>e.who===who);
   const first=mine[0];
@@ -1352,12 +1379,13 @@ function actorState(sc,who,t){
   if(first&&['enterL','enterR','run'].includes(first.act)&&t<first.s){visible=false}
   for(const e of mine){if(e.s>t)break;prev=cur;cur=e}
   if(cur&&MOVE.includes(cur.act)){
-    const span=Math.min(cur.e-cur.s,cur.act==='run'?1.6:2.4),u=(t-cur.s)/span;
+    const span=Math.min(cur.e-cur.s,travel(who,cur.act,home)),u=(t-cur.s)/span;
     const from=cur.act==='enterR'?1420:cur.act==='exit'?home:-140,to=cur.act==='exit'?(home<640?-160:1440):home;
-    x=from+(to-from)*ease(u);if(u<1){walking=1;dir=to>from?1:-1}else if(cur.act==='exit')visible=false;
+    x=from+(to-from)*glide(u);if(u<1){walking=1;dir=to>from?1:-1}else if(cur.act==='exit')visible=false;
   }
-  const span=cur&&MOVE.includes(cur.act)?Math.min(cur.e-cur.s,cur.act==='run'?1.6:2.4):0;
-  return {x,visible,walking,dir,cur,prev,span};
+  const span=cur&&MOVE.includes(cur.act)?Math.min(cur.e-cur.s,travel(who,cur.act,home)):0;
+  const went=walking?Math.abs(x-(cur.act==='enterR'?1420:cur.act==='exit'?home:-140)):0;
+  return {x,visible,walking,dir,cur,prev,span,went};
 }
 const blink=(t,o,p)=>(t+o)%p<.14;
 function mouthLevel(e,t){
@@ -1378,7 +1406,7 @@ function drawFrame(film,T,subs){
   const t=T-sc.start;
   const speaking=sc.events.find(e=>e.a&&t>=e.s&&t<e.e);
   const walkEv=sc.bg==='road'?sc.events:[];
-  let off=0;for(const e of walkEv)if(e.act==='walk')off+=cl(t-e.s,0,e.e-e.s)*260;
+  let off=0;for(const e of walkEv)if(e.act==='walk')off+=cl(t-e.s,0,e.e-e.s)*ROAD;
   const [cx,cy,z]=camera(sc,t);
   c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cx,-cy);
   if(sc.bg==='road')road(t,off);else if(sc.bg==='yard')yard(t);else if(sc.bg==='kitchen')kitchen(t);else home(t);
@@ -1424,7 +1452,7 @@ function drawFrame(film,T,subs){
     const mix=side=>{const a=arm(name(prevAct),side,t),b=arm(name(act),side,t);return a.map((v,i)=>v+(b[i]-v)*k)};
     const talking=speaking&&speaking.who===who,lv=talking?mouthLevel(speaking,t):null;
     const o={b:1.3,m:.2,d:2.2}[who]??(+who.slice(1)*.7)%3;
-    const p={armL:mix(-1),armR:mix(1),ph:t*(act==='run'?12:9),walk:st.walking||(act==='walk'&&active?1:0),dy:0,lean:0,tilt:sin(t*1.5+o)*.025,
+    const p={armL:mix(-1),armR:mix(1),ph:t*(act==='run'?9:6),walk:st.walking||(act==='walk'&&active?1:0),dy:0,lean:0,tilt:sin(t*1.5+o)*.025,
       look:speaking&&!talking&&speaking.who!==who?cl((layout(sc.cast)[speaking.who]-st.x)/250,-1,1):0,mouth:lv,happy:false,blink:blink(t,o,{b:2.9,m:3.4,d:3.9}[who]||3.2),
       apron:who==='m'&&sc.bg==='kitchen',bag:who==='b'&&(sc.bg==='road'||sc.bg==='yard'),paper:who==='b'&&act==='show'};
     p.t=t;p.u=u;p.kick=0;p.face='';p.act=active?act:'idle';
@@ -1454,7 +1482,8 @@ function drawFrame(film,T,subs){
     if(!SPEC[who].views){person(who,st.x,gy,p,1.06);continue}
     const V=viewOf(who,st,sc,speaking,t,act,active),deep=V.far||0;
     p.turn=V.turn||0;p.dir=V.dir||1;p.run=act==='run'&&st.walking?1:0;p.hold=p.paper;
-    if(V.walking){p.walk=1;p.ph=t*9}
+    if(V.walking){p.walk=1;p.ph=t*6}
+    if(V.view==='side'&&p.walk){const sp=SPEC[who],stride=2*reach(sp,p.run)/duty(p.run)*1.06;p.ph=(V.walking?off+(o*40):st.went)/stride*2*PI}
     if(V.view!=='front'&&!['wave','point','cheer','jump','cry','laugh'].includes(p.act)){p.armL=[10,12];p.armR=[10,12]}
     (V.view==='side'?personSide:V.view==='back'?personBack:person)(who,st.x,gy-deep*96,p,1.06*(1-deep*.3));
   }
@@ -1636,7 +1665,7 @@ function parse(src){
     const line=raw.replace(/[*#`]/g,'').trim();if(!line)continue;
     const head=line.normalize('NFC').match(/^cảnh\s*\d*\s*[:\-–]\s*(.+)$/i);
     if(head){const bg=find(BGS,head[1].replace(/\.$/,''));if(!bg)bad.push(line);sc={bg:bg||'home',cast:[],lines:[]};scenes.push(sc);continue}
-    const m=line.match(/^([^:(]+?)\s*(?:\(([^)]*)\))?\s*(?::\s*(.*))?$/),who=m&&find(NAMES,m[1]);
+    const m=line.match(/^([^:(]+?)\s*(?:\(((?:[^()]|\([^()]*\))*)\))?\s*(?::\s*(.*))?$/),who=m&&find(NAMES,m[1]);
     if(!who){bad.push(line);continue}
     if(!sc){sc={bg:'home',cast:[],lines:[]};scenes.push(sc)}
     const acts=actsOf(who);let act='',face='',hear='',mood='';
