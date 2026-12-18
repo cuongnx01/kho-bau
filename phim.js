@@ -303,10 +303,10 @@ function person(who,x,gy,p,scale){
   else if(m==='pout'){ell(mx,my+6,mw*.38,mw*.2,'#e0525a',3)}
   else if(m==='smirk')stroke([[mx-mw*.7,my+6],[mx,my+10,mx+mw*.5,my+6,mx+mw*.9,my-8]],'#8e2f2a',4.5);
   else if(m==='teeth'){rr(mx-mw,my-3,mw*2,R*.2,7,'#fff',3.5);stroke([[mx-mw,my-3+R*.1],[mx+mw,my-3+R*.1]],'#8e2f2a',2.5);for(const k of [-.45,0,.45])stroke([[mx+mw*k,my-3],[mx+mw*k,my-3+R*.2]],'#8e2f2a',2)}
-  else if(lv===null&&!p.happy)stroke([[mx-mw*.8,my],[mx-mw*.3,my+mw*.55,mx+mw*.3,my+mw*.55,mx+mw*.8,my]],'#8e2f2a',4.5);
-  else{const h=R*.34*(lv===null?1:.16+.95*lv),w_=mw*(lv===null?1:.8+.15*lv);
-    path([[mx-w_,my],[mx-w_*.3,my+h*.2,mx+w_*.3,my+h*.2,mx+w_,my],[mx+w_*.75,my+h*1.25,mx-w_*.75,my+h*1.25,mx-w_,my]]);c.closePath();fill('#8e2f2a',2.8);
-    if(h>9){stroke([[mx-w_*.6,my+4],[mx,my+6],[mx+w_*.6,my+4]],'#fff',4.5);ell(mx,my+h*.72,w_*.45,h*.17,'#f2837a',0)}}
+  else if(lv===null&&!p.happy)stroke([[mx-mw*.6,my+1],[mx-mw*.25,my+mw*.16,mx+mw*.25,my+mw*.16,mx+mw*.6,my+1]],'#8e2f2a',4.5);
+  else{const fm=F.mouth,smiley=p.happy||['smile','grin','big','tongue'].includes(fm),sadm=['frown','wavy','pout'].includes(fm),tall=fm==='o'||fm==='O',h=R*(smiley?.34:tall?.4:.26)*(lv===null?1:.16+.95*lv),w_=mw*(lv===null?1:(tall?.55:smiley?.8:.62)+.15*lv),tl=sadm?-h*.22:h*.2;
+    path([[mx-w_,my+(sadm?h*.2:0)],[mx-w_*.3,my+tl,mx+w_*.3,my+tl,mx+w_,my+(sadm?h*.2:0)],[mx+w_*.75,my+h*1.25,mx-w_*.75,my+h*1.25,mx-w_,my+(sadm?h*.2:0)]]);c.closePath();fill('#8e2f2a',2.8);
+    if(h>9&&(smiley||fm==='teeth')){stroke([[mx-w_*.6,my+4],[mx,my+6],[mx+w_*.6,my+4]],'#fff',4.5);ell(mx,my+h*.72,w_*.45,h*.17,'#f2837a',0)}}
   if(s.beard){const by=hy+R*.45;path([[-R*.86,by-R*.12],[-R*.8,by+R*.95,R*.8,by+R*.95,R*.86,by-R*.12],[R*.4,by+R*.42,-R*.4,by+R*.42,-R*.86,by-R*.12]]);c.closePath();fill(s.hair,2.5);stroke([[mx-mw,my-9],[mx,my-16,mx,my-16,mx+mw,my-9]],s.hair,7)}
   if(s.glasses){for(const side of [-1,1]){c.beginPath();c.ellipse(lk+side*gap,ey,er*1.75,er*1.6,0,0,2*PI);c.strokeStyle='#33333a';c.lineWidth=4.5;c.stroke()}stroke([[lk-gap+er*1.75,ey],[lk+gap-er*1.75,ey]],'#33333a',4.5)}
   if(s.hat==='cap'){path([[-R*1.05,hy-R*.55],[-R*1.05,hy-R*1.65,R*1.05,hy-R*1.65,R*1.05,hy-R*.55]]);c.closePath();fill('#d9453c');rr(-R*.2,hy-R*.72,R*1.6,R*.22,R*.1,'#b8362f')}
@@ -458,7 +458,7 @@ function sideHead(who,s,p,R,hy){
   ell(R*.5,hy+R*.4,R*.17,R*.11,'#ff8f86',0,.55);
   const mx=R*.97,my=hy+R*.58,lv=p.mouth,open=lv===null?({big:1,grin:.6,o:.5,O:.9,wavy:.2}[F.mouth]||0):lv>.08?lv:0;
   if(open){const h=R*.26*(.25+.75*open);shape([[mx,my-3],[mx-R*.14,my,mx-R*.3,my+2,mx-R*.34,my],[mx-R*.26,my+h*1.3,mx-R*.08,my+h*1.3,mx-R*.02,my+h*.7]]);fill('#8e2f2a',2.6)}
-  else{const down=F.mouth==='frown'?1:F.mouth==='flat'?0:-1;stroke([[mx-R*.02,my],[mx-R*.12,my+2,mx-R*.22,my,mx-R*.3,my+down*6]],who==='m'?'#c4304a':'#8e2f2a',who==='m'?5.5:4)}
+  else{const down=['frown','wavy','pout'].includes(F.mouth)?1:['flat','smirk','teeth'].includes(F.mouth)?0:['smile','grin','big','tongue'].includes(F.mouth)?-1:-.3;stroke([[mx-R*.02,my],[mx-R*.12,my+2,mx-R*.22,my,mx-R*.3,my+down*6]],who==='m'?'#c4304a':'#8e2f2a',who==='m'?5.5:4)}
   /* tai, tóc, kính */
   if(!(HAIRBACK[s.style]>1)){ell(-R*.14,hy+R*.16,R*.17,R*.23,s.skin);stroke([[-R*.1,hy+R*.04],[-R*.22,hy+R*.08,-R*.2,hy+R*.24,-R*.1,hy+R*.26]],'#b96f4f',2.5)}
   sideHairFront(s,R,hy);
@@ -586,7 +586,8 @@ function paw(x,y,far,rot=0,fur){const col=fur||(far?'#e6d3b4':CREAM),shape=()=>p
 /* vẻ mặt chó theo tình huống: mí = độ sụp mí, may = nhướng mày, xeo = đầu trong mày cao (nũng) hay thấp (hằm hè), ngươi = cỡ con ngươi */
 const DMOOD={vui:{mi:0,may:2,xeo:.1,nguoi:1},hao:{mi:0,may:5,xeo:.15,nguoi:1.12,sao:true},nung:{mi:0,may:5,xeo:.55,nguoi:1.18,ly:-1.8,sao:true},
   sua:{mi:.3,may:-4.5,xeo:-.75,nguoi:.82},cuoi:{mi:0,may:6,xeo:.15,nguoi:1,hip:true},ngu:{mi:1,may:0,xeo:0,nguoi:1},
-  hoi:{mi:0,may:4,xeo:.45,nguoi:1.18,mot:7,sao:true},lem:{mi:.22,may:3,xeo:-.3,nguoi:1,mot:6,nhay:true}};
+  hoi:{mi:0,may:4,xeo:.45,nguoi:1.18,mot:7,sao:true},lem:{mi:.22,may:3,xeo:-.3,nguoi:1,mot:6,nhay:true},
+  binh:{mi:.08,may:1,xeo:0,nguoi:1},so:{mi:0,may:9,xeo:1.5,nguoi:1.55},buon:{mi:.46,may:3,xeo:1.7,nguoi:1.15,ly:2.6},gian:{mi:.42,may:-6,xeo:-1.7,nguoi:.7}};
 function dogEye(x,y,rx,ry,p,near){
   const q=p.q;
   if(p.shut||q.mi>=1){stroke([[x-rx,y],[x-rx*.4,y+ry*.55,x+rx*.4,y+ry*.55,x+rx,y-1]],'#2b1712',near?3.6:3);return}
@@ -714,13 +715,13 @@ function dog(x,gy,p,scale){
   stroke([[C[0]+40,C[1]-4],[C[0]+34,C[1]+4],[C[0]+42,C[1]+9]],'#d9b98a',2.5);
   leg(false,true);leg(true,true);
   /* tình huống nào, vẻ mặt nấy; lúc đứng chơi thì liếc quanh, thỉnh thoảng nghiêng đầu nhướng một bên mày */
-  const m=p.mood,name=m==='ask'?'hoi':m==='wink'?'lem':m==='play'?'hao':st>.5?'nung':m==='bark'?'sua':m==='cheer'?'cuoi':['paper','spin','around','stand'].includes(m)||run>0?'hao':'vui';
-  const q={...DMOOD[name]},to=(a,b)=>ease((mod(t,6)-a)/.25)*(1-ease((mod(t,6)-b)/.25)),nghi=name==='vui'?to(2.2,4.1):0;
-  if(name==='vui'){q.lx=1.6*ease(sin(t*1.3)*3+.5)-.8;q.mot=nghi*6;q.may+=nghi*2}
+  const m=p.mood,name=m==='ask'?'hoi':m==='wink'?'lem':m==='play'?'hao':st>.5?'nung':m==='bark'?'sua':m==='cheer'?'cuoi':['paper','spin','around','stand'].includes(m)||run>0?'hao':p.feel==='so'?'so':p.feel==='buon'||p.feel==='doi'?'buon':p.feel==='cau'?'gian':p.feel==='vui'?'vui':'binh';
+  const q={...DMOOD[name]},to=(a,b)=>ease((mod(t,6)-a)/.25)*(1-ease((mod(t,6)-b)/.25)),nghi=name==='vui'||name==='binh'?to(2.2,4.1):0;
+  if(name==='vui'||name==='binh'){q.lx=1.6*ease(sin(t*1.3)*3+.5)-.8;q.mot=nghi*6;q.may+=nghi*2}
   const lac=(m==='ask'?.3+.04*sin(t*3):m==='wink'?-.12:0)+nghi*.24+st*(.16+.05*sin(t*2.2))-(m==='cheer'?.1:0)-(m==='bark'?.14*abs(sin(t*9)):0);
 
   c.save();c.translate(N[0],N[1]);c.rotate(p.tilt+lac-run*.07*sin(2*PI*(U-.2)));
-  dogHead({q:name==='sua'?DMOOD.sua:q,talk:p.talk,mouth:p.mouth,happy:p.happy,blink:p.blink,paper:p.paper,dir:p.dir,t,ear:run*(.45+.4*sin(2*PI*(U-.7)))+p.dy*.004+sin(t*2.3)**20*.25});
+  dogHead({q:name==='sua'?DMOOD.sua:q,talk:p.talk,mouth:p.mouth,happy:p.happy,blink:p.blink,paper:p.paper,dir:p.dir,t,ear:run*(.45+.4*sin(2*PI*(U-.7)))+p.dy*.004+sin(t*2.3)**20*.25+({so:.55,cau:.7,buon:.45,doi:.45}[p.feel]||0)});
   c.restore();
   /* vòng cổ và thẻ tên */
   stroke([[N[0]-33,N[1]+7],[N[0]-24,N[1]+27,N[0]-5,N[1]+33,N[0]+9,N[1]+26]],INK,12);
@@ -860,7 +861,7 @@ function petLegs(d,dg,back,col,colFar,fur){
     tube(P,W,INK,3);tube(P,W,col);const x=P[2][0];oval(x,-7-up,11,8,INK,2.6);oval(x,-7-up,11,8,fur[0]);for(const q of [-3.5,3.5])stroke([[x+q,-5-up],[x+q,0-up]],INK,1.6)}};
 }
 function dogFaceFront(d){
-  const m=d.mouth||0,q={...(d.happy?DMOOD.cuoi:d.mood==='ask'?DMOOD.hoi:d.mood==='bark'?DMOOD.sua:DMOOD.vui)},flap=(d.ear||0)*.3+sin((d.t||0)*2.3)**20*.12;
+  const m=d.mouth||0,q={...(d.happy?DMOOD.cuoi:d.mood==='ask'?DMOOD.hoi:d.mood==='bark'?DMOOD.sua:d.feel==='so'?DMOOD.so:d.feel==='buon'||d.feel==='doi'?DMOOD.buon:d.feel==='cau'?DMOOD.gian:d.feel==='vui'?DMOOD.vui:DMOOD.binh)},flap=(d.ear||0)*.3+sin((d.t||0)*2.3)**20*.12+({so:.2,cau:.25,buon:.3,doi:.3}[d.feel]||0);
   for(const s of [-1,1]){c.save();c.translate(s*22,-24);c.rotate(s*(.34+flap));
     path([[-17,8],[-18,-14,-8,-38,0,-40],[8,-38,18,-14,17,8]]);c.closePath();fill(TAN,3);path([[-9,4],[-9,-12,-3,-27,0,-29],[3,-27,9,-12,9,4]]);c.closePath();fill('#efab9b',0);c.restore()}
   const head=()=>path([[-34,-4],[-34,-30,-18,-38,0,-38],[18,-38,34,-30,34,-4],[38,14,30,30,0,34],[-30,30,-38,14,-34,-4]]);
@@ -1282,6 +1283,35 @@ const MOODW={binh:['bình thường'],vui:['vui','vui vẻ','mừng'],doi:['đó
 const CRYW={v:{binh:'Gâu!',vui:'Gâu gâu!',doi:'Ư ử…',so:'Ẳng ẳng!',buon:'Hu… ư…',cau:'Gừừ!'},c:{binh:'Meo!',vui:'Meo… rừ rừ',doi:'Meo meo!',so:'Méo!',buon:'Meoooo…',cau:'Ngoaoo!'}};
 const ACTMOOD={cheer:'vui',hop:'vui',play:'vui',wink:'vui',angry:'cau',sad:'buon',surprise:'so'};
 const moodOf=(ln)=>ln.mood||ACTMOOD[ln.act]||'binh';
+/* mỗi câu một nét mặt: đọc nội dung câu để chọn, bạn nào đã chọn tay thì giữ nguyên */
+const hasW=(s,r)=>r.test(s);
+function autoFace(ln,line){
+  if(ln.face)return ln.face;if(PET(ln.who))return '';
+  const s=norm(line||'');if(!s)return '';
+  if(hasW(s,/(^|\s)(tức|điên|bực|giận|cút|biến đi|im đi|láo|hỗn|khốn|mày dám|đồ )/))return 'angry';
+  if(hasW(s,/(sợ|hoảng|cứu|ma |tha cho|đừng đánh|run )/))return 'scared';
+  if(hasW(s,/(\?!|!\?)|^(hả|ơ|trời|cái gì|gì cơ|thật á|thật hả|sao cơ)/))return 'shock';
+  if(hasW(s,/(buồn|khóc|hu hu|tội nghiệp|xin lỗi|thất vọng|nhớ )/))return 'sad';
+  if(hasW(s,/(mệt|chán|buồn ngủ|ngáp)/))return 'tired';
+  if(hasW(s,/(lo |không biết|làm sao|biết làm gì|rắc rối|toang|xong rồi|chết rồi)/))return 'worry';
+  if(hasW(s,/(ha ha|hi hi|hê hê|buồn cười|cười)/))return 'laugh';
+  if(hasW(s,/(tất nhiên|dĩ nhiên|đương nhiên|thấy chưa|biết chưa)/))return 'smug';
+  if(hasW(s,/(tuyệt|giỏi|hay quá|ngon|thích|yêu|cảm ơn|mừng|vui|đẹp|chúc mừng|hoan hô|được rồi|ok luôn)/))return 'vui';
+  if(hasW(s,/(để xem|hay là|có khi|hình như|liệu|nghĩ|thế à|thật không)/))return 'ponder';
+  if(/(…|\.\.\.)\s*$/.test(s))return 'letdown';
+  if(/\?\s*$/.test(s))return 'doubt';
+  if(/!\s*$/.test(s))return 'serious';
+  return 'calm';
+}
+function petEmo(ln,line){
+  const k=ln.mood||ACTMOOD[ln.act];if(k)return k;
+  const s=norm(line||'');if(!s)return 'binh';
+  if(hasW(s,/(sợ|hoảng|cứu|ối|chết|ma |trời ơi|run)/))return 'so';
+  if(hasW(s,/(giận|tức|điên|cút|im đi|hỗn|dám|đồ |khốn|gừ)/))return 'cau';
+  if(hasW(s,/(buồn|khóc|tủi|hu hu|thôi rồi|không có|hết rồi|mất|đành|bỏ đói|đói)/)||/(…|\.\.\.)\s*$/.test(s))return 'buon';
+  if(hasW(s,/(vui|tuyệt|ngon|thích|hay quá|mừng|ha ha|xương|thịt|ăn |giỏi)/))return 'vui';
+  return 'binh';
+}
 const sounds={};let soundsReady=null;
 function loadSounds(){
   return soundsReady||=(async()=>{const dec=new OfflineAudioContext(1,1,SR);
@@ -1318,7 +1348,7 @@ async function build(my){
       const moving=['enterL','enterR','run','exit','walk'].includes(ln.act);
       let dur=a?a.length/SR+.45:(moving?2.4:ln.act==='sleep'?2:2.5);
       if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
-      events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||'',a,fake,cry,text:line});t+=dur;
+      events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',a,fake,cry,text:line});t+=dur;
     }
     out.push({bg:sc.bg,cast,events,start:T,dur:t+.8});T+=t+.8;
   }
@@ -1422,6 +1452,9 @@ function drawFrame(film,T,subs){
     if(PET(who)){
       const dg=who==='v',talking=speaking&&speaking.who===who,lv=talking?mouthLevel(speaking,t):null;
       const d={t,mood:act,dir:st.dir,ph:t*14,run:st.walking,dy:0,bow:0,tail:sin(t*(active?17:8)),tilt:sin(t*2)*.06,mouth:0,sleep:act==='sleep',paper:act==='paper',rot:0,sit:0,blink:blink(t,dg?.4:1.7,dg?3.3:4.1),happy:false};
+      d.feel=st.cur?(st.cur.emo||''):'';
+      if(dg){d.tail*=({so:.12,buon:.1,doi:.12,cau:.3}[d.feel]??1);d.tilt+=({buon:.1,doi:.1,so:-.05}[d.feel]||0)}
+      if(!dg&&d.mood==='idle'){const mm={so:'surprise',buon:'sad',doi:'sad',cau:'angry'}[d.feel];if(mm)d.mood=mm}
       let x=st.x;const u=active?t-st.cur.s:0;
       /* quay mặt về phía bạn đang nói chuyện */
       if(!st.walking){const other=speaking&&speaking.who!==who?speaking.who:sc.cast.find(k=>PET(k)&&k!==who);if(other){const o=layout(sc.cast)[other];if(o!==undefined&&Math.abs(o-x)>60)d.dir=o>x?1:-1}}
