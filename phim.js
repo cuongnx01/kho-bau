@@ -587,7 +587,7 @@ function paw(x,y,far,rot=0,fur){const col=fur||(far?'#e6d3b4':CREAM),shape=()=>p
 const DMOOD={vui:{mi:0,may:2,xeo:.1,nguoi:1},hao:{mi:0,may:5,xeo:.15,nguoi:1.12,sao:true},nung:{mi:0,may:5,xeo:.55,nguoi:1.18,ly:-1.8,sao:true},
   sua:{mi:.3,may:-4.5,xeo:-.75,nguoi:.82},cuoi:{mi:0,may:6,xeo:.15,nguoi:1,hip:true},ngu:{mi:1,may:0,xeo:0,nguoi:1},
   hoi:{mi:0,may:4,xeo:.45,nguoi:1.18,mot:7,sao:true},lem:{mi:.22,may:3,xeo:-.3,nguoi:1,mot:6,nhay:true},
-  binh:{mi:.08,may:1,xeo:0,nguoi:1},so:{mi:0,may:9,xeo:1.5,nguoi:1.55},buon:{mi:.46,may:3,xeo:1.7,nguoi:1.15,ly:2.6},gian:{mi:.42,may:-6,xeo:-1.7,nguoi:.7}};
+  binh:{mi:.03,may:2,xeo:0,nguoi:1.1},so:{mi:0,may:9,xeo:1.5,nguoi:1.55},buon:{mi:.46,may:3,xeo:1.7,nguoi:1.15,ly:2.6},gian:{mi:.42,may:-6,xeo:-1.7,nguoi:.7}};
 function dogEye(x,y,rx,ry,p,near){
   const q=p.q;
   if(p.shut||q.mi>=1){stroke([[x-rx,y],[x-rx*.4,y+ry*.55,x+rx*.4,y+ry*.55,x+rx,y-1]],'#2b1712',near?3.6:3);return}
@@ -650,8 +650,8 @@ function dogHead(p){
   for(const [x,y] of [[32,8],[38,10],[34,13]])oval(x,y,1.3,1.3,'#8a5a3a');
   /* mắt, lông mày, khoé miệng cười */
   const q=p.q;
-  dogEye(32,-12.5,4.2,5.4,p,false);
-  dogEye(13,-11,7.2,6.8,p,true);
+  dogEye(32,-12.5,4.7,5.9,p,false);
+  dogEye(13,-11,8.1,7.6,p,true);
   for(const [bx,by,w,side] of [[11,-22,6.5,1],[33,-22,3.8,-1]]){const y=by-q.may-(side>0?(q.mot||0):0),d=q.xeo*w*.7*side;
     stroke([[bx-w,y+d],[bx-w*.4,y-3,bx+w*.4,y-3,bx+w,y-d]],'#7a452899',side>0?2.8:2.2)}
   if(q!==DMOOD.sua)stroke([[25,13],[20,13,18,10,17,7]],INK,2.6);
@@ -733,7 +733,7 @@ function dog(x,gy,p,scale){
 /* ---------- mèo Mướp: mèo đực già dặn, 5 tuổi, nặng 5 cân, dáng đàn anh ---------- */
 const MF='#a2988a',MF2='#857c70',MS='#564c45',MP='#eeeae2';
 /* mi = độ sụp mí (đàn anh nên mí hơi khép), may = nhướng mày, xeo = đầu trong mày cao hay thấp, nguoi = cỡ con ngươi */
-const CMOOD={diem:{mi:.3,may:0,xeo:-.05,nguoi:1},vui:{mi:0,may:4,xeo:.1,nguoi:1,hip:true},nghi:{mi:.46,may:0,xeo:-.2,nguoi:.8,mot:9,lx:1.8},
+const CMOOD={diem:{mi:.4,may:0,xeo:-.05,nguoi:1},vui:{mi:0,may:4,xeo:.1,nguoi:1,hip:true},nghi:{mi:.46,may:0,xeo:-.2,nguoi:.8,mot:9,lx:1.8},
   day:{mi:.34,may:3,xeo:.1,nguoi:1},nghingoi:{mi:.16,may:4,xeo:.2,nguoi:1,lx:-1.8,ly:-2.6,mot:5},ngac:{mi:0,may:9,xeo:.2,nguoi:1.45},
   cau:{mi:.3,may:-4,xeo:-.9,nguoi:.55},buon:{mi:.42,may:2,xeo:.8,nguoi:1.15,ly:1.8},hoi:{mi:.1,may:4,xeo:.3,nguoi:1.15,mot:7},
   lem:{mi:.3,may:3,xeo:-.3,nguoi:1,mot:6,nhay:true},rinh:{mi:.08,may:-2,xeo:-.45,nguoi:1.5},ngu:{mi:1,may:0,xeo:0,nguoi:1}};
@@ -872,7 +872,7 @@ function dogFaceFront(d){
   else stroke([[-11,21],[-5,27,0,23,0,18],[0,23,5,27,11,21]],INK,2.4);
   oval(0,9,8,6,'#2b1712');oval(-2,7,2.6,1.8,'#ffffff99');
   const e={q,blink:d.blink};
-  for(const s of [-1,1]){c.save();c.translate(s*15,-9);c.scale(-s,1);dogEye(0,0,7,6.6,e,true);c.restore();
+  for(const s of [-1,1]){c.save();c.translate(s*15,-9);c.scale(-s,1);dogEye(0,0,7.8,7.3,e,true);c.restore();
     stroke([[s*21,-21-q.may],[s*15,-25-q.may,s*10,-23-q.may,s*9,-21-q.may-q.xeo*4]],'#7a452899',2.6);oval(s*23,11,6,4,'#ff8f7a55')}
 }
 function catFaceFront(d){
@@ -1348,9 +1348,9 @@ async function build(my){
       const moving=['enterL','enterR','run','exit','walk'].includes(ln.act);
       let dur=a?a.length/SR+.45:(moving?2.4:ln.act==='sleep'?2:2.5);
       if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
-      events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',a,fake,cry,text:line});t+=dur;
+      events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',note:ln.note||'',spark:ln.who==='v'&&/(thịt|xương|ngon|thơm|ăn )/.test(norm(ln.text||'')),a,fake,cry,text:line});t+=dur;
     }
-    out.push({bg:sc.bg,cast,events,start:T,dur:t+.8});T+=t+.8;
+    out.push({bg:sc.bg,tone:sc.tone||'',cast,events,start:T,dur:t+.8});T+=t+.8;
   }
   return {scenes:out,total:T};
 }
@@ -1427,7 +1427,7 @@ function petMouth(e,t){
   const v=cl((rmsAt(a,i,h)/e.pk-.14)/.6);return v<.12?0:.16+.46*v;
 }
 function camera(sc,t){
-  const key=e=>e.a&&!PET(e.who)&&!MOVE.includes(e.act)?[cl(layout(sc.cast)[e.who],460,820),who_y(e.who),1.22]:[640,360,1];
+  const key=e=>e.a&&!e.cry&&!MOVE.includes(e.act)?(PET(e.who)?[cl(layout(sc.cast)[e.who],430,850),540,1.45]:[cl(layout(sc.cast)[e.who],460,820),who_y(e.who),1.22]):[640,360,1];
   let cur=[640,360,1],prev=cur,at=0;
   for(const e of sc.events){if(e.s>t)break;prev=cur;cur=key(e);at=e.s}
   const k=ease((t-at)/.9),v=prev.map((p,i)=>p+(cur[i]-p)*k);
@@ -1474,6 +1474,8 @@ function drawFrame(film,T,subs){
       if(talking){d.talk=true;d.mouth=petMouth(speaking,t);d.tilt-=d.mouth*.06}
       else if(speaking)d.mouth=0;
       drawPet(who,x,d,active||act==='away'?act:'idle',st.cur?t-st.cur.s:0);
+      if(st.cur&&st.cur.spark&&t>=st.cur.s&&t<st.cur.e+.2){const dr=d.dir||1,hx=x+dr*(dg?52:46),hy=dg?548:540,w=t*6;
+        [[0,0,26],[-34,-30,18],[30,-34,20]].forEach(([ox,oy,sz],i)=>{const k=.75+.25*sin(w+i*2.1);text('✦',hx+ox,hy+oy-8,sz*k+8,'#ffe27a')})}
       const top=dg?225:215;
       if(active&&act==='ask'&&!d.sleep)text('?',x+d.dir*112,684-top-d.dy+sin(t*5)*8,64,'#2f6fb0');
       if(talking&&speaking.cry&&t<speaking.e-.2)text(speaking.text,x+d.dir*20,684-top-34-d.dy,40,dg?'#ff6f3c':'#3f73a8');
@@ -1522,12 +1524,15 @@ function drawFrame(film,T,subs){
     (V.view==='side'?personSide:V.view==='back'?personBack:person)(who,st.x,gy-deep*96,p,1.06*(1-deep*.3));
   }
   if(gift){const u=ease((t-gift.s-1)*2);car(770,716-sin(cl((t-gift.s-1)/.6)*PI)*90,.85*u+.01)}
+  if(sc.tone==='dusk'||sc.tone==='night'){const g=c.createLinearGradient(0,0,0,H),n=sc.tone==='night';g.addColorStop(0,n?'rgba(20,30,80,.5)':'rgba(110,80,170,.26)');g.addColorStop(.6,n?'rgba(25,35,90,.42)':'rgba(255,150,80,.24)');g.addColorStop(1,n?'rgba(15,20,60,.4)':'rgba(255,110,60,.2)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   c.restore();
   if(subs&&speaking&&!speaking.cry&&t<speaking.e-.25){
     c.font='bold 27px system-ui,sans-serif';const lines=[''];
     for(const w of (PET(speaking.who)?NAMES[speaking.who].split(' ').pop()+': '+speaking.text:speaking.text).split(/\s+/)){const q=(lines[lines.length-1]+' '+w).trim();if(c.measureText(q).width>1100)lines.push(w);else lines[lines.length-1]=q}
     lines.slice(-3).forEach((l,i,a)=>{const y=700-(a.length-1-i)*40,wd=c.measureText(l).width;rr(640-wd/2-14,y-29,wd+28,39,10,'#000',0,.55);text(l,640,y,27,{b:'#ffe27a',m:'#ffd0dc',d:'#cfe8ff',v:'#ffc58a',c:'#d5f5b0'}[speaking.who]||'#fff')});
   }
+  const nt=subs&&sc.events.find(e=>e.note&&t>=e.s&&t<e.s+Math.min(e.e-e.s,2.8));
+  if(nt){c.font='italic bold 30px system-ui,sans-serif';const wd=c.measureText('('+nt.note+')').width;rr(640-wd/2-18,40,wd+36,50,14,'#000',0,.55);c.save();c.font='italic bold 30px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('('+nt.note+')',640,76);c.restore()}
   const f=Math.min(1,t/.35,(sc.dur-t)/.35);
   if(f<1){c.globalAlpha=1-cl(f);c.fillStyle='#2b1a15';c.fillRect(0,0,W,H);c.globalAlpha=1}
 }
@@ -1694,11 +1699,12 @@ async function go(record){
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 const find=(map,name)=>Object.keys(map).find(k=>norm(map[k])===norm(name));
 function parse(src){
-  const scenes=[],bad=[];let sc=null;
+  const scenes=[],bad=[];let sc=null,note='';
   for(const raw of src.split('\n')){
     const line=raw.replace(/[*#`]/g,'').trim();if(!line)continue;
     const head=line.normalize('NFC').match(/^cảnh\s*\d*\s*[:\-–]\s*(.+)$/i);
-    if(head){const bg=find(BGS,head[1].replace(/\.$/,''));if(!bg)bad.push(line);sc={bg:bg||'home',cast:[],lines:[]};scenes.push(sc);continue}
+    if(head){const tone=/hoàng hôn|chiều/i.test(head[1])?'dusk':/đêm|tối/i.test(head[1])?'night':'',bg=find(BGS,head[1].split(/[(,]/)[0].trim().replace(/\.$/,''));if(!bg)bad.push(line);sc={bg:bg||'home',tone,cast:[],lines:[]};scenes.push(sc);note='';continue}
+    const nm=line.match(/^[(\[]\s*(.+?)\s*[)\]]$/);if(nm){note=nm[1];continue}
     const m=line.match(/^([^:(]+?)\s*(?:\(((?:[^()]|\([^()]*\))*)\))?\s*(?::\s*(.*))?$/),who=m&&find(NAMES,m[1]);
     if(!who){bad.push(line);continue}
     if(!sc){sc={bg:'home',cast:[],lines:[]};scenes.push(sc)}
@@ -1706,7 +1712,7 @@ function parse(src){
     for(const word of (m[2]||'').split(/[,;+]/)){if(!word.trim())continue;const a=find(acts,word)||(PET(who)&&find(DACTS,word)),f=!PET(who)&&find(FACES,word),h=PET(who)&&Object.keys(HEARW).find(k=>HEARW[k].includes(norm(word))),md=PET(who)&&Object.keys(MOODW).find(k=>MOODW[k].includes(norm(word)));
       if(a&&!act)act=a;else if(f)face=f;else if(h)hear=h;else if(md)mood=md;else bad.push(line)}
     if(!sc.cast.includes(who))sc.cast.push(who);
-    sc.lines.push({...L(who,(m[3]||'').slice(0,300),act||'idle'),face,hear,mood});
+    sc.lines.push({...L(who,(m[3]||'').slice(0,300),act||'idle'),face,hear,mood,note});note='';
   }
   return {scenes:scenes.filter(s=>s.lines.length),bad};
 }
@@ -1730,6 +1736,7 @@ if(window.claude)window.claude.use('sample').then(sample=>{
     const list=o=>Object.values(o).join(', ');
     const ask='Chuyển ý truyện dưới đây thành kịch bản phim hoạt hình tiếng Việt. Chỉ trả về kịch bản, không giải thích, không dùng markdown.\n'+
       'Mỗi cảnh mở đầu bằng "CẢNH: <tên cảnh>". Cảnh chỉ được chọn trong: '+list(BGS)+'.\n'+
+      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm.\n'+
       'Mỗi lượt một dòng: "Tên (Động tác): lời thoại". Tên chỉ được chọn trong: '+list(NAMES)+' (Phong là con trai nhỏ của Bố và Mẹ; Chó Vện là chó nhà, ngây thơ, láu lỉnh, hay chạy nhảy và hay hỏi; Mèo Mướp là bạn của Vện).\n'+
       'Động tác của người chỉ được chọn trong: '+list(ACTS)+'.\n'+
       'Người có thể thêm biểu cảm sau động tác, ví dụ: (Vẫy tay, Cười híp mắt). Biểu cảm chỉ được chọn trong: '+Object.values(FACES).slice(1).join(', ')+'.\n'+
