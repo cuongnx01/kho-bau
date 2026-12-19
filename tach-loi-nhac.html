@@ -96,7 +96,7 @@ let workers=[],engine='';
 function killWorkers(){workers.forEach(w=>{try{w.terminate()}catch(e){}});workers=[]}
 function spawn(model,ep){
   return new Promise((res,rej)=>{
-    const w=new Worker('sep-worker.js?v=2');workers.push(w);
+    const w=new Worker('sep-worker.js?v=3');workers.push(w);
     w.onmessage=e=>{if(e.data.t==='ready')res(w);else if(e.data.t==='err')rej(new Error(e.data.e))};
     w.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
     w.postMessage({t:'init',model:new Uint8Array(model),ep});
