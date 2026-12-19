@@ -1,0 +1,131 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tách lời và nhạc · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px}input[type=url]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+input[type=file]{width:100%}
+button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>input{flex:1 1 14rem;min-width:0}.row>button{margin:0}
+progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:14px}
+.res h2{margin:.2em 0;font-size:1.1rem}.res audio{width:100%;margin-top:8px}.res button{margin-top:10px}
+</style><script src="nav.js" defer></script><script src="tts/lame.min.js"></script></head><body><main>
+<p><a href="index.html">← Về kho giọng</a></p>
+<h1>Tách lời và nhạc</h1>
+<div class="box">
+<label for="file">Chọn file âm thanh hoặc video (mp3, wav, m4a, mp4, webm…)</label>
+<input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.mp4,.mov,.webm,.mkv">
+<label for="link">Hoặc dán link thẳng tới file âm thanh/video</label>
+<div class="row"><input id="link" type="url" inputmode="url" placeholder="https://.../bai-hat.mp3"><button id="getLink" type="button">⬇️ Tải link</button></div>
+<p class="small">Link phải trỏ thẳng tới file (đuôi .mp3, .mp4…) và trang chứa file cho phép tải. YouTube, TikTok, Facebook không cho trình duyệt lấy trực tiếp, ông tải video về máy rồi chọn file ở trên.</p>
+<button id="onlyAudio" type="button" disabled>🎬 Chỉ lấy âm thanh ra khỏi video</button><button id="go" type="button" disabled>🎤 Tách lời và nhạc nền</button><button id="stop" type="button" hidden>Dừng</button>
+<p id="status" class="small" role="status">Chọn một file hoặc dán link nhé.</p>
+<progress id="bar" max="100" value="0" hidden></progress>
+</div>
+<div id="results"></div>
+<p class="small">Chạy ngay trong trình duyệt của ông, không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình tách giọng (khoảng 67 MB), các lần sau dùng lại. Mô hình là UVR MDX-Net Voc_FT (dự án Ultimate Vocal Remover, giấy phép MIT). Tách càng lâu khi bài càng dài, bài 3 phút trên máy yếu có thể mất vài phút, ông để nguyên tab nhé. "Lời" là giọng hát hoặc giọng nói, "Nhạc nền" là phần còn lại gồm nhạc và cả tiếng động khác. Chất lượng khá tốt nhưng không hoàn hảo, đôi khi còn sót chút lời hoặc chút nhạc.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
+const SR=44100,MODEL='https://huggingface.co/aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx',COMP=1.021;
+let blob=null,name='bai',worker=null,ready=false,running=false,stopFlag=false,urls=[];
+const enable=()=>{$('go').disabled=!blob||running;$('onlyAudio').disabled=!blob||running};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB).');enable()};
+$('getLink').onclick=async()=>{
+  const u=$('link').value.trim();
+  if(!/^https?:\/\//i.test(u)){say('Ông dán link đầy đủ, bắt đầu bằng http hoặc https nhé.');return}
+  if(/(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|instagram\.com)/i.test(u)){say('Trang này không cho trình duyệt lấy video trực tiếp. Ông tải video về máy rồi chọn file ở trên nhé.');return}
+  const b=$('getLink');b.disabled=true;say('Đang tải file từ link…');
+  try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();
+    if(bl.size<2000||/text\/html/i.test(bl.type))throw new Error('đây là một trang web, không phải file âm thanh hay video');
+    blob=bl;name=decodeURIComponent((u.split('?')[0].split('/').pop()||'bai').replace(/\.[^.]+$/,''))||'bai';say('Đã tải '+(bl.size/1048576).toFixed(1)+' MB.');enable()}
+  catch(e){say('Không tải được từ link này ('+e.message+'). Ông tải file về máy rồi chọn ở trên nhé.')}
+  finally{b.disabled=false}
+};
+async function decode(bl){
+  const ab=await bl.arrayBuffer();const Ctx=window.AudioContext||window.webkitAudioContext;const ctx=new Ctx({sampleRate:SR});let buf;
+  try{buf=await ctx.decodeAudioData(ab)}catch(e){throw new Error('trình duyệt không đọc được file này, ông thử đổi sang mp3 hoặc mp4')}
+  finally{ctx.close&&ctx.close()}
+  const L=new Float32Array(buf.getChannelData(0));const R=buf.numberOfChannels>1?new Float32Array(buf.getChannelData(1)):new Float32Array(L);
+  return {L,R};
+}
+function wav(L,R){
+  const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,SR,true);v.setUint32(28,SR*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+  let o=44;const cl=x=>x>1?1:x<-1?-1:x;
+  for(let i=0;i<n;i++){v.setInt16(o,cl(L[i])*32767,true);v.setInt16(o+2,cl(R[i])*32767,true);o+=4}
+  return new Blob([b],{type:'audio/wav'});
+}
+async function mp3(L,R,onp){
+  const enc=new lamejs.Mp3Encoder(2,SR,128),out=[],B=1152*20;
+  const i16=x=>{const a=new Int16Array(x.length);for(let i=0;i<x.length;i++){const s=x[i]>1?1:x[i]<-1?-1:x[i];a[i]=s*32767}return a};
+  for(let i=0;i<L.length;i+=B){
+    const d=enc.encodeBuffer(i16(L.subarray(i,i+B)),i16(R.subarray(i,i+B)));if(d.length)out.push(new Uint8Array(d));
+    if((i/B)%10===0){onp&&onp(i/L.length);await new Promise(r=>setTimeout(r))}
+  }
+  const f=enc.flush();if(f.length)out.push(new Uint8Array(f));return new Blob(out,{type:'audio/mpeg'});
+}
+function dl(bl,fn){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function card(title,L,R,suffix){
+  const d=document.createElement('div');d.className='box res';const w=wav(L,R),u=URL.createObjectURL(w);urls.push(u);
+  d.innerHTML='<h2></h2><audio controls></audio><br><button type="button">Tải WAV (chất lượng cao)</button><button type="button">Tải MP3</button>';
+  d.querySelector('h2').textContent=title;d.querySelector('audio').src=u;
+  const [bw,bm]=d.querySelectorAll('button');
+  bw.onclick=()=>dl(w,name+'-'+suffix+'.wav');
+  bm.onclick=async()=>{bm.disabled=true;const t=bm.textContent;try{const m=await mp3(L,R,p=>bm.textContent='Đang nén MP3 '+Math.round(p*100)+'%');dl(m,name+'-'+suffix+'.mp3')}finally{bm.textContent=t;bm.disabled=false}};
+  $('results').appendChild(d);return d;
+}
+function clear(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('results').innerHTML=''}
+$('onlyAudio').onclick=async()=>{
+  if(!blob||running)return;running=true;enable();clear();
+  try{say('Đang lấy âm thanh ra…');const {L,R}=await decode(blob);card('Âm thanh tách từ file (nguyên bản)',L,R,'am-thanh');say('Xong rồi. Ông nghe thử và tải về nhé.')}
+  catch(e){say('Chưa làm được: '+e.message)}finally{running=false;enable()}
+};
+async function getModel(){
+  let c=null;try{c=await caches.open('kho-bau-mo-hinh')}catch(e){}
+  if(c){const hit=await c.match(MODEL);if(hit)return await hit.arrayBuffer()}
+  const r=await fetch(MODEL);if(!r.ok)throw new Error('không tải được mô hình (HTTP '+r.status+')');
+  const total=+r.headers.get('content-length')||67e6;const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').hidden=false;$('bar').value=Math.min(100,100*got/total);say('Đang tải mô hình lần đầu: '+(got/1048576).toFixed(0)+' / '+(total/1048576).toFixed(0)+' MB')}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  if(c){try{await c.put(MODEL,new Response(all.slice(),{headers:{'content-type':'application/octet-stream'}}))}catch(e){}}
+  return all.buffer;
+}
+function startWorker(model){
+  return new Promise((res,rej)=>{
+    if(worker){worker.terminate()}
+    worker=new Worker('sep-worker.js');
+    worker.onmessage=e=>{if(e.data.t==='ready')res();else if(e.data.t==='err')rej(new Error(e.data.e))};
+    worker.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
+    say('Đang chuẩn bị mô hình…');worker.postMessage({t:'init',model:new Uint8Array(model)});
+  });
+}
+$('go').onclick=async()=>{
+  if(!blob||running)return;running=true;stopFlag=false;enable();clear();$('stop').hidden=false;$('bar').hidden=false;$('bar').value=0;
+  try{
+    say('Đang đọc file…');const {L,R}=await decode(blob);const sec=L.length/SR;
+    if(sec<2)throw new Error('file quá ngắn');
+    if(sec>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
+    const model=await getModel();$('bar').value=0;
+    await startWorker(model);
+    const copy={L:new Float32Array(L),R:new Float32Array(R)};
+    const t0=Date.now();
+    const out=await new Promise((res,rej)=>{
+      worker.onmessage=e=>{const d=e.data;
+        if(d.t==='prog'){$('bar').value=100*d.done/d.of;const el=(Date.now()-t0)/1000;const eta=el/d.done*(d.of-d.done);say('Đang tách '+d.done+'/'+d.of+' đoạn, còn khoảng '+(eta>90?Math.ceil(eta/60)+' phút':Math.ceil(eta)+' giây')+'…')}
+        else if(d.t==='done')res(d);else if(d.t==='err')rej(new Error(d.e))};
+      worker.onerror=e=>rej(new Error(e.message||'lỗi bộ tách'));
+      worker.postMessage({t:'run',L:copy.L,R:copy.R,comp:COMP},[copy.L.buffer,copy.R.buffer]);
+      $('stop').onclick=()=>{stopFlag=true;worker.terminate();rej(new Error('đã dừng'))};
+    });
+    $('bar').value=100;
+    card('🎤 Lời (giọng hát, giọng nói)',out.vL,out.vR,'loi');
+    card('🎵 Nhạc nền (phần còn lại)',out.iL,out.iR,'nhac-nen');
+    card('🎬 Âm thanh gốc',L,R,'goc');
+    say('Xong rồi. Ông nghe thử từng phần và tải về nhé.');
+    window.__res=out;
+  }catch(e){say(stopFlag?'Đã dừng.':'Chưa làm được: '+e.message)}
+  finally{running=false;$('stop').hidden=true;setTimeout(()=>{if(!running)$('bar').hidden=true},800);enable()}
+};
+</script></body></html>
