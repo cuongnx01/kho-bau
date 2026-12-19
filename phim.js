@@ -1185,7 +1185,7 @@ function road(t,off){
 
 /* ---------- kịch bản ---------- */
 const NAMES={b:'Phong',m:'Mẹ',d:'Bố',v:'Chó Vện',c:'Mèo Mướp'};
-const BGS={road:'Đường đi học',yard:'Sân nhà',kitchen:'Bếp',home:'Phòng khách'};
+const BGS={road:'Đường đi học',yard:'Sân nhà',kitchen:'Bếp',home:'Phòng khách'};Object.assign(BGS,sceneNames());
 const SLOT={b:640,m:380,d:900,v:830,c:250};
 const ACTS={idle:'Đứng nói',enterL:'Đi vào từ trái',enterR:'Đi vào từ phải',run:'Chạy vào',exit:'Đi ra ngoài',walk:'Đi bộ trên đường',side:'Đứng nhìn ngang',turnback:'Đứng quay lưng',away:'Đi vào trong',wave:'Vẫy tay',cheer:'Nhảy mừng',show:'Khoe bài điểm 10',hug:'Ôm',explain:'Giải thích',point:'Chỉ tay',think:'Suy nghĩ',head:'Gãi đầu',shush:'Suỵt',cook:'Nấu ăn',hip:'Chống nạnh',gift:'Tặng ô tô đồ chơi',clap:'Vỗ tay',dance:'Nhảy múa',jump:'Nhảy cao',laugh:'Cười to',cry:'Khóc',sad:'Buồn',angry:'Tức giận',surprise:'Ngạc nhiên',greet:'Khoanh tay chào',shake:'Lắc đầu',nap:'Ngủ gật',eat:'Ăn cơm',phone:'Nghe điện thoại',read:'Đọc sách',kick:'Đá bóng',gym:'Tập thể dục',heart:'Thả tim'};
 const DACTS={still:'Đứng yên',idle:'Vẫy đuôi',front:'Nhìn thẳng',turnback:'Đứng quay lưng',away:'Đi vào trong',sleep:'Ngủ',enterL:'Vào từ trái',enterR:'Vào từ phải',run:'Chạy vào',exit:'Chạy ra ngoài',cheer:'Nhảy mừng',sit:'Ngồi',bark:'Sủa',paper:'Ngoạm bài kiểm tra',spin:'Xoay vòng',stand:'Đứng hai chân',around:'Chạy quanh',ask:'Hỏi (nghiêng đầu)',wink:'Láu lỉnh (nháy mắt)',play:'Rủ chơi',hop:'Nhảy chân sáo'};
@@ -1242,7 +1242,8 @@ function render(){
     const cast=el('span',{className:'cast'},'Có mặt: ');
     for(const k of people()){const cb=el('input',{type:'checkbox',checked:sc.cast.includes(k)});cb.onchange=()=>{sc.cast=people().filter(x=>x===k?cb.checked:sc.cast.includes(x));store();still(i)};cast.append(el('label',{},cb,' '+NAMES[k]))}
     head.append(cast,el('button',{className:'mini',textContent:'Xoá cảnh',onclick:()=>{doc.scenes.splice(i,1);store();render()}}));
-    box.append(head);
+    const opt=el('div',{className:'bar'},el('span',{className:'small',textContent:'Buổi, thời tiết, máy quay, chuyển cảnh:'}),select(TONES,sc.tone||'',v=>{sc.tone=v;store();still(i)}),select(WEATHER,sc.wx||'',v=>{sc.wx=v;store();still(i)}),select(CAMS,sc.cam||'',v=>{sc.cam=v;store()}),select(TRANS,sc.tr||'',v=>{sc.tr=v;store()}));
+    box.append(head,opt);
     sc.lines.forEach((ln,j)=>{
       const who=select(NAMES,ln.who,v=>{ln.who=v;if(!(ln.act in actsOf(v)))ln.act='idle';if(!sc.cast.includes(v))sc.cast.push(v);store();render()});
       const t=el('textarea',{rows:1,value:ln.text,maxLength:300,placeholder:PET(ln.who)?NAMES[ln.who]+' muốn nói gì? (để trống nếu chỉ làm động tác)':'Lời nói (để trống nếu chỉ làm động tác)'});
@@ -1350,9 +1351,9 @@ async function build(my){
       if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
       events.push({s:t,e:t+dur,who:ln.who,laughs:!PET(ln.who)&&(ln.act==='laugh'||['laugh','happytears'].includes(ln.face||autoFace(ln,line)))&&!/ha ha|hi hi|hê hê/i.test(line),mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',note:ln.note||'',spark:ln.who==='v'&&/(thịt|xương|ngon|thơm|ăn )/.test(norm(ln.text||'')),a,fake,cry,text:line});t+=dur;
     }
-    await fxLoad(events.flatMap(ev=>fxMatch(ev.note).map(m=>m.f)));
+    await fxLoad([...events.flatMap(ev=>fxMatch(ev.note).map(m=>m.f)),...sceneSounds(sc).map(x=>x[0])]);
     for(const ev of events)if(ev.laughs&&$('voice').checked){say('Đang tạo tiếng cười…');ev.laugh=await speak(voiceOf(ev.who),'Ha ha ha ha!');if(my!==run)return null}
-    out.push({bg:sc.bg,tone:sc.tone||'',cast,events,start:T,dur:t+.8});T+=t+.8;
+    out.push({bg:sc.bg,tone:sc.tone||'',wx:sc.wx||'',cam:sc.cam||'',tr:sc.tr||'',cast,events,start:T,dur:t+.8});T+=t+.8;
   }
   return {scenes:out,total:T};
 }
@@ -1433,7 +1434,7 @@ function camera(sc,t){
   let cur=[640,360,1],prev=cur,at=0;
   for(const e of sc.events){if(e.s>t)break;prev=cur;cur=key(e);at=e.s}
   const k=ease((t-at)/.9),v=prev.map((p,i)=>p+(cur[i]-p)*k);
-  v[0]=cl(v[0],W/2/v[2],W-W/2/v[2]);v[1]=cl(v[1],H/2/v[2],H-H/2/v[2]);return v;
+  v[0]=cl(v[0],W/2/v[2],W-W/2/v[2]);v[1]=cl(v[1],H/2/v[2],H-H/2/v[2]);return camFx(sc,t,v);
 }
 const who_y=w=>kid(w)?470:400;
 function drawFrame(film,T,subs){
@@ -1444,7 +1445,7 @@ function drawFrame(film,T,subs){
   let off=0;for(const e of walkEv)if(e.act==='walk')off+=cl(t-e.s,0,e.e-e.s)*ROAD;
   const [cx,cy,z]=camera(sc,t);
   c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cx,-cy);
-  if(sc.bg==='road')road(t,off);else if(sc.bg==='yard')yard(t);else if(sc.bg==='kitchen')kitchen(t);else home(t);
+  if(sc.bg==='road')road(t,off);else if(sc.bg==='yard')yard(t);else if(sc.bg==='kitchen')kitchen(t);else if(!drawScene(sc,t))home(t);
   const gift=sc.events.find(e=>e.act==='gift'&&t>e.s+1);
   for(const who of ['m','d',...customs.map(n=>n.id),'b','v','c']){
     if(!sc.cast.includes(who))continue;
@@ -1528,6 +1529,7 @@ function drawFrame(film,T,subs){
   }
   if(gift){const u=ease((t-gift.s-1)*2);car(770,716-sin(cl((t-gift.s-1)/.6)*PI)*90,.85*u+.01)}
   if(sc.tone==='dusk'||sc.tone==='night'){const g=c.createLinearGradient(0,0,0,H),n=sc.tone==='night';g.addColorStop(0,n?'rgba(20,30,80,.5)':'rgba(110,80,170,.38)');g.addColorStop(.6,n?'rgba(25,35,90,.42)':'rgba(255,150,80,.36)');g.addColorStop(1,n?'rgba(15,20,60,.4)':'rgba(255,110,60,.3)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  sceneFx(sc,t);
   c.restore();
   if(subs&&speaking&&!speaking.cry&&t<speaking.e-.25){
     c.font='bold 27px system-ui,sans-serif';const lines=[''];
@@ -1536,12 +1538,13 @@ function drawFrame(film,T,subs){
   }
   const nt=subs&&sc.events.find(e=>e.note&&t>=e.s&&t<e.s+Math.min(e.e-e.s,2.8));
   if(nt){c.font='italic bold 30px system-ui,sans-serif';const wd=c.measureText('('+nt.note+')').width;rr(640-wd/2-18,40,wd+36,50,14,'#000',0,.55);c.save();c.font='italic bold 30px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('('+nt.note+')',640,76);c.restore()}
+  if(transFx(sc,t))return;
   const f=Math.min(1,t/.35,(sc.dur-t)/.35);
   if(f<1){c.globalAlpha=1-cl(f);c.fillStyle='#2b1a15';c.fillRect(0,0,W,H);c.globalAlpha=1}
 }
 function still(i){
   if(player)return;const sc=doc.scenes[i]||doc.scenes[0];if(!sc)return;
-  drawFrame({scenes:[{bg:sc.bg,cast:sc.cast,events:[],start:0,dur:10}],total:10},1,false);
+  drawFrame({scenes:[{bg:sc.bg,tone:sc.tone||'',wx:sc.wx||'',cam:sc.cam||'',tr:sc.tr||'',cast:sc.cast,events:[],start:0,dur:10}],total:10},1,false);
 }
 
 /* ---------- âm thanh ---------- */
@@ -1612,6 +1615,7 @@ function mixdown(film,music){
     const D=sc.dur,fade=Math.min(1.2,D/3);
     for(const [k,g] of ambient(sc)){const x=sfx(k,Math.ceil(D)),i0=Math.round(sc.start*SR);for(let i=0;i<x.length&&i<D*SR&&i0+i<mix.length;i++){const t=i/SR,f=Math.min(1,t/fade,(D-t)/fade);mix[i0+i]+=x[i]*g*Math.max(0,f)}}
     if(sc.bg==='road'&&D>6)put(sc.start+D*.35,sfx('moto',0),.1);
+    for(const [f,g] of sceneSounds(sc)){const d=FXC[f];if(d)put(sc.start,fxClip(d,Math.round(D*SR),true),g)}
   }
   for(const sc of film.scenes)for(const e of sc.events){
     const T0=sc.start+e.s,dur=e.e-e.s;
@@ -1779,7 +1783,7 @@ function parse(src){
   for(const raw of src.split('\n')){
     const line=raw.replace(/[*#`]/g,'').trim();if(!line)continue;
     const head=line.normalize('NFC').match(/^cảnh\s*\d*\s*[:\-–]\s*(.+)$/i);
-    if(head){const tone=/hoàng hôn|chiều/i.test(head[1])?'dusk':/đêm|tối/i.test(head[1])?'night':'',bg=find(BGS,head[1].split(/[(,]/)[0].trim().replace(/\.$/,''));if(!bg)bad.push(line);sc={bg:bg||'home',tone,cast:[],lines:[]};scenes.push(sc);note='';continue}
+    if(head){const tone=/hoàng hôn|chiều/i.test(head[1])?'dusk':/đêm|tối/i.test(head[1])?'night':'',bg=findScene(BGS,head[1]);if(!bg)bad.push(line);sc={bg:bg||'home',tone,...sceneTags(head[1]),cast:[],lines:[]};scenes.push(sc);note='';continue}
     const nm=line.match(/^[(\[]\s*(.+?)\s*[)\]]$/);if(nm){note=nm[1];continue}
     const m=line.match(/^([^:(]+?)\s*(?:\(((?:[^()]|\([^()]*\))*)\))?\s*(?::\s*(.*))?$/),who=m&&find(NAMES,m[1]);
     if(!who){bad.push(line);continue}
@@ -1812,7 +1816,7 @@ if(window.claude)window.claude.use('sample').then(sample=>{
     const list=o=>Object.values(o).join(', ');
     const ask='Chuyển ý truyện dưới đây thành kịch bản phim hoạt hình tiếng Việt. Chỉ trả về kịch bản, không giải thích, không dùng markdown.\n'+
       'Mỗi cảnh mở đầu bằng "CẢNH: <tên cảnh>". Cảnh chỉ được chọn trong: '+list(BGS)+'.\n'+
-      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm. Muốn có tiếng động thì ghi vào dòng chú thích, ví dụ (tiếng xe máy chạy qua), (tiếng mưa rơi, sấm), (tiếng gõ cửa), (tiếng điện thoại reo). Phim hiểu các tiếng trong mục Tiếng động của kho: mưa, gió, chuông cửa, còi xe, tàu, chợ ồn, cười, khóc, ngáp, boing, nhạc hồi hộp... Tiếng nền như mưa, gió, chợ chạy suốt cảnh, tiếng khác chỉ nổ một lần. Dòng nào không ghi hành động trong ngoặc thì nhân vật đứng yên, chỉ nói.\n'+
+      'Có thể thêm sau tên cảnh: ", hoàng hôn" hoặc ", ban đêm" (đổi màu trời); ", mưa", ", mưa bão", ", tuyết", ", sương mù", ", nắng đẹp", ", lá rơi", ", đom đóm" (thời tiết); ", zoom vào", ", zoom ra", ", lia máy" (máy quay). Ví dụ: CẢNH: Công viên, hoàng hôn, lá rơi, zoom vào. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm. Muốn có tiếng động thì ghi vào dòng chú thích, ví dụ (tiếng xe máy chạy qua), (tiếng mưa rơi, sấm), (tiếng gõ cửa), (tiếng điện thoại reo). Phim hiểu các tiếng trong mục Tiếng động của kho: mưa, gió, chuông cửa, còi xe, tàu, chợ ồn, cười, khóc, ngáp, boing, nhạc hồi hộp... Tiếng nền như mưa, gió, chợ chạy suốt cảnh, tiếng khác chỉ nổ một lần. Dòng nào không ghi hành động trong ngoặc thì nhân vật đứng yên, chỉ nói.\n'+
       'Mỗi lượt một dòng: "Tên (Động tác): lời thoại". Tên chỉ được chọn trong: '+list(NAMES)+' (Phong là con trai nhỏ của Bố và Mẹ; Chó Vện là chó nhà, ngây thơ, láu lỉnh, hay chạy nhảy và hay hỏi; Mèo Mướp là bạn của Vện).\n'+
       'Động tác của người chỉ được chọn trong: '+list(ACTS)+'.\n'+
       'Người có thể thêm biểu cảm sau động tác, ví dụ: (Vẫy tay, Cười híp mắt). Biểu cảm chỉ được chọn trong: '+Object.values(FACES).slice(1).join(', ')+'.\n'+
