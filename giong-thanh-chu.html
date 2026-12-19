@@ -1,0 +1,140 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giọng nói thành chữ · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px}
+label{display:block;margin:14px 0 6px}textarea,select,input[type=url]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+input[type=file]{width:100%}textarea{min-height:260px;resize:vertical}
+button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>input{flex:1 1 14rem;min-width:0}.row>button{margin:0}
+progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:14px}
+</style><script src="nav.js" defer></script></head><body><main>
+<p><a href="index.html">← Về kho giọng</a></p>
+<h1>Giọng nói thành chữ</h1>
+<div class="box">
+<label for="file">Chọn file âm thanh hoặc video (mp3, wav, m4a, mp4, webm…)</label>
+<input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.mp4,.mov,.webm,.mkv">
+<label for="link">Hoặc dán link thẳng tới file âm thanh/video</label>
+<div class="row"><input id="link" type="url" inputmode="url" placeholder="https://.../bai-noi.mp3"><button id="getLink" type="button">⬇️ Tải link</button></div>
+<p class="small" id="linkHelp">Link phải trỏ thẳng tới file (đuôi .mp3, .mp4…) và trang chứa file cho phép tải. YouTube, TikTok, Facebook không cho trình duyệt lấy trực tiếp, ông tải video về máy rồi chọn file ở trên.</p>
+<label for="model">Chất lượng</label>
+<select id="model">
+<option value="small">Chuẩn · nhẹ, khá chính xác (tải mô hình lần đầu khoảng 250 MB)</option>
+<option value="base">Nhanh · kém chính xác hơn (khoảng 100 MB)</option>
+<option value="turbo" id="optTurbo" hidden>Chính xác nhất · cần máy có WebGPU (tải lần đầu khoảng 600 MB)</option>
+</select>
+<label for="lang">Ngôn ngữ trong file</label>
+<select id="lang"><option value="vietnamese">Tiếng Việt</option><option value="english">Tiếng Anh</option><option value="">Tự nhận biết</option></select>
+<button id="go" type="button" disabled>🎙️ Chuyển thành chữ</button><button id="stop" type="button" hidden>Dừng</button>
+<p id="status" class="small" role="status">Chọn một file hoặc dán link nhé.</p>
+<progress id="bar" max="100" value="0" hidden></progress>
+</div>
+<div class="box" style="margin-top:16px">
+<label for="out" style="margin-top:0">Chữ đã chuyển (ông đọc lại và sửa trực tiếp ở đây)</label>
+<textarea id="out" placeholder="Kết quả hiện ở đây."></textarea>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ts"> Kèm mốc thời gian đầu mỗi đoạn</label>
+<button id="copy" type="button">Sao chép</button><button id="dlTxt" type="button">Tải .txt</button><button id="dlSrt" type="button">Tải phụ đề .srt</button>
+</div>
+<p class="small">Chạy ngay trong trình duyệt của ông bằng mô hình Whisper của OpenAI, không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình, các lần sau dùng lại. File dài thì chạy lâu hơn, máy yếu chậm hơn. Whisper đôi khi chép nhầm tên riêng hoặc tự thêm câu ở đoạn im lặng, nên ông đọc lại trước khi dùng.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const say=t=>$('status').textContent=t;
+let blob=null,name='bai-noi',worker=null,loadedKey='',segs=[],stopFlag=false,running=false;
+let hasGPU=false;
+(async()=>{try{if(navigator.gpu&&await navigator.gpu.requestAdapter()){hasGPU=true;$('optTurbo').hidden=false}}catch(e){}})();
+const MODELS={
+  base:{id:'onnx-community/whisper-base',cpu:{device:'wasm',dtype:'q8'},gpu:{device:'webgpu',dtype:{encoder_model:'fp32',decoder_model_merged:'q4'}}},
+  small:{id:'onnx-community/whisper-small',cpu:{device:'wasm',dtype:'q8'},gpu:{device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'}}},
+  turbo:{id:'onnx-community/whisper-large-v3-turbo',gpu:{device:'webgpu',dtype:{encoder_model:'q4f16',decoder_model_merged:'q4f16'}}}
+};
+const enable=()=>{$('go').disabled=!blob||running};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB). Bấm Chuyển thành chữ.');enable()};
+$('getLink').onclick=async()=>{
+  const u=$('link').value.trim();
+  if(!/^https?:\/\//i.test(u)){say('Ông dán link đầy đủ, bắt đầu bằng http hoặc https nhé.');return}
+  if(/(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|instagram\.com)/i.test(u)){say('Trang này không cho trình duyệt lấy video trực tiếp. Ông tải video về máy rồi chọn file ở trên nhé.');return}
+  const b=$('getLink');b.disabled=true;say('Đang tải file từ link…');
+  try{
+    const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
+    const bl=await r.blob();
+    if(bl.size<2000||/text\/html/i.test(bl.type))throw new Error('đây là một trang web, không phải file âm thanh hay video');
+    blob=bl;name=decodeURIComponent((u.split('?')[0].split('/').pop()||'bai-noi').replace(/\.[^.]+$/,''))||'bai-noi';
+    say('Đã tải '+(bl.size/1048576).toFixed(1)+' MB. Bấm Chuyển thành chữ.');enable();
+  }catch(e){say('Không tải được từ link này ('+e.message+'). Có thể trang chặn tải trực tiếp, ông tải file về máy rồi chọn ở trên nhé.')}
+  finally{b.disabled=false}
+};
+// Giải mã file về mono 16 kHz
+async function toPcm(bl){
+  const ab=await bl.arrayBuffer();
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  const ctx=new Ctx({sampleRate:16000});
+  let buf;
+  try{buf=await ctx.decodeAudioData(ab)}catch(e){throw new Error('trình duyệt không đọc được file này, ông thử đổi sang mp3 hoặc mp4')}
+  finally{ctx.close&&ctx.close()}
+  const n=buf.length,ch=buf.numberOfChannels,out=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}
+  return out;
+}
+function getWorker(){if(!worker)worker=new Worker('stt-worker.js',{type:'module'});return worker}
+function loadModel(key){
+  return new Promise((res,rej)=>{
+    const m=MODELS[key];const gpu=hasGPU&&m.gpu;const cfg=gpu?m.gpu:m.cpu;
+    if(!cfg){rej(new Error('máy này không có WebGPU nên không chạy được mức chính xác nhất'));return}
+    const k=key+(gpu?'-gpu':'-cpu');if(loadedKey===k){res();return}
+    if(worker){worker.terminate();worker=null;loadedKey=''}
+    const w=getWorker();const files={};
+    w.onmessage=e=>{const d=e.data;
+      if(d.t==='prog'){const p=d.p;if(p.status==='progress'&&p.file){files[p.file]={l:p.loaded,t:p.total};let L=0,T=0;for(const f in files){L+=files[f].l;T+=files[f].t}if(T){$('bar').hidden=false;$('bar').value=100*L/T;say('Đang tải mô hình lần đầu: '+(L/1048576).toFixed(0)+' / '+(T/1048576).toFixed(0)+' MB')}}}
+      else if(d.t==='ready'){loadedKey=k;$('bar').hidden=true;res()}
+      else if(d.t==='err')rej(new Error(d.e));
+    };
+    w.onerror=e=>rej(new Error('không khởi động được bộ chuyển chữ'+(e.message?' ('+e.message+')':'')));
+    say('Đang chuẩn bị mô hình…');
+    w.postMessage({t:'load',model:m.id,device:cfg.device,dtype:cfg.dtype});
+  });
+}
+function runChunk(audio,id,lang){
+  return new Promise((res,rej)=>{
+    const w=getWorker();
+    w.onmessage=e=>{const d=e.data;if(d.t==='done'&&d.id===id)res(d.out);else if(d.t==='err')rej(new Error(d.e))};
+    w.postMessage({t:'run',audio,id,lang},[audio.buffer]);
+  });
+}
+const fmt=(s,srt)=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60),ms=Math.round((s-Math.floor(s))*1000);const p=(n,l=2)=>String(n).padStart(l,'0');return srt?`${p(h)}:${p(m)}:${p(x)},${p(ms,3)}`:(h?p(h)+':':'')+p(m)+':'+p(x)};
+function render(){$('out').value=segs.map(g=>($('ts').checked?'['+fmt(g.s)+'] ':'')+g.text).join($('ts').checked?'\n':' ').trim()}
+$('ts').onchange=render;
+$('go').onclick=async()=>{
+  if(!blob||running)return;
+  running=true;stopFlag=false;segs=[];$('out').value='';enable();$('stop').hidden=false;$('bar').hidden=false;$('bar').value=0;
+  try{
+    say('Đang đọc file…');
+    const pcm=await toPcm(blob);
+    const total=pcm.length/16000;
+    if(total<1)throw new Error('file quá ngắn hoặc không có tiếng');
+    await loadModel($('model').value);
+    const W=30*16000,lang=$('lang').value;const n=Math.ceil(pcm.length/W);
+    for(let i=0;i<n;i++){
+      if(stopFlag)break;
+      const a=i*W,part=pcm.slice(a,a+W);
+      let e=0;for(let j=0;j<part.length;j+=16)e+=part[j]*part[j];
+      $('bar').value=100*i/n;say('Đang chép đoạn '+(i+1)+'/'+n+' (tổng '+fmt(total)+')…');
+      if(e/(part.length/16)<1e-6)continue;
+      const out=await runChunk(part,i,lang);
+      const off=a/16000;
+      const cs=(out.chunks&&out.chunks.length?out.chunks:[{text:out.text,timestamp:[0,null]}]);
+      for(const c of cs){const t=(c.text||'').trim();if(!t)continue;const s0=off+(c.timestamp&&c.timestamp[0]||0);let s1=c.timestamp&&c.timestamp[1];s1=off+(s1==null?Math.min(30,(pcm.length-a)/16000):s1);segs.push({s:s0,e:s1,text:t})}
+      render();
+    }
+    $('bar').value=100;
+    say(stopFlag?'Đã dừng, giữ phần đã chép được.':'Xong rồi. Ông đọc lại, sửa trong ô rồi sao chép hoặc tải về.');
+  }catch(e){say('Chưa làm được: '+e.message)}
+  finally{running=false;$('stop').hidden=true;setTimeout(()=>{if(!running)$('bar').hidden=true},800);enable()}
+};
+$('stop').onclick=()=>{stopFlag=true;say('Đang dừng…')};
+const download=(txt,fn,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);say('Đã sao chép.')}catch(e){$('out').select();document.execCommand('copy');say('Đã sao chép.')}};
+$('dlTxt').onclick=()=>download($('out').value,name+'.txt','text/plain;charset=utf-8');
+$('dlSrt').onclick=()=>{if(!segs.length){say('Chưa có chữ để làm phụ đề.');return}download(segs.map((g,i)=>(i+1)+'\n'+fmt(g.s,1)+' --> '+fmt(Math.max(g.e,g.s+.5),1)+'\n'+g.text+'\n').join('\n'),name+'.srt','text/plain;charset=utf-8')};
+</script></body></html>
