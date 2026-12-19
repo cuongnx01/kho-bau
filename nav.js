@@ -7,15 +7,18 @@ const css=`#topnav{position:sticky;top:0;z-index:2000;display:flex;gap:.4rem;fle
 #topnav a[aria-current=page]{border-color:#7ee0c3;color:#7ee0c3;background:#1d3a40}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const here=location.pathname.split('/').pop()||'index.html';
-const isHome=here===''||here==='index.html';
-const items=[['index.html','🏠 Kho báu','home'],['index.html#tieng-dong','🔊 Tiếng động','sfx'],['chu-thanh-giong.html','✍️ Chữ thành giọng nói|✍️ Chữ→giọng','tts'],['giong-thanh-chu.html','🎙️ Giọng thành chữ|🎙️ Giọng→chữ','stt'],['tach-loi-nhac.html','🎤 Tách lời và nhạc|🎤 Tách nhạc','sep'],['tai-video.html','⬇️ Tải video|⬇️ Tải','dlv'],['lam-phim.html','🎬 Làm phim|🎬 Phim','film']];
+const isHome=here==='index.html';
+const isVault=['kho-giong.html','vbee.html','vieneu-v4.html','giong-viet.html','giong-nguoi-lon.html'].includes(here);
+const sfxHash=()=>location.hash==='#tieng-dong'||location.hash==='#tieng-dong-vat';
+const items=[['index.html','🏠 Trang chủ|🏠 Chủ','home'],['kho-giong.html','🗂️ Kho giọng|🗂️ Giọng','vault'],['kho-giong.html#tieng-dong','🔊 Tiếng động','sfx'],['chu-thanh-giong.html','✍️ Chữ thành giọng nói|✍️ Chữ→giọng','tts'],['giong-thanh-chu.html','🎙️ Giọng thành chữ|🎙️ Giọng→chữ','stt'],['tach-loi-nhac.html','🎤 Tách lời và nhạc|🎤 Tách nhạc','sep'],['tai-video.html','⬇️ Tải video|⬇️ Tải','dlv'],['lam-phim.html','🎬 Làm phim|🎬 Phim','film']];
 const nav=document.createElement('nav');nav.id='topnav';nav.setAttribute('aria-label','Chuyển mục');
-const cur=isHome?(location.hash==='#tieng-dong'||location.hash==='#tieng-dong-vat'?'sfx':'home'):here==='chu-thanh-giong.html'?'tts':here==='giong-thanh-chu.html'?'stt':here==='tach-loi-nhac.html'?'sep':(here==='tai-video.html'||here==='tai-video-huong-dan.html')?'dlv':here==='lam-phim.html'?'film':'home';
-for(const [h,t,k] of items){const a=document.createElement('a');a.href=h;if(t.includes('|')){const [l,sh]=t.split('|');a.innerHTML='<span class="l"></span><span class="sh"></span>';a.firstChild.textContent=l;a.lastChild.textContent=sh}else a.textContent=t;a.dataset.k=k;if(k==='dlv'&&cur!=='dlv'){a.target='_blank';a.rel='noopener'}if(k===cur&&(isHome||k!=='home'))a.setAttribute('aria-current','page');else if(!isHome&&k==='home'&&!['tts','film'].includes(cur))a.setAttribute('aria-current','page');nav.appendChild(a)}
+const curOf=()=>isHome?'home':isVault?(here==='kho-giong.html'&&sfxHash()?'sfx':'vault'):here==='chu-thanh-giong.html'?'tts':here==='giong-thanh-chu.html'?'stt':here==='tach-loi-nhac.html'?'sep':(here==='tai-video.html'||here==='tai-video-huong-dan.html')?'dlv':here==='lam-phim.html'?'film':'home';
+const cur=curOf();
+for(const [h,t,k] of items){const a=document.createElement('a');a.href=h;if(t.includes('|')){const [l,sh]=t.split('|');a.innerHTML='<span class="l"></span><span class="sh"></span>';a.firstChild.textContent=l;a.lastChild.textContent=sh}else a.textContent=t;a.dataset.k=k;if(k==='dlv'&&cur!=='dlv'){a.target='_blank';a.rel='noopener'}if(k===cur)a.setAttribute('aria-current','page');nav.appendChild(a)}
 document.body.insertBefore(nav,document.body.firstChild);
-if(isHome){
-  const mark=()=>{const s=location.hash==='#tieng-dong'||location.hash==='#tieng-dong-vat';nav.querySelectorAll('a').forEach(a=>a.removeAttribute('aria-current'));nav.querySelector(`[data-k=${s?'sfx':'home'}]`).setAttribute('aria-current','page')};
-  nav.querySelector('[data-k=home]').addEventListener('click',e=>{e.preventDefault();const all=document.querySelector('[data-pick=""]');if(all)all.click();else{history.replaceState(null,'',location.pathname)}window.scrollTo({top:0});mark()});
+if(here==='kho-giong.html'){
+  const mark=()=>{nav.querySelectorAll('a').forEach(a=>a.removeAttribute('aria-current'));nav.querySelector(`[data-k=${sfxHash()?'sfx':'vault'}]`).setAttribute('aria-current','page')};
+  nav.querySelector('[data-k=vault]').addEventListener('click',e=>{e.preventDefault();const all=document.querySelector('[data-pick=""]');if(all)all.click();else{history.replaceState(null,'',location.pathname)}window.scrollTo({top:0});mark()});
   window.addEventListener('hashchange',mark);
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sfxBtn,[data-pick]'))setTimeout(mark,0)});
 }
