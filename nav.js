@@ -1,0 +1,22 @@
+/* Thanh điều hướng cố định ở đầu mọi trang của Kho báu */
+(()=>{
+const css=`#topnav{position:sticky;top:0;z-index:2000;display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:.5rem .75rem;background:#0b141c;border-bottom:1px solid #2a4252;font:600 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch}
+#topnav a{flex:0 0 auto;white-space:nowrap;padding:.5rem .8rem;border:1px solid #2a4252;border-radius:.5rem;color:#e8f1f5;text-decoration:none;background:#14232e}
+#topnav a:hover{border-color:#7ee0c3}
+#topnav .sh{display:none}@media(max-width:560px){#topnav{padding:.4rem .3rem;gap:.2rem}#topnav a{padding:.45rem .4rem;font-size:.78rem}#topnav .l{display:none}#topnav .sh{display:inline}}
+#topnav a[aria-current=page]{border-color:#7ee0c3;color:#7ee0c3;background:#1d3a40}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const here=location.pathname.split('/').pop()||'index.html';
+const isHome=here===''||here==='index.html';
+const items=[['index.html','🏠 Kho báu','home'],['index.html#tieng-dong','🔊 Tiếng động','sfx'],['chu-thanh-giong.html','✍️ Chữ thành giọng nói|✍️ Chữ→giọng','tts'],['lam-phim.html','🎬 Làm phim|🎬 Phim','film']];
+const nav=document.createElement('nav');nav.id='topnav';nav.setAttribute('aria-label','Chuyển mục');
+const cur=isHome?(location.hash==='#tieng-dong'||location.hash==='#tieng-dong-vat'?'sfx':'home'):here==='chu-thanh-giong.html'?'tts':here==='lam-phim.html'?'film':'home';
+for(const [h,t,k] of items){const a=document.createElement('a');a.href=h;if(t.includes('|')){const [l,sh]=t.split('|');a.innerHTML='<span class="l"></span><span class="sh"></span>';a.firstChild.textContent=l;a.lastChild.textContent=sh}else a.textContent=t;a.dataset.k=k;if(k===cur&&(isHome||k!=='home'))a.setAttribute('aria-current','page');else if(!isHome&&k==='home'&&!['tts','film'].includes(cur))a.setAttribute('aria-current','page');nav.appendChild(a)}
+document.body.insertBefore(nav,document.body.firstChild);
+if(isHome){
+  const mark=()=>{const s=location.hash==='#tieng-dong'||location.hash==='#tieng-dong-vat';nav.querySelectorAll('a').forEach(a=>a.removeAttribute('aria-current'));nav.querySelector(`[data-k=${s?'sfx':'home'}]`).setAttribute('aria-current','page')};
+  nav.querySelector('[data-k=home]').addEventListener('click',e=>{e.preventDefault();const all=document.querySelector('[data-pick=""]');if(all)all.click();else{history.replaceState(null,'',location.pathname)}window.scrollTo({top:0});mark()});
+  window.addEventListener('hashchange',mark);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sfxBtn,[data-pick]'))setTimeout(mark,0)});
+}
+})();
