@@ -1,6 +1,6 @@
 // Tách lời và nhạc nền bằng mô hình UVR MDX-Net (Voc_FT) chạy trong trình duyệt.
-importScripts('tts/ort.wasm.min.js');
-ort.env.wasm.wasmPaths=new URL('tts/',self.location.href).href;
+importScripts('sep-ort/ort.webgpu.min.js');
+ort.env.wasm.wasmPaths=new URL('sep-ort/',self.location.href).href;
 ort.env.wasm.numThreads=1;
 const NF=7680,HOP=1024,DIMF=3072,DIMT=256,H=NF/2+1;
 const CHUNK=HOP*(DIMT-1),TRIM=NF/2,GEN=CHUNK-2*TRIM;
@@ -79,33 +79,42 @@ function istft(spec,oL,oR){
   for(let i=0;i<CHUNK;i++){const e=ENV[TRIM+i]||1e-8;oL[i]=tl[TRIM+i]/e;oR[i]=tr[TRIM+i]/e}
 }
 let sess=null;
+const cl=new Float64Array(CHUNK),cr=new Float64Array(CHUNK),ol=new Float64Array(CHUNK),or_=new Float64Array(CHUNK);
+function zeroLow(buf){for(let c=0;c<4;c++)buf.fill(0,c*DIMF*DIMT,(c*DIMF+3)*DIMT)}
 onmessage=async e=>{
   const m=e.data;
   try{
     if(m.t==='init'){
-      sess=await ort.InferenceSession.create(m.model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
-      postMessage({t:'ready'});
+      sess=await ort.InferenceSession.create(m.model,{executionProviders:[m.ep],graphOptimizationLevel:'all'});
+      // chạy thử một lần để lộ lỗi card đồ họa ngay từ đầu
+      const z=new Float32Array(4*DIMF*DIMT);
+      const r=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',z,[1,4,DIMF,DIMT])});
+      for(const k in r){r[k].dispose&&r[k].dispose()}
+      postMessage({t:'ready',ep:m.ep});
     }else if(m.t==='run'){
-      const L=m.L,R=m.R,n=L.length,comp=m.comp;
-      const pad=GEN-(n%GEN||GEN);
-      const total=n+pad,steps=Math.ceil(total/GEN);
-      const vL=new Float32Array(n),vR=new Float32Array(n);
-      const inp=new Float32Array(4*DIMF*DIMT),cl=new Float64Array(CHUNK),cr=new Float64Array(CHUNK),ol=new Float64Array(CHUNK),or_=new Float64Array(CHUNK);
-      const name=sess.inputNames[0];
-      for(let s=0;s<steps;s++){
-        const st=s*GEN-TRIM; // vị trí đầu đoạn trong tín hiệu gốc
-        for(let i=0;i<CHUNK;i++){const p=st+i;cl[i]=(p>=0&&p<n)?L[p]:0;cr[i]=(p>=0&&p<n)?R[p]:0}
-        stft(cl,cr,inp);
-        for(let c=0;c<4;c++)for(let k=0;k<3;k++)inp.fill(0,(c*DIMF+k)*DIMT,(c*DIMF+k+1)*DIMT);
-        const res=await sess.run({[name]:new ort.Tensor('float32',inp,[1,4,DIMF,DIMT])});
-        const out=res[sess.outputNames[0]].data;
-        istft(out,ol,or_);
-        for(let i=0;i<GEN;i++){const p=s*GEN+i;if(p<n){vL[p]=ol[TRIM+i];vR[p]=or_[TRIM+i]}}
-        postMessage({t:'prog',done:s+1,of:steps});
+      // L,R: đoạn tín hiệu bắt đầu ở mẫu toàn cục base; n: tổng số mẫu; a..b: các bước cần làm
+      const L=m.L,R=m.R,base=m.base,n=m.n,a=m.a,b=m.b,len=L.length;
+      const outStart=a*GEN,outEnd=Math.min(b*GEN,n),cnt=Math.max(0,outEnd-outStart);
+      const vL=new Float32Array(cnt),vR=new Float32Array(cnt);
+      const bufs=[new Float32Array(4*DIMF*DIMT),new Float32Array(4*DIMF*DIMT)];
+      const name=sess.inputNames[0],oname=sess.outputNames[0];
+      const prep=(s,buf)=>{
+        const st=s*GEN-TRIM;
+        for(let i=0;i<CHUNK;i++){const p=st+i,q=p-base;const ok=p>=0&&p<n&&q>=0&&q<len;cl[i]=ok?L[q]:0;cr[i]=ok?R[q]:0}
+        stft(cl,cr,buf);zeroLow(buf);
+      };
+      let cur=0;prep(a,bufs[0]);
+      for(let s=a;s<b;s++){
+        const prom=sess.run({[name]:new ort.Tensor('float32',bufs[cur],[1,4,DIMF,DIMT])});
+        if(s+1<b)prep(s+1,bufs[1-cur]); // chuẩn bị đoạn kế tiếp trong lúc mô hình đang chạy
+        const res=await prom;const t=res[oname];
+        istft(t.data,ol,or_);
+        for(let i=0;i<GEN;i++){const p=s*GEN+i;if(p<n){vL[p-outStart]=ol[TRIM+i];vR[p-outStart]=or_[TRIM+i]}}
+        t.dispose&&t.dispose();
+        cur=1-cur;
+        postMessage({t:'prog',done:s-a+1});
       }
-      const iL=new Float32Array(n),iR=new Float32Array(n);
-      for(let i=0;i<n;i++){iL[i]=L[i]-vL[i]*comp;iR[i]=R[i]-vR[i]*comp}
-      postMessage({t:'done',vL,vR,iL,iR},[vL.buffer,vR.buffer,iL.buffer,iR.buffer]);
+      postMessage({t:'done',start:outStart,vL,vR},[vL.buffer,vR.buffer]);
     }
   }catch(err){postMessage({t:'err',e:String((err&&err.message)||err)})}
 };

@@ -23,13 +23,13 @@ progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:1
 <progress id="bar" max="100" value="0" hidden></progress>
 </div>
 <div id="results"></div>
-<p class="small">Chạy ngay trong trình duyệt của ông, không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình tách giọng (khoảng 67 MB), các lần sau dùng lại. Mô hình là UVR MDX-Net Voc_FT (dự án Ultimate Vocal Remover, giấy phép MIT). Tách càng lâu khi bài càng dài, bài 3 phút trên máy yếu có thể mất vài phút, ông để nguyên tab nhé. "Lời" là giọng hát hoặc giọng nói, "Nhạc nền" là phần còn lại gồm nhạc và cả tiếng động khác. Chất lượng khá tốt nhưng không hoàn hảo, đôi khi còn sót chút lời hoặc chút nhạc.</p>
+<p class="small">Chạy ngay trong trình duyệt của ông, không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình tách giọng (khoảng 67 MB), các lần sau dùng lại. Mô hình là UVR MDX-Net Voc_FT (dự án Ultimate Vocal Remover, giấy phép MIT). Máy có card đồ họa thì tách rất nhanh, không thì chạy bằng bộ xử lý nên chậm hơn. Ông để nguyên tab khi đang tách nhé. "Lời" là giọng hát hoặc giọng nói, "Nhạc nền" là phần còn lại gồm nhạc và cả tiếng động khác. Chất lượng khá tốt nhưng không hoàn hảo, đôi khi còn sót chút lời hoặc chút nhạc.</p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
 const SR=44100,MODEL='https://huggingface.co/aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx',COMP=1.021;
-let blob=null,name='bai',worker=null,ready=false,running=false,stopFlag=false,urls=[];
+let blob=null,name='bai',running=false,stopFlag=false,urls=[];
 const enable=()=>{$('go').disabled=!blob||running;$('onlyAudio').disabled=!blob||running};
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB).');enable()};
 $('getLink').onclick=async()=>{
@@ -92,14 +92,52 @@ async function getModel(){
   if(c){try{await c.put(MODEL,new Response(all.slice(),{headers:{'content-type':'application/octet-stream'}}))}catch(e){}}
   return all.buffer;
 }
-function startWorker(model){
+let workers=[],engine='';
+function killWorkers(){workers.forEach(w=>{try{w.terminate()}catch(e){}});workers=[]}
+function spawn(model,ep){
   return new Promise((res,rej)=>{
-    if(worker){worker.terminate()}
-    worker=new Worker('sep-worker.js');
-    worker.onmessage=e=>{if(e.data.t==='ready')res();else if(e.data.t==='err')rej(new Error(e.data.e))};
-    worker.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
-    say('Đang chuẩn bị mô hình…');worker.postMessage({t:'init',model:new Uint8Array(model)});
+    const w=new Worker('sep-worker.js?v=2');workers.push(w);
+    w.onmessage=e=>{if(e.data.t==='ready')res(w);else if(e.data.t==='err')rej(new Error(e.data.e))};
+    w.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
+    w.postMessage({t:'init',model:new Uint8Array(model),ep});
   });
+}
+const NF=7680,HOP=1024,DIMT=256,GENS=HOP*(DIMT-1)-NF; // GENS = số mẫu mỗi bước
+// chạy các bước [a,b) trên worker w, trả về đoạn lời tương ứng
+function runRange(w,L,R,n,a,b,onStep){
+  return new Promise((res,rej)=>{
+    const from=Math.max(0,a*GENS-NF/2),to=Math.min(n,b*GENS+NF/2+HOP);
+    const l=L.slice(from,to),r=R.slice(from,to);
+    w.onmessage=e=>{const d=e.data;if(d.t==='prog')onStep(d.done);else if(d.t==='done')res(d);else if(d.t==='err')rej(new Error(d.e))};
+    w.onerror=e=>rej(new Error(e.message||'lỗi bộ tách'));
+    w.postMessage({t:'run',L:l,R:r,base:from,n,a,b},[l.buffer,r.buffer]);
+  });
+}
+async function separate(model,L,R,onprog){
+  const n=L.length,steps=Math.ceil(n/GENS);
+  const force=new URLSearchParams(location.search).get('ep');
+  const plans=[];
+  if(navigator.gpu&&force!=='wasm')plans.push({ep:'webgpu',k:1,label:'card đồ họa'});
+  const cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
+  const k=Math.max(1,Math.min(3,cores-1,Math.floor(mem/2)));
+  if(force!=='webgpu')plans.push({ep:'wasm',k,label:k>1?'bộ xử lý, '+k+' luồng song song':'bộ xử lý'});
+  let lastErr=null;
+  for(const pl of plans){
+    killWorkers();
+    try{
+      say('Đang chuẩn bị mô hình ('+pl.label+')…');
+      const ws=await Promise.all(Array.from({length:pl.k},()=>spawn(model,pl.ep)));
+      engine=pl.label;
+      const per=Math.ceil(steps/pl.k),done=new Array(pl.k).fill(0);const t0=Date.now();
+      const tick=()=>{const dn=done.reduce((x,y)=>x+y,0);onprog(dn,steps,(Date.now()-t0)/1000,pl.label)};
+      const parts=await Promise.all(ws.map((w,i)=>{const a=i*per,b=Math.min(steps,a+per);if(a>=b)return null;return runRange(w,L,R,n,a,b,d=>{done[i]=d;tick()})}));
+      const vL=new Float32Array(n),vR=new Float32Array(n);
+      for(const p of parts){if(!p)continue;vL.set(p.vL,p.start);vR.set(p.vR,p.start)}
+      killWorkers();
+      return {vL,vR};
+    }catch(e){lastErr=e;if(stopFlag)throw e;console.warn('Phương án '+pl.ep+' lỗi:',e)}
+  }
+  throw lastErr||new Error('không tách được');
 }
 $('go').onclick=async()=>{
   if(!blob||running)return;running=true;stopFlag=false;enable();clear();$('stop').hidden=false;$('bar').hidden=false;$('bar').value=0;
@@ -108,22 +146,19 @@ $('go').onclick=async()=>{
     if(sec<2)throw new Error('file quá ngắn');
     if(sec>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
     const model=await getModel();$('bar').value=0;
-    await startWorker(model);
-    const copy={L:new Float32Array(L),R:new Float32Array(R)};
+    $('stop').onclick=()=>{stopFlag=true;killWorkers();say('Đang dừng…')};
     const t0=Date.now();
-    const out=await new Promise((res,rej)=>{
-      worker.onmessage=e=>{const d=e.data;
-        if(d.t==='prog'){$('bar').value=100*d.done/d.of;const el=(Date.now()-t0)/1000;const eta=el/d.done*(d.of-d.done);say('Đang tách '+d.done+'/'+d.of+' đoạn, còn khoảng '+(eta>90?Math.ceil(eta/60)+' phút':Math.ceil(eta)+' giây')+'…')}
-        else if(d.t==='done')res(d);else if(d.t==='err')rej(new Error(d.e))};
-      worker.onerror=e=>rej(new Error(e.message||'lỗi bộ tách'));
-      worker.postMessage({t:'run',L:copy.L,R:copy.R,comp:COMP},[copy.L.buffer,copy.R.buffer]);
-      $('stop').onclick=()=>{stopFlag=true;worker.terminate();rej(new Error('đã dừng'))};
-    });
+    const sep=await separate(model,L,R,(dn,of,el,label)=>{
+      $('bar').value=100*dn/of;const eta=dn?el/dn*(of-dn):0;
+      say('Đang tách ('+label+') '+dn+'/'+of+' đoạn'+(dn?', còn khoảng '+(eta>90?Math.ceil(eta/60)+' phút':Math.ceil(eta)+' giây'):'')+'…')});
+    const n=L.length,iL=new Float32Array(n),iR=new Float32Array(n);
+    for(let i=0;i<n;i++){iL[i]=L[i]-sep.vL[i]*COMP;iR[i]=R[i]-sep.vR[i]*COMP}
+    const out={vL:sep.vL,vR:sep.vR,iL,iR};
     $('bar').value=100;
     card('🎤 Lời (giọng hát, giọng nói)',out.vL,out.vR,'loi');
     card('🎵 Nhạc nền (phần còn lại)',out.iL,out.iR,'nhac-nen');
     card('🎬 Âm thanh gốc',L,R,'goc');
-    say('Xong rồi. Ông nghe thử từng phần và tải về nhé.');
+    say('Xong sau '+Math.round((Date.now()-t0)/1000)+' giây ('+engine+'). Ông nghe thử từng phần và tải về nhé.');
     window.__res=out;
   }catch(e){say(stopFlag?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{running=false;$('stop').hidden=true;setTimeout(()=>{if(!running)$('bar').hidden=true},800);enable()}
