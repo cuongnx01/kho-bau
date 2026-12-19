@@ -91,9 +91,9 @@ const SPEC={
  d:{kind:'nam',style:'dad',face:'vuong',eyes:'nho',nose:'cao',mouth:'rong',brow:'dam',top:'collar',leg:196,torso:130,R:72,hs:.73,neck:28,nw:40,sw:56,hw:26,arm:[65,60],lw:40,aw:28,skin:'#f8c89e',shirt:'#4d9fe0',pants:'#34496b',shoe:'#6b3f28',hair:'#2b1a15'}};
 /* BASE0 giữ dáng cũ cho nhân vật tự tạo; gia đình thì vẽ theo mô tả riêng: bố mẹ cao bằng nhau, bé 2 tuổi */
 const BASE0={b:{...SPEC.b},m:{...SPEC.m},d:{...SPEC.d}};
-Object.assign(SPEC.b,{real:true,style:'chaomao',top:'overall',leg:80,torso:74,R:68,hs:.66,neck:12,nw:28,sw:37,hw:18,arm:[31,28],lw:27,aw:21,shirt:'#e08a45',pants:'#5fa6a2',shoe:'#4a6fa5',hair:'#1c120f',skin:'#e3b087',views:true});
-Object.assign(SPEC.m,{real:true,style:'layer',top:'chic',views:true,leg:197,torso:122,hs:.6,hair:'#1f1512',shirt:'#c9695a',bottom:'#3d4a55',pants:'#e3b087',shoe:'#8a4a3a',skin:'#e3b087'});
-Object.assign(SPEC.d,{real:true,face:'tron',style:'sidepart',glasses:true,views:true,leg:184,torso:128,sw:52,lw:37,aw:27,hs:.62,hair:'#17100e',shirt:'#6f8fa3',pants:'#3a4350',shoe:'#d9d3c3',shoeStyle:'sneaker',skin:'#dba478'});
+Object.assign(SPEC.b,{real:true,style:'chaomao',top:'overall',leg:80,torso:74,R:68,hs:.66,neck:12,nw:26,sw:33,hw:18,arm:[31,28],lw:27,aw:21,shirt:'#e08a45',pants:'#5fa6a2',shoe:'#4a6fa5',hair:'#1c120f',skin:'#e3b087',views:true});
+Object.assign(SPEC.m,{real:true,style:'layer',top:'chic',views:true,leg:197,torso:122,hs:.6,sw:37,hair:'#1f1512',shirt:'#c9695a',bottom:'#3d4a55',pants:'#e3b087',shoe:'#8a4a3a',skin:'#e3b087'});
+Object.assign(SPEC.d,{real:true,face:'tron',style:'sidepart',glasses:true,views:true,leg:184,torso:128,sw:52,lw:37,aw:25,hs:.62,hair:'#17100e',shirt:'#6f8fa3',pants:'#3a4350',shoe:'#d9d3c3',shoeStyle:'sneaker',skin:'#dba478'});
 /* mắt người: tròng trắng hình hạnh nhân, tròng đen có chiều sâu, mí trên; bé thì tròn và sáng hơn */
 function humanEye(x,y,er,p,s,half){
   {const lx=cl(p.look,-1,1)*er*.3,w=er*(s.kind==='trai'?.62:.7),h=er*(half?.28:s.kind==='trai'?.62:.5);
@@ -113,7 +113,7 @@ function hand(E,W,r,type,side,skin){
   c.save();c.translate(W[0],W[1]);c.rotate(th);
   const fg=[],add=(x0,y0,ang,len,w=fw)=>fg.push([[[x0,y0],[x0+sin(ang)*len,y0+cos(ang)*len]],w]);
   if(type==='open'){[-.42,-.14,.14,.42].forEach((a,i)=>add((i-1.5)*r*.36,r*.9,a,r*(i===0||i===3?.85:1.05)));add(t*r*.55,r*.35,t*1.15,r*.85,fw*1.1)}
-  else if(type==='relax'){[-1.5,-.5,.5,1.5].forEach(i=>add(i*r*.36,r*.9,i*.04,r*(Math.abs(i)>1?.55:.7)));add(t*r*.6,r*.4,t*.55,r*.7,fw*1.1)}
+  else if(type==='relax'){[-1.5,-.5,.5,1.5].forEach(i=>add(i*r*.34,r*.85,i*.14-t*.06,r*(Math.abs(i)>1?.85:1.05),fw*.92));add(t*r*.6,r*.4,t*.7,r*.85,fw*1.1)}
   else if(type==='point'){add(t*r*.3,r*.9,0,r*1.45,fw*1.05)}
   for(const [q,w] of fg)stroke(q,INK,w+5);
   ell(0,r*.65,r*(type==='fist'||type==='point'?.95:.8),r*.88,skin,2.8);
@@ -150,8 +150,8 @@ function idleLife(who,x,p){if(p.walk||p.act&&!['idle','side','turnback'].include
   const t=(p.t||0),k=who==='b'?1.3:who==='d'?.9:1,ph=(who==='b'?1.7:who==='m'?0:3.1)+x*.01,q={...p};
   q.lean=(p.lean||0)+sin(t*.7+ph)*.014*k+(who==='m'?.012:-.01);q.tilt=(p.tilt||0)+sin(t*.9+ph)*.02;
   const sw=sin(t*1.1+ph)*2.2*k,br=sin(t*2.3+ph)*1.4;
-  if(Array.isArray(p.armL)&&p.armL[0]<30)q.armL=[p.armL[0]+sw+br,p.armL[1]+sin(t*1.3+ph)*1.6];
-  if(Array.isArray(p.armR)&&p.armR[0]<30)q.armR=[p.armR[0]-sw+br,p.armR[1]+sin(t*1.5+ph+1)*1.6];
+  if(Array.isArray(p.armL)&&p.armL[0]<30&&p.armL[1]<30)q.armL=[p.armL[0]-2+sw+br,(who==='b'?-2:-12)+sin(t*1.3+ph)*3];
+  if(Array.isArray(p.armR)&&p.armR[0]<30&&p.armR[1]<30)q.armR=[p.armR[0]+(who==='b'?2:6)-sw+br,(who==='b'?4:-4)+sin(t*1.5+ph+1)*3];
   return q}
 function person(who,x,gy,p,sc){PERS++;JI=who.charCodeAt(0)*977+7;try{personDraw(who,x,gy,idleLife(who,x,p),sc)}finally{PERS--}}
 function personSide(who,x,gy,p,sc){PERS++;JI=who.charCodeAt(0)*977+11;try{personSideDraw(who,x,gy,p,sc)}finally{PERS--}}
@@ -167,7 +167,7 @@ function personDraw(who,x,gy,p,scale){
   const s=SPEC[who];c.save();c.translate(x,gy);ell(0,2,s.sw*1.7*scale,11*scale,'#000',0,.16);
   c.scale(scale,scale);c.translate(0,-p.dy);if(!p.walk)c.scale(1,1+.006*sin((p.t||0)*2.3+s.R));const tn=p.turn||0;if(tn)c.scale(1-.16*abs(tn),1);const bob=abs(sin(p.ph))*7*p.walk;c.translate(0,-bob);c.rotate(p.lean);
   const hip=-s.leg,sh=hip-s.torso;
-  [-1,1].forEach((side,k)=>{const lift=Math.max(0,sin(p.ph+k*PI))*24*p.walk,hx=side*s.hw,fx=hx+sin(p.ph+k*PI)*10*p.walk+(side===1?p.kick*44:0),fy=-8-lift+bob-(side===1?p.kick*34:0);
+  [-1,1].forEach((side,k)=>{const lift=Math.max(0,sin(p.ph+k*PI))*24*p.walk,hx=side*s.hw,fx=hx+sin(p.ph+k*PI)*10*p.walk+(p.walk?0:(side===-1?14:4))+(side===1?p.kick*44:0),fy=-8-lift+bob-(side===1?p.kick*34:0);
     const K=[hx+side*lift*.6+(fx-hx)*.5,(hip+fy)/2-lift*.35],A=[hx,hip],B=[fx,fy];
     const bare=s.pants===s.skin,C=[K[0]+(B[0]-K[0])*.3+side*(bare?2:0),K[1]+(B[1]-K[1])*.3],LG=[A,K,C,B],LD=(bare?[1.04,.72,.84,.5]:[1.04,.86,.86,.7]).map(v=>v*s.lw);
     tube(LG,LD,INK,3);tube(LG,LD,s.pants);
@@ -194,8 +194,8 @@ function personDraw(who,x,gy,p,scale){
   if(s.style==='curly'){c.save();headT();for(let k=0;k<9;k++){const a=PI*(.9+k*.15);ell(R*1.06*cos(a),hy+R*1.06*sin(a),R*.33,R*.33,s.hair,2.8)}c.restore()}
   rr(-s.nw/2,sh-s.neck-16,s.nw,s.neck+30,8,s.skin);
   const K=s.torso/126,T=s.torso,top=s.top,bottom=s.bottom||s.pants;
-  const wa=s.dress?.72:kid(who)||s.kind==='trai'?.9:.8;
-  const body=(f,low=hip+4)=>poly([[-sw,sh+8],[-sw*.5,sh-8,sw*.5,sh-8,sw,sh+8],[sw*.98,sh+T*.34,sw*wa,sh+T*.48,sw*wa,sh+T*.66],[sw*wa,sh+T*.8,sw*.93,low-T*.1,sw*.93,low],[sw*.3,low+10,-sw*.3,low+10,-sw*.93,low],[-sw*.93,low-T*.1,-sw*wa,sh+T*.8,-sw*wa,sh+T*.66],[-sw*wa,sh+T*.48,-sw*.98,sh+T*.34,-sw,sh+8]],f);
+  const wa=s.dress?.72:who==='d'?1.02:kid(who)||s.kind==='trai'?.92:.78;
+  const body=(f,low=hip+4)=>poly([[-sw,sh+22],[-sw*.5,sh-6,sw*.5,sh-6,sw,sh+22],[sw*.98,sh+T*.34,sw*wa,sh+T*.48,sw*wa,sh+T*.66],[sw*wa,sh+T*.8,sw*.93,low-T*.1,sw*.93,low],[sw*.3,low+10,-sw*.3,low+10,-sw*.93,low],[-sw*.93,low-T*.1,-sw*wa,sh+T*.8,-sw*wa,sh+T*.66],[-sw*wa,sh+T*.48,-sw*.98,sh+T*.34,-sw,sh+22]],f);
   const collar=(f='#eaf6ff')=>{poly([[-24,sh-4],[0,sh+22],[-10,sh+30],[-32,sh+6]],f);poly([[24,sh-4],[0,sh+22],[10,sh+30],[32,sh+6]],f)};
   const buttons=(x=0,f='#fff')=>{for(const k of [.36,.58,.8])ell(x,sh+T*k,4.5,4.5,f,2)};
   const belt=(f,buckle)=>{rr(-sw*.92,hip-12,sw*1.84,14,4,f);rr(-10,hip-15,20,20,4,buckle,2.5)};
