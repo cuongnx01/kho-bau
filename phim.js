@@ -716,8 +716,8 @@ function dog(x,gy,p,scale){
   leg(false,true);leg(true,true);
   /* tình huống nào, vẻ mặt nấy; lúc đứng chơi thì liếc quanh, thỉnh thoảng nghiêng đầu nhướng một bên mày */
   const m=p.mood,name=m==='ask'?'hoi':m==='wink'?'lem':m==='play'?'hao':st>.5?'nung':m==='bark'?'sua':m==='cheer'?'cuoi':['paper','spin','around','stand'].includes(m)||run>0?'hao':p.feel==='so'?'so':p.feel==='buon'||p.feel==='doi'?'buon':p.feel==='cau'?'gian':p.feel==='vui'?'vui':'binh';
-  const q={...DMOOD[name]},to=(a,b)=>ease((mod(t,6)-a)/.25)*(1-ease((mod(t,6)-b)/.25)),nghi=name==='vui'||name==='binh'?to(2.2,4.1):0;
-  if(name==='vui'||name==='binh'){q.lx=1.6*ease(sin(t*1.3)*3+.5)-.8;q.mot=nghi*6;q.may+=nghi*2}
+  const q={...DMOOD[name]},to=(a,b)=>ease((mod(t,6)-a)/.25)*(1-ease((mod(t,6)-b)/.25)),nghi=(name==='vui'||name==='binh')&&!p.nolook?to(2.2,4.1):0;
+  if((name==='vui'||name==='binh')&&!p.nolook){q.lx=1.6*ease(sin(t*1.3)*3+.5)-.8;q.mot=nghi*6;q.may+=nghi*2}
   const lac=(m==='ask'?.3+.04*sin(t*3):m==='wink'?-.12:0)+nghi*.24+st*(.16+.05*sin(t*2.2))-(m==='cheer'?.1:0)-(m==='bark'?.14*abs(sin(t*9)):0);
 
   c.save();c.translate(N[0],N[1]);c.rotate(p.tilt+lac-run*.07*sin(2*PI*(U-.2)));
@@ -1188,8 +1188,8 @@ const NAMES={b:'Phong',m:'Mẹ',d:'Bố',v:'Chó Vện',c:'Mèo Mướp'};
 const BGS={road:'Đường đi học',yard:'Sân nhà',kitchen:'Bếp',home:'Phòng khách'};
 const SLOT={b:640,m:380,d:900,v:830,c:250};
 const ACTS={idle:'Đứng nói',enterL:'Đi vào từ trái',enterR:'Đi vào từ phải',run:'Chạy vào',exit:'Đi ra ngoài',walk:'Đi bộ trên đường',side:'Đứng nhìn ngang',turnback:'Đứng quay lưng',away:'Đi vào trong',wave:'Vẫy tay',cheer:'Nhảy mừng',show:'Khoe bài điểm 10',hug:'Ôm',explain:'Giải thích',point:'Chỉ tay',think:'Suy nghĩ',head:'Gãi đầu',shush:'Suỵt',cook:'Nấu ăn',hip:'Chống nạnh',gift:'Tặng ô tô đồ chơi',clap:'Vỗ tay',dance:'Nhảy múa',jump:'Nhảy cao',laugh:'Cười to',cry:'Khóc',sad:'Buồn',angry:'Tức giận',surprise:'Ngạc nhiên',greet:'Khoanh tay chào',shake:'Lắc đầu',nap:'Ngủ gật',eat:'Ăn cơm',phone:'Nghe điện thoại',read:'Đọc sách',kick:'Đá bóng',gym:'Tập thể dục',heart:'Thả tim'};
-const DACTS={idle:'Vẫy đuôi',front:'Nhìn thẳng',turnback:'Đứng quay lưng',away:'Đi vào trong',sleep:'Ngủ',enterL:'Vào từ trái',enterR:'Vào từ phải',run:'Chạy vào',exit:'Chạy ra ngoài',cheer:'Nhảy mừng',sit:'Ngồi',bark:'Sủa',paper:'Ngoạm bài kiểm tra',spin:'Xoay vòng',stand:'Đứng hai chân',around:'Chạy quanh',ask:'Hỏi (nghiêng đầu)',wink:'Láu lỉnh (nháy mắt)',play:'Rủ chơi',hop:'Nhảy chân sáo'};
-const CACTS={idle:'Đứng vẫy đuôi',front:'Nhìn thẳng',turnback:'Đứng quay lưng',away:'Đi vào trong',sit:'Ngồi',sleep:'Ngủ',enterL:'Vào từ trái',enterR:'Vào từ phải',run:'Chạy vào',exit:'Chạy ra ngoài',around:'Chạy quanh',hop:'Nhảy chân sáo',cheer:'Cười tít',bark:'Kêu meo meo',ask:'Hỏi (nghiêng đầu)',wink:'Nháy mắt',
+const DACTS={still:'Đứng yên',idle:'Vẫy đuôi',front:'Nhìn thẳng',turnback:'Đứng quay lưng',away:'Đi vào trong',sleep:'Ngủ',enterL:'Vào từ trái',enterR:'Vào từ phải',run:'Chạy vào',exit:'Chạy ra ngoài',cheer:'Nhảy mừng',sit:'Ngồi',bark:'Sủa',paper:'Ngoạm bài kiểm tra',spin:'Xoay vòng',stand:'Đứng hai chân',around:'Chạy quanh',ask:'Hỏi (nghiêng đầu)',wink:'Láu lỉnh (nháy mắt)',play:'Rủ chơi',hop:'Nhảy chân sáo'};
+const CACTS={still:'Đứng yên',idle:'Đứng vẫy đuôi',front:'Nhìn thẳng',turnback:'Đứng quay lưng',away:'Đi vào trong',sit:'Ngồi',sleep:'Ngủ',enterL:'Vào từ trái',enterR:'Vào từ phải',run:'Chạy vào',exit:'Chạy ra ngoài',around:'Chạy quanh',hop:'Nhảy chân sáo',cheer:'Cười tít',bark:'Kêu meo meo',ask:'Hỏi (nghiêng đầu)',wink:'Nháy mắt',
   teach:'Dạy bảo',think:'Suy nghĩ',doubt:'Nghi ngờ',surprise:'Ngạc nhiên',angry:'Cáu (xù lông)',sad:'Buồn',lick:'Liếm chân',yawn:'Ngáp',stretch:'Vươn vai',play:'Rình vồ',paper:'Ngoạm bài kiểm tra',spin:'Xoay vòng'};
 const PET=w=>w==='v'||w==='c',actsOf=w=>w==='v'?DACTS:w==='c'?CACTS:ACTS;
 /* Thú nói: chỉ loài vật mới hiểu. Cảnh toàn thú thì nghe được tiếng nói, có người trong cảnh thì chỉ nghe gâu gâu, meo meo. */
@@ -1337,19 +1337,20 @@ async function build(my){
   const out=[];
   for(const sc of scenes){
     const cast=[...new Set([...sc.cast,...sc.lines.map(l=>l.who)])];
-    let t=.6;const events=[];
+    let t=.4;const events=[];
     for(const ln of sc.lines){
       let a=null,fake=false,cry=false,line=ln.text.trim();
       if(PET(ln.who)){const has=/[\p{L}\p{N}]/u.test(line);if(has?heard(ln,cast)==='cry':!!ln.mood){const k=cryOf(ln.who,line,moodOf(ln));a=k.a;cry=true;line=k.text}}
-      const ask=PET(ln.who)&&ln.act==='idle'&&/\?\s*$/.test(ln.text);
+      const ask=false;
       if(cry);else if(line&&/[\p{L}\p{N}]/u.test(line)){if($('voice').checked){say('Đang đọc câu '+(++done)+' / '+total+'…');a=await speak(voiceOf(ln.who),line);if(my!==run)return null}
         else{fake=true;a=new Float32Array(Math.round((.5+line.length*.065)*SR));for(let i=0;i<a.length;i++)a[i]=.2*abs(sin(i/SR*14))}}
       else line='';
       const moving=['enterL','enterR','run','exit','walk'].includes(ln.act);
-      let dur=a?a.length/SR+.45:(moving?2.4:ln.act==='sleep'?2:2.5);
+      let dur=a?a.length/SR+.22:(moving?2.2:ln.act==='sleep'?1.8:1.1);
       if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
-      events.push({s:t,e:t+dur,who:ln.who,mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',note:ln.note||'',spark:ln.who==='v'&&/(thịt|xương|ngon|thơm|ăn )/.test(norm(ln.text||'')),a,fake,cry,text:line});t+=dur;
+      events.push({s:t,e:t+dur,who:ln.who,laughs:!PET(ln.who)&&(ln.act==='laugh'||['laugh','happytears'].includes(ln.face||autoFace(ln,line)))&&!/ha ha|hi hi|hê hê/i.test(line),mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',note:ln.note||'',spark:ln.who==='v'&&/(thịt|xương|ngon|thơm|ăn )/.test(norm(ln.text||'')),a,fake,cry,text:line});t+=dur;
     }
+    for(const ev of events)if(ev.laughs&&$('voice').checked){say('Đang tạo tiếng cười…');ev.laugh=await speak(voiceOf(ev.who),'Ha ha ha ha!');if(my!==run)return null}
     out.push({bg:sc.bg,tone:sc.tone||'',cast,events,start:T,dur:t+.8});T+=t+.8;
   }
   return {scenes:out,total:T};
@@ -1449,10 +1450,11 @@ function drawFrame(film,T,subs){
     const st=actorState(sc,who,t);if(!st.visible)continue;
     const active=st.cur&&t<st.cur.e;
     let act=st.cur?st.cur.act:'idle';if(!active&&!['sleep','sit','paper','cook','away'].includes(act))act='idle';
+    const still=PET(who)&&st.cur&&st.cur.act==='still';if(act==='still')act='idle';
     if(PET(who)){
       const dg=who==='v',talking=speaking&&speaking.who===who,lv=talking?mouthLevel(speaking,t):null;
-      const d={t,mood:act,dir:st.dir,ph:t*14,run:st.walking,dy:0,bow:0,tail:sin(t*(active?17:8)),tilt:sin(t*2)*.06,mouth:0,sleep:act==='sleep',paper:act==='paper',rot:0,sit:0,blink:blink(t,dg?.4:1.7,dg?3.3:4.1),happy:false};
-      d.feel=st.cur?(st.cur.emo||''):'';
+      const d={t,mood:act,dir:st.dir,ph:t*14,run:st.walking,dy:0,bow:0,tail:sin(t*(active?17:8))*(still||!active?.2:1),tilt:sin(t*2)*.06,mouth:0,sleep:act==='sleep',paper:act==='paper',rot:0,sit:0,blink:blink(t,dg?.4:1.7,dg?3.3:4.1),happy:false};
+      d.feel=st.cur?(st.cur.emo||''):'';d.nolook=still;
       if(dg){d.tail*=({so:.12,buon:.1,doi:.12,cau:.3}[d.feel]??1);d.tilt+=({buon:.1,doi:.1,so:-.05}[d.feel]||0)}
       if(!dg&&d.mood==='idle'){const mm={so:'surprise',buon:'sad',doi:'sad',cau:'angry'}[d.feel];if(mm)d.mood=mm}
       let x=st.x;const u=active?t-st.cur.s:0;
@@ -1524,7 +1526,7 @@ function drawFrame(film,T,subs){
     (V.view==='side'?personSide:V.view==='back'?personBack:person)(who,st.x,gy-deep*96,p,1.06*(1-deep*.3));
   }
   if(gift){const u=ease((t-gift.s-1)*2);car(770,716-sin(cl((t-gift.s-1)/.6)*PI)*90,.85*u+.01)}
-  if(sc.tone==='dusk'||sc.tone==='night'){const g=c.createLinearGradient(0,0,0,H),n=sc.tone==='night';g.addColorStop(0,n?'rgba(20,30,80,.5)':'rgba(110,80,170,.26)');g.addColorStop(.6,n?'rgba(25,35,90,.42)':'rgba(255,150,80,.24)');g.addColorStop(1,n?'rgba(15,20,60,.4)':'rgba(255,110,60,.2)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(sc.tone==='dusk'||sc.tone==='night'){const g=c.createLinearGradient(0,0,0,H),n=sc.tone==='night';g.addColorStop(0,n?'rgba(20,30,80,.5)':'rgba(110,80,170,.38)');g.addColorStop(.6,n?'rgba(25,35,90,.42)':'rgba(255,150,80,.36)');g.addColorStop(1,n?'rgba(15,20,60,.4)':'rgba(255,110,60,.3)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   c.restore();
   if(subs&&speaking&&!speaking.cry&&t<speaking.e-.25){
     c.font='bold 27px system-ui,sans-serif';const lines=[''];
@@ -1542,20 +1544,65 @@ function still(i){
 }
 
 /* ---------- âm thanh ---------- */
+
+/* ---------- tiếng nền và tiếng động: tạo ngay trong trình duyệt, không tải thêm gì ---------- */
+const rnd=(()=>{let q=20231219;return()=>((q=(q*1664525+1013904223)>>>0)/4294967296)})();
+const noiseA=n=>{const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=rnd()*2-1;return x};
+const lpf=(x,f)=>{const a=1-Math.exp(-2*PI*f/SR);let y=0;const o=new Float32Array(x.length);for(let i=0;i<x.length;i++){y+=a*(x[i]-y);o[i]=y}return o};
+const hpf=(x,f)=>{const l=lpf(x,f),o=new Float32Array(x.length);for(let i=0;i<x.length;i++)o[i]=x[i]-l[i];return o};
+const mk=(d,fn)=>{const n=Math.round(d*SR),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=fn(i/SR,i);return x};
+const lfo=(f,ph=0)=>t=>.5+.5*sin(2*PI*f*t+ph);
+const SFX={
+  step:()=>{const n=noiseA(Math.round(.12*SR)),l=lpf(n,500);return mk(.12,(t,i)=>(l[i]*3+sin(2*PI*85*t)*.5)*Math.exp(-t*38))},
+  clap:()=>{const n=hpf(noiseA(Math.round(.16*SR)),900);return mk(.16,(t,i)=>n[i]*Math.exp(-t*55)*.9)},
+  door:()=>{const n=lpf(noiseA(Math.round(.5*SR)),700);return mk(.5,(t,i)=>(sin(2*PI*62*t)*.9+n[i]*1.5)*Math.exp(-t*9))},
+  knock:()=>{const x=new Float32Array(Math.round(1*SR));for(const at of [0,.28,.56]){const k=mk(.12,t=>sin(2*PI*180*t)*Math.exp(-t*45));x.set(k,Math.round(at*SR))}return x},
+  phone:()=>{const x=new Float32Array(Math.round(2.1*SR));for(const at of [0,.5,1.2,1.7]){const k=mk(.32,t=>(sin(2*PI*1320*t)+sin(2*PI*1760*t))*.4*Math.min(1,t*200)*Math.min(1,(.32-t)*200));x.set(k,Math.round(at*SR))}return x},
+  munch:()=>{const x=new Float32Array(Math.round(1.3*SR));for(const at of [0,.3,.62,.95]){const n=lpf(noiseA(Math.round(.14*SR)),1800),k=mk(.14,(t,i)=>n[i]*Math.exp(-t*30)*1.6);x.set(k,Math.round(at*SR))}return x},
+  moto:()=>{const D=4.2;let ph=0;const nz=lpf(noiseA(Math.round(D*SR)),900);return mk(D,(t,i)=>{const k=t/D,pass=Math.exp(-Math.pow((k-.5)*3.2,2)),f=(1.18-.4*k)*110*(1+.0*k);ph+=2*PI*f/SR;const chug=.6+.4*sin(2*PI*17*t);let v=0;for(let h=1;h<=6;h++)v+=sin(ph*h)/h;return (v*.55+nz[i]*.5)*chug*pass*.9})},
+  wind:D=>{const n=lpf(noiseA(Math.round(D*SR)),420),m=lfo(.13),m2=lfo(.31,1.7);return mk(D,(t,i)=>n[i]*(.25+.75*m(t)*m2(t))*3)},
+  leaves:D=>{const n=hpf(lpf(noiseA(Math.round(D*SR)),6500),2400),m=lfo(.21,.8),m2=lfo(1.3);return mk(D,(t,i)=>n[i]*m(t)*(.4+.6*m2(t))*(rnd()>.15?1:.2)*1.2)},
+  birds:D=>{const x=new Float32Array(Math.round(D*SR));let at=1+rnd()*2;while(at<D-1){const reps=2+(rnd()*4|0),f0=2400+rnd()*1600;for(let r=0;r<reps;r++){const k=mk(.09,t=>sin(2*PI*(f0+700*t/.09*(r%2?-1:1))*t)*Math.sin(PI*t/.09)*.5);x.set(k,Math.round((at+r*.13)*SR))}at+=3+rnd()*6}return x},
+  crickets:D=>mk(D,t=>sin(2*PI*4300*t)*(sin(2*PI*28*t)>0?1:0)*lfo(2.2)(t)*.35*(.6+.4*lfo(.2)(t))),
+  fan:D=>{const n=lpf(noiseA(Math.round(D*SR)),260);return mk(D,(t,i)=>(n[i]*2.2+sin(2*PI*100*t)*.12)*(.85+.15*sin(2*PI*6*t)))},
+  clock:D=>{const x=new Float32Array(Math.round(D*SR));for(let at=.3;at<D;at+=1){const k=mk(.03,t=>sin(2*PI*2300*t)*Math.exp(-t*160));x.set(k,Math.round(at*SR))}return x},
+  sizzle:D=>{const n=hpf(noiseA(Math.round(D*SR)),3500);return mk(D,(t,i)=>n[i]*(.5+.5*lfo(7)(t)))}
+};
+const sfxC={};const sfx=(k,D)=>sfxC[k+D]||(sfxC[k+D]=SFX[k](D));
+function ambient(sc){
+  const L=[],tone=sc.tone,bg=sc.bg,night=tone==='night';
+  if(bg==='yard'||bg==='road'){L.push(['wind',.03],['leaves',night?.008:.016]);if(night)L.push(['crickets',.035]);else if(tone==='dusk')L.push(['birds',.03],['crickets',.015]);else L.push(['birds',.045])}
+  if(bg==='home'){L.push(['fan',.03],['clock',.03]);if(night)L.push(['crickets',.015])}
+  if(bg==='kitchen')L.push(['sizzle',.012],['clock',.03],['fan',.02]);
+  return L;
+}
+const NOTEFX=[[/xe máy|xe gắn máy|xe honda/,'moto',.12],[/gió/,'wind',.06],[/lá /,'leaves',.05],[/chim/,'birds',.09],[/dế|ve sầu|côn trùng/,'crickets',.06],[/quạt/,'fan',.05],[/đồng hồ/,'clock',.06],[/chuông|điện thoại/,'phone',.35],[/cửa/,'door',.5],[/gõ|cốc cốc/,'knock',.5],[/vỗ tay/,'clap',.5],[/chảo|xèo/,'sizzle',.04]];
 function mixdown(film,music){
   const mix=new Float32Array(Math.ceil(film.total*SR)),duck=new Uint8Array(mix.length);
   const put=(t,x,g=1)=>{const i=Math.round(t*SR);for(let k=0;k<x.length&&i+k<mix.length;k++)mix[i+k]+=x[k]*g};
+  for(const sc of film.scenes){
+    const D=sc.dur,fade=Math.min(1.2,D/3);
+    for(const [k,g] of ambient(sc)){const x=sfx(k,Math.ceil(D)),i0=Math.round(sc.start*SR);for(let i=0;i<x.length&&i<D*SR&&i0+i<mix.length;i++){const t=i/SR,f=Math.min(1,t/fade,(D-t)/fade);mix[i0+i]+=x[i]*g*Math.max(0,f)}}
+    if(sc.bg==='road'&&D>6)put(sc.start+D*.35,sfx('moto',0),.1);
+  }
   for(const sc of film.scenes)for(const e of sc.events){
+    const T0=sc.start+e.s,dur=e.e-e.s;
+    if(['enterL','enterR','exit','run','walk'].includes(e.act)){const gap=PET(e.who)?.26:e.act==='run'?.3:.5;for(let t=.15;t<dur-.2;t+=gap)put(T0+t,sfx('step',0),PET(e.who)?.1:.18)}
+    if(e.act==='clap')for(let t=.1;t<dur-.1&&t<1.6;t+=.32)put(T0+t,sfx('clap',0),.32);
+    if(e.act==='eat'&&!e.a)put(T0+.2,sfx('munch',0),.3);
+    if(e.act==='phone')put(T0-.05,sfx('phone',0),.18);
+    if(e.laugh){const st=T0+(e.a&&!e.fake?.12+e.a.length/SR+.05:.15),len=Math.min(e.laugh.length,Math.round((Math.max(1.2,e.e-e.s+.6))*SR));put(st,e.laugh.subarray(0,len),.9)}
+    if(e.note){const nn=e.note.toLowerCase();for(const [re,k,g] of NOTEFX)if(re.test(nn)){put(T0+.1,sfx(k,k==='moto'?0:6),g);break}}
     if(e.a&&!e.fake){const s=sc.start+e.s+.12;put(s,e.a);duck.fill(1,Math.max(0,Math.round((s-.15)*SR)),Math.min(mix.length,Math.round((s+e.a.length/SR+.2)*SR)))}
     if(PET(e.who)&&!e.a&&(e.act==='bark'||e.act==='cheer'))for(let t=e.s;t<e.e-.3;t+=1.1)put(sc.start+t,sound(e.who,moodOf(e)));
   }
   if(music){
-    const scale=[261.6,293.7,329.6,392,440,523.3,587.3,659.3],tune=[0,2,3,4,3,2,3,1,2,4,5,4,3,2,1,0,3,5,6,7,6,5,4,3,2,3,4,2,1,2,0,0];
+    const scale=[261.6,293.7,329.6,392,440,523.3,587.3,659.3],tune=[0,2,3,4,3,2,3,1,2,4,5,4,3,2,1,0,3,5,6,7,6,5,4,3,2,3,4,2,1,2,0,0],shift=[0,2,1];
     const note=(f,d,decay)=>{const x=new Float32Array(Math.round(d*SR));for(let i=0;i<x.length;i++){const s=i/SR;x[i]=(sin(2*PI*f*s)+.28*sin(4*PI*f*s))*Math.exp(-s*decay)*Math.min(1,s*250)}return x};
     const notes=scale.map(f=>note(f,.8,5.5)),bass=[0,3,4,0].map(i=>note(scale[i]/2,1.5,2.5));
     let g=1;const beat=.4;
-    const add=(t,x,v)=>{const i=Math.round(t*SR);for(let k=0;k<x.length&&i+k<mix.length;k++){g+=((duck[i+k]?.45:1)-g)*.0002;mix[i+k]+=x[k]*v*g}};
-    for(let k=0;k*beat<film.total;k++){add(k*beat,notes[tune[k%32]],.055);if(k%4===0)add(k*beat,bass[(k/8|0)%4],.045)}
+    const add=(t,x,v)=>{const i=Math.round(t*SR);for(let k=0;k<x.length&&i+k<mix.length;k++){g+=((duck[i+k]?.3:1)-g)*.0002;mix[i+k]+=x[k]*v*g}};
+    for(let k=0;k*beat<film.total;k++){add(k*beat,notes[(tune[k%32]+shift[(k/32|0)%3])%8],.03);if(k%4===0)add(k*beat,bass[(k/8|0)%4],.025)}
   }
   for(let i=0;i<mix.length;i++)mix[i]=Math.tanh(mix[i]);
   return mix;
@@ -1712,7 +1759,7 @@ function parse(src){
     for(const word of (m[2]||'').split(/[,;+]/)){if(!word.trim())continue;const a=find(acts,word)||(PET(who)&&find(DACTS,word)),f=!PET(who)&&find(FACES,word),h=PET(who)&&Object.keys(HEARW).find(k=>HEARW[k].includes(norm(word))),md=PET(who)&&Object.keys(MOODW).find(k=>MOODW[k].includes(norm(word)));
       if(a&&!act)act=a;else if(f)face=f;else if(h)hear=h;else if(md)mood=md;else bad.push(line)}
     if(!sc.cast.includes(who))sc.cast.push(who);
-    sc.lines.push({...L(who,(m[3]||'').slice(0,300),act||'idle'),face,hear,mood,note});note='';
+    sc.lines.push({...L(who,(m[3]||'').slice(0,300),act||(PET(who)?'still':'idle')),face,hear,mood,note});note='';
   }
   return {scenes:scenes.filter(s=>s.lines.length),bad};
 }
@@ -1736,7 +1783,7 @@ if(window.claude)window.claude.use('sample').then(sample=>{
     const list=o=>Object.values(o).join(', ');
     const ask='Chuyển ý truyện dưới đây thành kịch bản phim hoạt hình tiếng Việt. Chỉ trả về kịch bản, không giải thích, không dùng markdown.\n'+
       'Mỗi cảnh mở đầu bằng "CẢNH: <tên cảnh>". Cảnh chỉ được chọn trong: '+list(BGS)+'.\n'+
-      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm.\n'+
+      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm. Muốn có tiếng động thì ghi vào dòng chú thích, ví dụ (tiếng xe máy chạy qua), (tiếng gió), (tiếng gõ cửa), (tiếng điện thoại reo). Dòng nào không ghi hành động trong ngoặc thì nhân vật đứng yên, chỉ nói.\n'+
       'Mỗi lượt một dòng: "Tên (Động tác): lời thoại". Tên chỉ được chọn trong: '+list(NAMES)+' (Phong là con trai nhỏ của Bố và Mẹ; Chó Vện là chó nhà, ngây thơ, láu lỉnh, hay chạy nhảy và hay hỏi; Mèo Mướp là bạn của Vện).\n'+
       'Động tác của người chỉ được chọn trong: '+list(ACTS)+'.\n'+
       'Người có thể thêm biểu cảm sau động tác, ví dụ: (Vẫy tay, Cười híp mắt). Biểu cảm chỉ được chọn trong: '+Object.values(FACES).slice(1).join(', ')+'.\n'+
