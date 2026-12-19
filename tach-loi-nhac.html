@@ -67,14 +67,34 @@ async function mp3(L,R,onp){
   const f=enc.flush();if(f.length)out.push(new Uint8Array(f));return new Blob(out,{type:'audio/mpeg'});
 }
 function dl(bl,fn){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-function card(title,L,R,suffix){
-  const d=document.createElement('div');d.className='box res';const w=wav(L,R),u=URL.createObjectURL(w);urls.push(u);
+function pcmFromWav(bl){return bl.arrayBuffer().then(ab=>{const v=new DataView(ab),n=(ab.byteLength-44)>>2,L=new Float32Array(n),R=new Float32Array(n);for(let i=0;i<n;i++){L[i]=v.getInt16(44+i*4,true)/32768;R[i]=v.getInt16(46+i*4,true)/32768}return {L,R}})}
+function card(title,L,R,suffix,wavBlob){
+  const d=document.createElement('div');d.className='box res';const w=wavBlob||wav(L,R),u=URL.createObjectURL(w);urls.push(u);d._wav=w;
   d.innerHTML='<h2></h2><audio controls></audio><br><button type="button">Tải WAV (chất lượng cao)</button><button type="button">Tải MP3</button>';
   d.querySelector('h2').textContent=title;d.querySelector('audio').src=u;
   const [bw,bm]=d.querySelectorAll('button');
   bw.onclick=()=>dl(w,name+'-'+suffix+'.wav');
-  bm.onclick=async()=>{bm.disabled=true;const t=bm.textContent;try{const m=await mp3(L,R,p=>bm.textContent='Đang nén MP3 '+Math.round(p*100)+'%');dl(m,name+'-'+suffix+'.mp3')}finally{bm.textContent=t;bm.disabled=false}};
+  bm.onclick=async()=>{bm.disabled=true;const t=bm.textContent;try{if(!L){const p=await pcmFromWav(w);L=p.L;R=p.R}const m=await mp3(L,R,p=>bm.textContent='Đang nén MP3 '+Math.round(p*100)+'%');dl(m,name+'-'+suffix+'.mp3')}finally{bm.textContent=t;bm.disabled=false}};
   $('results').appendChild(d);return d;
+}
+// ---- lưu kết quả gần nhất trong trình duyệt (IndexedDB), F5 không mất ----
+const DB='kho-bau-tach-loi-nhac';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('last');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function saveLast(rec){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('last','readwrite');t.objectStore('last').put(rec,'last');t.oncomplete=()=>{db.close();res()};t.onerror=()=>{db.close();rej(t.error)};t.onabort=()=>{db.close();rej(t.error||new Error('hết dung lượng'))}})}
+async function loadLast(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('last').objectStore('last').get('last');q.onsuccess=()=>{db.close();res(q.result||null)};q.onerror=()=>{db.close();rej(q.error)}})}
+async function delLast(){const db=await idb();return new Promise(res=>{const t=db.transaction('last','readwrite');t.objectStore('last').delete('last');t.oncomplete=()=>{db.close();res()}})}
+function showSaved(rec){
+  clear();name=rec.name||'bai';
+  const n=document.createElement('div');n.className='box';
+  const when=new Date(rec.time).toLocaleString('vi-VN');
+  n.innerHTML='<b></b><br><small></small><br><button type="button">Xóa kết quả đã lưu</button>';
+  n.querySelector('b').textContent='Kết quả đã lưu: '+(rec.name||'bài trước');
+  n.querySelector('small').textContent='Tách lúc '+when+'. Kết quả này nằm trong trình duyệt, F5 không mất. Khi ông tách file khác thì kết quả này sẽ bị thay.';
+  n.querySelector('button').onclick=async()=>{await delLast();clear();say('Đã xóa kết quả đã lưu.')};
+  $('results').appendChild(n);
+  card('🎤 Lời (giọng hát, giọng nói)',null,null,'loi',rec.loi);
+  card('🎵 Nhạc nền (phần còn lại)',null,null,'nhac-nen',rec.nhac);
+  card('🎬 Âm thanh gốc',null,null,'goc',rec.goc);
 }
 function clear(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('results').innerHTML=''}
 $('onlyAudio').onclick=async()=>{
@@ -175,12 +195,17 @@ $('go').onclick=async()=>{
     for(let i=0;i<n;i++){iL[i]=L[i]-sep.vL[i]*COMP;iR[i]=R[i]-sep.vR[i]*COMP}
     const out={vL:sep.vL,vR:sep.vR,iL,iR};
     $('bar').value=100;
-    card('🎤 Lời (giọng hát, giọng nói)',out.vL,out.vR,'loi');
-    card('🎵 Nhạc nền (phần còn lại)',out.iL,out.iR,'nhac-nen');
-    card('🎬 Âm thanh gốc',L,R,'goc');
-    say('Xong sau '+Math.round((Date.now()-t0)/1000)+' giây ('+engine+'). Ông nghe thử từng phần và tải về nhé.');
+    const c1=card('🎤 Lời (giọng hát, giọng nói)',out.vL,out.vR,'loi');
+    const c2=card('🎵 Nhạc nền (phần còn lại)',out.iL,out.iR,'nhac-nen');
+    const c3=card('🎬 Âm thanh gốc',L,R,'goc');
+    let msg='Xong sau '+Math.round((Date.now()-t0)/1000)+' giây ('+engine+'). Ông nghe thử từng phần và tải về nhé.';
+    try{await saveLast({name,time:Date.now(),loi:c1._wav,nhac:c2._wav,goc:c3._wav});msg+=' Kết quả đã được lưu trong trình duyệt, F5 không mất.'}
+    catch(e){console.warn(e);msg+=' (Không lưu được trong trình duyệt, ông nhớ bấm tải về nhé.)'}
+    say(msg);
     window.__res=out;
   }catch(e){say(stopFlag?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{running=false;$('stop').hidden=true;setTimeout(()=>{if(!running)$('bar').hidden=true},800);enable()}
 };
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+loadLast().then(rec=>{if(rec&&rec.loi&&!running&&!$('results').children.length){showSaved(rec);say('Đã mở lại kết quả tách lần trước.')}}).catch(()=>{});
 </script></body></html>
