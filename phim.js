@@ -8,10 +8,20 @@ const INK='#4a2c22';
 c.lineCap='round';c.lineJoin='round';
 
 /* ---------- nét vẽ cơ bản ---------- */
-function fill(f,line=3.2,a=1){c.globalAlpha=a;c.fillStyle=f;c.fill();if(line){c.strokeStyle=INK;c.lineWidth=line;c.stroke()}c.globalAlpha=1}
-function ell(x,y,rx,ry,f,line=3.2,a=1,rot=0){c.beginPath();c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),rot,0,2*PI);fill(f,line,a)}
-function rr(x,y,w,h,r,f,line=3.2,a=1){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();fill(f,line,a)}
-function path(p){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const q=p[i];if(q.length===2)c.lineTo(q[0],q[1]);else c.bezierCurveTo(...q)}}
+let PERS=0,BB=null;const OLC=new Map();
+/* viền theo màu nền: tối hơn và ngả nâu, nét mảnh như vẽ tay */
+function olColor(col){let v=OLC.get(col);if(v)return v;const m=/^#([0-9a-f]{6})/i.exec(col)||[],q=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(col);let r,g,b;
+  if(m[1]){const n=parseInt(m[1],16);r=n>>16;g=n>>8&255;b=n&255}else if(q){r=+q[1];g=+q[2];b=+q[3]}else{OLC.set(col,INK);return INK}
+  v='rgb('+Math.round(r*.46+74*.2)+','+Math.round(g*.4+44*.2)+','+Math.round(b*.38+34*.2)+')';OLC.set(col,v);return v}
+function shadeFx(){const B=BB;if(!B)return;const w=B[2]-B[0],h=B[3]-B[1];if(w<16||h<16)return;
+  c.save();c.clip();const g=c.createLinearGradient(B[0]+w*.18,B[1]+h*.05,B[2]-w*.05,B[3]);
+  g.addColorStop(0,'rgba(255,248,230,.22)');g.addColorStop(.38,'rgba(255,248,230,0)');g.addColorStop(.62,'rgba(60,28,18,0)');g.addColorStop(1,'rgba(60,28,18,.38)');
+  c.fillStyle=g;c.fillRect(B[0]-2,B[1]-2,w+4,h+4);c.restore()}
+function fill(f,line=3.2,a=1){c.globalAlpha=a;c.fillStyle=f;const fs=c.fillStyle;c.fill();if(PERS&&a===1)shadeFx();
+  if(line){c.strokeStyle=PERS&&typeof fs==='string'?olColor(fs):INK;c.lineWidth=PERS?line*.62:line;c.stroke()}c.globalAlpha=1}
+function ell(x,y,rx,ry,f,line=3.2,a=1,rot=0){BB=[x-rx,y-ry,x+rx,y+ry];c.beginPath();c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),rot,0,2*PI);fill(f,line,a)}
+function rr(x,y,w,h,r,f,line=3.2,a=1){r=Math.max(0,Math.min(r,w/2,h/2));BB=[x,y,x+w,y+h];c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();fill(f,line,a)}
+function path(p){{let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const q of p)for(let i=0;i<q.length;i+=2){if(q[i]<a)a=q[i];if(q[i]>d)d=q[i];if(q[i+1]<b)b=q[i+1];if(q[i+1]>e)e=q[i+1]}BB=[a,b,d,e]}c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const q=p[i];if(q.length===2)c.lineTo(q[0],q[1]);else c.bezierCurveTo(...q)}}
 function poly(p,f,line=3.2){path(p);c.closePath();fill(f,line)}
 function stroke(p,color,w){path(p);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
 function limb(p,color,w){stroke(p,INK,w+6);stroke(p,color,w)}
@@ -125,6 +135,18 @@ function foot(x,y,side,s){
     for(const k of [-.55,-.15])stroke([[x-w*.32,y+h*k],[x+w*.32,y+h*k]],'#fff',3.2)}
   else{stroke([[x-w*.92,y+h*.52],[x+w*.92,y+h*.52]],'#00000066',4);ell(x-w*.35,y-h*.35,w*.24,h*.14,'#fff',0,.45)}
 }
+
+/* dáng đứng tự nhiên: dồn trọng lượng một chân, vai lệch, thở, tay đung đưa nhẹ */
+function idleLife(who,x,p){if(p.walk||p.act&&!['idle','side','turnback'].includes(p.act)&&p.act!==undefined&&p.act!=='')return p;
+  const t=(p.t||0),k=who==='b'?1.3:who==='d'?.9:1,ph=(who==='b'?1.7:who==='m'?0:3.1)+x*.01,q={...p};
+  q.lean=(p.lean||0)+sin(t*.7+ph)*.014*k+(who==='m'?.012:-.01);q.tilt=(p.tilt||0)+sin(t*.9+ph)*.02;
+  const sw=sin(t*1.1+ph)*2.2*k,br=sin(t*2.3+ph)*1.4;
+  if(Array.isArray(p.armL)&&p.armL[0]<30)q.armL=[p.armL[0]+sw+br,p.armL[1]+sin(t*1.3+ph)*1.6];
+  if(Array.isArray(p.armR)&&p.armR[0]<30)q.armR=[p.armR[0]-sw+br,p.armR[1]+sin(t*1.5+ph+1)*1.6];
+  return q}
+function person(who,x,gy,p,sc){PERS++;try{personDraw(who,x,gy,idleLife(who,x,p),sc)}finally{PERS--}}
+function personSide(who,x,gy,p,sc){PERS++;try{personSideDraw(who,x,gy,p,sc)}finally{PERS--}}
+function personBack(who,x,gy,p,sc){PERS++;try{personBackDraw(who,x,gy,p,sc)}finally{PERS--}}
 /* đoạn tay, chân thon dần: P = các khớp, D = bề ngang tại từng khớp, o = viền */
 function tube(P,D,color,o=0){
   c.fillStyle=color;
@@ -132,7 +154,7 @@ function tube(P,D,color,o=0){
     const rb=D[i+1]/2+o,l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/l,ny=(B[0]-A[0])/l;
     c.beginPath();c.moveTo(A[0]+nx*ra,A[1]+ny*ra);c.lineTo(B[0]+nx*rb,B[1]+ny*rb);c.lineTo(B[0]-nx*rb,B[1]-ny*rb);c.lineTo(A[0]-nx*ra,A[1]-ny*ra);c.fill()});
 }
-function person(who,x,gy,p,scale){
+function personDraw(who,x,gy,p,scale){
   const s=SPEC[who];c.save();c.translate(x,gy);ell(0,2,s.sw*1.7*scale,11*scale,'#000',0,.16);
   c.scale(scale,scale);c.translate(0,-p.dy);if(!p.walk)c.scale(1,1+.006*sin((p.t||0)*2.3+s.R));const tn=p.turn||0;if(tn)c.scale(1-.16*abs(tn),1);const bob=abs(sin(p.ph))*7*p.walk;c.translate(0,-bob);c.rotate(p.lean);
   const hip=-s.leg,sh=hip-s.torso;
@@ -285,7 +307,7 @@ function person(who,x,gy,p,scale){
   else stroke([[nx-6,hy+R*.28],[nx-2,hy+R*.36,nx+2,hy+R*.36,nx+6,hy+R*.28]],'#c97f5c',3.5);
   if(s.old){for(const side of [-1,1]){stroke([[lk+side*(gap+er*1.9),ey-2],[lk+side*(gap+er*2.8),ey-8]],'#c08a6a',2.5);stroke([[lk+side*(gap+er*1.9),ey+7],[lk+side*(gap+er*2.7),ey+10]],'#c08a6a',2.5);stroke([[nx+side*R*.22,hy+R*.34],[nx+side*R*.36,hy+R*.48,nx+side*R*.4,hy+R*.56,nx+side*R*.38,hy+R*.66]],'#c08a6a',2.5)}
     for(const d of [0,1])stroke([[lk-R*.3,hy-R*(.46+d*.13)],[lk-R*.1,hy-R*(.5+d*.13),lk+R*.1,hy-R*(.5+d*.13),lk+R*.3,hy-R*(.46+d*.13)]],'#d29a78',2.5)}
-  for(const side of [-1,1])ell(lk+side*R*.63,hy+R*.36,R*.18,R*.11,'#ff8f86',0,.55);
+  for(const side of [-1,1])ell(lk+side*R*.63,hy+R*.36,R*.18,R*.11,'#ff8f86',0,.34);
   const mx=lk*1.2,my=hy+R*.52,lv=p.mouth,mw=R*({rong:.42,nho:.2}[s.mouth]||.3);
   const open=(h,w_)=>{path([[mx-w_,my],[mx-w_*.3,my+h*.2,mx+w_*.3,my+h*.2,mx+w_,my],[mx+w_*.75,my+h*1.25,mx-w_*.75,my+h*1.25,mx-w_,my]]);c.closePath();fill('#8e2f2a',2.8);if(h>9){stroke([[mx-w_*.6,my+4],[mx,my+6],[mx+w_*.6,my+4]],'#fff',4.5);ell(mx,my+h*.72,w_*.45,h*.17,'#f2837a',0)}};
   const curve=(w_,up,down)=>stroke([[mx-w_,my+up],[mx-w_*.4,my+down,mx+w_*.4,my+down,mx+w_,my+up]],who==='m'?'#c4304a':'#8e2f2a',who==='m'?6:4.5);
@@ -484,7 +506,7 @@ function sideBody(s,p,who,sh,hip){
   return {b,f};
 }
 /* người nhìn ngang, mặt quay theo p.dir */
-function personSide(who,x,gy,p,scale){
+function personSideDraw(who,x,gy,p,scale){
   const s=SPEC[who],run=p.run||0;c.save();c.translate(x,gy);ell(0,2,s.sw*1.7*scale,11*scale,'#000',0,.16);
   c.scale(scale*(p.dir<0?-1:1),scale);c.translate(0,-p.dy);
   const drop=sideDrop(s,p);c.translate(0,drop);c.rotate(p.walk?(run?.15:.035):0);
@@ -519,7 +541,7 @@ function backHair(s,R,hy,sway){
   if(st==='pig')for(const d of [-1,1])ell(d*R*1.2,hy+R*.5,R*.3,R*.55,f,3.2,1,-d*.3);
   if(st==='curly')for(let k=0;k<9;k++){const a=PI*(.9+k*.15);ell(R*1.06*cos(a),hy+R*1.06*sin(a),R*.33,R*.33,f,2.8)}
 }
-function personBack(who,x,gy,p,scale){
+function personBackDraw(who,x,gy,p,scale){
   const s=SPEC[who];c.save();c.translate(x,gy);ell(0,2,s.sw*1.7*scale,11*scale,'#000',0,.16);
   c.scale(scale,scale);c.translate(0,-p.dy);const bob=abs(sin(p.ph))*6*p.walk;c.translate(0,-bob);
   const hip=-s.leg,sh=hip-s.torso,sw=s.sw,T=s.torso,R=s.R,hy=-R*.94,hny=sh-4-s.neck,top=s.top,bot=s.bottom||s.pants;
