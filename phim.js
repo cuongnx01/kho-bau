@@ -8,7 +8,11 @@ const INK='#4a2c22';
 c.lineCap='round';c.lineJoin='round';
 
 /* ---------- nét vẽ cơ bản ---------- */
-let PERS=0,BB=null;const OLC=new Map();
+let PERS=0,BB=null,JI=0;
+/* nét run tay: nhiễu ổn định theo thứ tự vẽ (mỗi nhân vật reset JI nên không nhấp nháy) */
+function jn(){JI=(JI*1664525+1013904223)>>>0;return (JI/4294967296-.5)*2}
+function jitPts(p,a){return p.map(q=>q.map(v=>v+jn()*a))}
+const OLC=new Map();
 /* viền theo màu nền: tối hơn và ngả nâu, nét mảnh như vẽ tay */
 function olColor(col){let v=OLC.get(col);if(v)return v;const m=/^#([0-9a-f]{6})/i.exec(col)||[],q=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(col);let r,g,b;
   if(m[1]){const n=parseInt(m[1],16);r=n>>16;g=n>>8&255;b=n&255}else if(q){r=+q[1];g=+q[2];b=+q[3]}else{OLC.set(col,INK);return INK}
@@ -19,10 +23,12 @@ function shadeFx(){const B=BB;if(!B)return;const w=B[2]-B[0],h=B[3]-B[1];if(w<16
   c.fillStyle=g;c.fillRect(B[0]-2,B[1]-2,w+4,h+4);c.restore()}
 function fill(f,line=3.2,a=1){c.globalAlpha=a;c.fillStyle=f;const fs=c.fillStyle;c.fill();if(PERS&&a===1)shadeFx();
   if(line){c.strokeStyle=PERS&&typeof fs==='string'?olColor(fs):INK;c.lineWidth=PERS?line*.5:line;c.stroke()}c.globalAlpha=1}
-function ell(x,y,rx,ry,f,line=3.2,a=1,rot=0){BB=[x-rx,y-ry,x+rx,y+ry];c.beginPath();c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),rot,0,2*PI);fill(f,line,a)}
+function ell(x,y,rx,ry,f,line=3.2,a=1,rot=0){BB=[x-rx,y-ry,x+rx,y+ry];c.beginPath();
+  if(PERS&&line>0&&rx>9&&ry>9){const n=22,k=Math.min(rx,ry)*.035+.6,cr=cos(rot),sr=sin(rot);for(let i=0;i<=n;i++){const t=i/n*2*PI,u=rx*cos(t)+jn()*k*(i%n?1:0),v=ry*sin(t)+jn()*k*(i%n?1:0);if(i===n){c.closePath();break}c[i?'lineTo':'moveTo'](x+u*cr-v*sr,y+u*sr+v*cr)}}
+  else c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),rot,0,2*PI);fill(f,line,a)}
 function rr(x,y,w,h,r,f,line=3.2,a=1){r=Math.max(0,Math.min(r,w/2,h/2));BB=[x,y,x+w,y+h];c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();fill(f,line,a)}
 function path(p){{let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const q of p)for(let i=0;i<q.length;i+=2){if(q[i]<a)a=q[i];if(q[i]>d)d=q[i];if(q[i+1]<b)b=q[i+1];if(q[i+1]>e)e=q[i+1]}BB=[a,b,d,e]}c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const q=p[i];if(q.length===2)c.lineTo(q[0],q[1]);else c.bezierCurveTo(...q)}}
-function poly(p,f,line=3.2){path(p);c.closePath();fill(f,line)}
+function poly(p,f,line=3.2){if(PERS&&line>0)p=jitPts(p,1.5);path(p);c.closePath();fill(f,line)}
 function stroke(p,color,w){path(p);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
 function limb(p,color,w){stroke(p,INK,w+6);stroke(p,color,w)}
 function text(s,x,y,size,color){c.font=`bold ${size}px system-ui,sans-serif`;c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)}
@@ -147,9 +153,9 @@ function idleLife(who,x,p){if(p.walk||p.act&&!['idle','side','turnback'].include
   if(Array.isArray(p.armL)&&p.armL[0]<30)q.armL=[p.armL[0]+sw+br,p.armL[1]+sin(t*1.3+ph)*1.6];
   if(Array.isArray(p.armR)&&p.armR[0]<30)q.armR=[p.armR[0]-sw+br,p.armR[1]+sin(t*1.5+ph+1)*1.6];
   return q}
-function person(who,x,gy,p,sc){PERS++;try{personDraw(who,x,gy,idleLife(who,x,p),sc)}finally{PERS--}}
-function personSide(who,x,gy,p,sc){PERS++;try{personSideDraw(who,x,gy,p,sc)}finally{PERS--}}
-function personBack(who,x,gy,p,sc){PERS++;try{personBackDraw(who,x,gy,p,sc)}finally{PERS--}}
+function person(who,x,gy,p,sc){PERS++;JI=who.charCodeAt(0)*977+7;try{personDraw(who,x,gy,idleLife(who,x,p),sc)}finally{PERS--}}
+function personSide(who,x,gy,p,sc){PERS++;JI=who.charCodeAt(0)*977+11;try{personSideDraw(who,x,gy,p,sc)}finally{PERS--}}
+function personBack(who,x,gy,p,sc){PERS++;JI=who.charCodeAt(0)*977+13;try{personBackDraw(who,x,gy,p,sc)}finally{PERS--}}
 /* đoạn tay, chân thon dần: P = các khớp, D = bề ngang tại từng khớp, o = viền */
 function tube(P,D,color,o=0){
   c.fillStyle=color;
