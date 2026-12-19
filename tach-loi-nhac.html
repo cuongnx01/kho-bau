@@ -105,12 +105,16 @@ function spawn(model,ep){
 }
 const NF=7680,HOP=1024,DIMT=256,GENS=HOP*(DIMT-1)-NF; // GENS = số mẫu mỗi bước
 // chạy các bước [a,b) trên worker w, trả về đoạn lời tương ứng
-function runRange(w,L,R,n,a,b,onStep){
+let aborters=[];
+function runRange(w,L,R,n,a,b,onStep,stallMs){
   return new Promise((res,rej)=>{
     const from=Math.max(0,a*GENS-NF/2),to=Math.min(n,b*GENS+NF/2+HOP);
-    const l=L.slice(from,to),r=R.slice(from,to);
-    w.onmessage=e=>{const d=e.data;if(d.t==='prog')onStep(d.done);else if(d.t==='done')res(d);else if(d.t==='err')rej(new Error(d.e))};
-    w.onerror=e=>rej(new Error(e.message||'lỗi bộ tách'));
+    const l=L.slice(from,to),r=R.slice(from,to);let timer;
+    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>fail(new Error('bị đứng, không thấy tiến triển')),ms)};
+    const fail=e=>{clearTimeout(timer);rej(e)};aborters.push(fail);
+    arm(stallMs*2);
+    w.onmessage=e=>{const d=e.data;if(d.t==='prog'){arm(stallMs);onStep(d.done)}else if(d.t==='done'){clearTimeout(timer);res(d)}else if(d.t==='err')fail(new Error(d.e))};
+    w.onerror=e=>fail(new Error(e.message||'lỗi bộ tách'));
     w.postMessage({t:'run',L:l,R:r,base:from,n,a,b},[l.buffer,r.buffer]);
   });
 }
@@ -129,11 +133,26 @@ async function separate(model,L,R,onprog){
       say('Đang chuẩn bị mô hình ('+pl.label+')…');
       const ws=await Promise.all(Array.from({length:pl.k},()=>spawn(model,pl.ep)));
       engine=pl.label;
-      const per=Math.ceil(steps/pl.k),done=new Array(pl.k).fill(0);const t0=Date.now();
+      const SEG=15,segs=[];for(let x=0;x<steps;x+=SEG)segs.push([x,Math.min(steps,x+SEG)]);
+      const done=new Array(segs.length).fill(0),parts=[],t0=Date.now(),stall=pl.ep==='webgpu'?60000:400000;let next=0;
       const tick=()=>{const dn=done.reduce((x,y)=>x+y,0);onprog(dn,steps,(Date.now()-t0)/1000,pl.label)};
-      const parts=await Promise.all(ws.map((w,i)=>{const a=i*per,b=Math.min(steps,a+per);if(a>=b)return null;return runRange(w,L,R,n,a,b,d=>{done[i]=d;tick()})}));
+      const lane=async i=>{
+        let w=ws[i];
+        for(;;){
+          const si=next++;if(si>=segs.length)break;const [sa,sb]=segs[si];let ok=false,lastE=null;
+          for(let tr=0;tr<2&&!ok;tr++){
+            try{
+              if(!w){w=await spawn(model,pl.ep)}
+              parts.push(await runRange(w,L,R,n,sa,sb,d=>{done[si]=d;tick()},stall));ok=true;
+            }catch(e){lastE=e;if(stopFlag)throw e;console.warn('Đoạn '+sa+'-'+sb+' lỗi, thử lại:',e);done[si]=0;try{w&&w.terminate()}catch(_){}w=null}
+          }
+          if(!ok)throw lastE;
+          if(pl.ep==='webgpu'){try{w.terminate()}catch(_){}w=null} // giải phóng bộ nhớ card đồ họa sau mỗi đợt
+        }
+      };
+      await Promise.all(ws.map((_,i)=>lane(i)));
       const vL=new Float32Array(n),vR=new Float32Array(n);
-      for(const p of parts){if(!p)continue;vL.set(p.vL,p.start);vR.set(p.vR,p.start)}
+      for(const p of parts){vL.set(p.vL,p.start);vR.set(p.vR,p.start)}
       killWorkers();
       return {vL,vR};
     }catch(e){lastErr=e;if(stopFlag)throw e;console.warn('Phương án '+pl.ep+' lỗi:',e)}
@@ -147,7 +166,7 @@ $('go').onclick=async()=>{
     if(sec<2)throw new Error('file quá ngắn');
     if(sec>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
     const model=await getModel();$('bar').value=0;
-    $('stop').onclick=()=>{stopFlag=true;killWorkers();say('Đang dừng…')};
+    $('stop').onclick=()=>{stopFlag=true;killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));say('Đang dừng…')};
     const t0=Date.now();
     const sep=await separate(model,L,R,(dn,of,el,label)=>{
       $('bar').value=100*dn/of;const eta=dn?el/dn*(of-dn):0;
