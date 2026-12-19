@@ -15,10 +15,10 @@ function olColor(col){let v=OLC.get(col);if(v)return v;const m=/^#([0-9a-f]{6})/
   v='rgb('+Math.round(r*.46+74*.2)+','+Math.round(g*.4+44*.2)+','+Math.round(b*.38+34*.2)+')';OLC.set(col,v);return v}
 function shadeFx(){const B=BB;if(!B)return;const w=B[2]-B[0],h=B[3]-B[1];if(w<16||h<16)return;
   c.save();c.clip();const g=c.createLinearGradient(B[0]+w*.18,B[1]+h*.05,B[2]-w*.05,B[3]);
-  g.addColorStop(0,'rgba(255,248,230,.22)');g.addColorStop(.38,'rgba(255,248,230,0)');g.addColorStop(.62,'rgba(60,28,18,0)');g.addColorStop(1,'rgba(60,28,18,.38)');
+  g.addColorStop(0,'rgba(60,28,18,0)');g.addColorStop(.72,'rgba(60,28,18,0)');g.addColorStop(.73,'rgba(60,28,18,.14)');g.addColorStop(1,'rgba(60,28,18,.2)');
   c.fillStyle=g;c.fillRect(B[0]-2,B[1]-2,w+4,h+4);c.restore()}
 function fill(f,line=3.2,a=1){c.globalAlpha=a;c.fillStyle=f;const fs=c.fillStyle;c.fill();if(PERS&&a===1)shadeFx();
-  if(line){c.strokeStyle=PERS&&typeof fs==='string'?olColor(fs):INK;c.lineWidth=PERS?line*.62:line;c.stroke()}c.globalAlpha=1}
+  if(line){c.strokeStyle=PERS&&typeof fs==='string'?olColor(fs):INK;c.lineWidth=PERS?line*.5:line;c.stroke()}c.globalAlpha=1}
 function ell(x,y,rx,ry,f,line=3.2,a=1,rot=0){BB=[x-rx,y-ry,x+rx,y+ry];c.beginPath();c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),rot,0,2*PI);fill(f,line,a)}
 function rr(x,y,w,h,r,f,line=3.2,a=1){r=Math.max(0,Math.min(r,w/2,h/2));BB=[x,y,x+w,y+h];c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();fill(f,line,a)}
 function path(p){{let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const q of p)for(let i=0;i<q.length;i+=2){if(q[i]<a)a=q[i];if(q[i]>d)d=q[i];if(q[i+1]<b)b=q[i+1];if(q[i+1]>e)e=q[i+1]}BB=[a,b,d,e]}c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const q=p[i];if(q.length===2)c.lineTo(q[0],q[1]);else c.bezierCurveTo(...q)}}
@@ -85,11 +85,14 @@ const SPEC={
  d:{kind:'nam',style:'dad',face:'vuong',eyes:'nho',nose:'cao',mouth:'rong',brow:'dam',top:'collar',leg:196,torso:130,R:72,hs:.73,neck:28,nw:40,sw:56,hw:26,arm:[65,60],lw:40,aw:28,skin:'#f8c89e',shirt:'#4d9fe0',pants:'#34496b',shoe:'#6b3f28',hair:'#2b1a15'}};
 /* BASE0 giữ dáng cũ cho nhân vật tự tạo; gia đình thì vẽ theo mô tả riêng: bố mẹ cao bằng nhau, bé 2 tuổi */
 const BASE0={b:{...SPEC.b},m:{...SPEC.m},d:{...SPEC.d}};
-Object.assign(SPEC.b,{real:true,style:'chaomao',top:'overall',leg:74,torso:70,R:68,hs:.82,neck:12,nw:28,sw:37,hw:18,arm:[31,28],lw:27,aw:21,shirt:'#ffd45c',pants:'#3f6fc4',hair:'#221613',views:true});
-Object.assign(SPEC.m,{real:true,style:'layer',top:'chic',views:true,leg:197,torso:122,hair:'#e3b04b',shirt:'#e8657f',bottom:'#2f3550',shoe:'#c8324f'});
-Object.assign(SPEC.d,{real:true,face:'tron',style:'sidepart',glasses:true,views:true,leg:184,torso:128,sw:52,lw:37,aw:27,hair:'#17100e',shirt:'#5b7fa6',pants:'#2f3b52',shoe:'#f1f1ee',shoeStyle:'sneaker'});
+Object.assign(SPEC.b,{real:true,style:'chaomao',top:'overall',leg:80,torso:74,R:68,hs:.66,neck:12,nw:28,sw:37,hw:18,arm:[31,28],lw:27,aw:21,shirt:'#e08a45',pants:'#5fa6a2',shoe:'#4a6fa5',hair:'#1c120f',skin:'#e3b087',views:true});
+Object.assign(SPEC.m,{real:true,style:'layer',top:'chic',views:true,leg:197,torso:122,hs:.6,hair:'#1f1512',shirt:'#c9695a',bottom:'#3d4a55',pants:'#e3b087',shoe:'#8a4a3a',skin:'#e3b087'});
+Object.assign(SPEC.d,{real:true,face:'tron',style:'sidepart',glasses:true,views:true,leg:184,torso:128,sw:52,lw:37,aw:27,hs:.62,hair:'#17100e',shirt:'#6f8fa3',pants:'#3a4350',shoe:'#d9d3c3',shoeStyle:'sneaker',skin:'#dba478'});
 /* mắt người: tròng trắng hình hạnh nhân, tròng đen có chiều sâu, mí trên; bé thì tròn và sáng hơn */
 function humanEye(x,y,er,p,s,half){
+  {const lx=cl(p.look,-1,1)*er*.3,w=er*(s.kind==='trai'?.62:.7),h=er*(half?.28:s.kind==='trai'?.62:.5);
+   ell(x+lx,y,w,h,'#2a1812',0);ell(x+lx-w*.3,y-h*.3,w*.22,h*.22,'#fff',0,.8);
+   stroke([[x-w*1.5,y-h*.35],[x-w*.5,y-h*1.45,x+w*.5,y-h*1.45,x+w*1.5,y-h*.35]],'#2a1812',s.kind==='trai'?2.6:2.2);return}
   const k=s.kind==='trai',rx=er*(k?1.22:1.3),ry=er*(k?1.16:.86)*(half?.55:1),lx=cl(p.look,-1,1)*rx*.3+sin((p.t||0)*.9)**15*rx*.14;
   const shape=()=>{path([[x-rx,y+1],[x-rx*.55,y-ry*1.25,x+rx*.55,y-ry*1.25,x+rx,y-1],[x+rx*.5,y+ry*1.1,x-rx*.5,y+ry*1.15,x-rx,y+1]]);c.closePath()};
   shape();fill('#fffaf4',0);c.save();shape();c.clip();
@@ -270,9 +273,9 @@ function personDraw(who,x,gy,p,scale){
   else if(front==='mom')path([[-R,hy+R*.05],[-R*1.2,hy-R*.9,-R*.55,hy-R*1.25,R*.1,hy-R*1.2],[R*.9,hy-R*1.25,R*1.2,hy-R*.6,R,hy+R*.05],[R*.93,hy-R*.35,R*.75,hy-R*.6,R*.42,hy-R*.82],[R*.05,hy-R*.45,-R*.55,hy-R*.33,-R*.92,hy-R*.38],[-R*.96,hy-R*.2,-R*.98,hy-R*.1,-R,hy+R*.05]]);
   else path([[-R*1.01,hy-R*.05],[-R*1.2,hy-R,-R*.5,hy-R*1.28,0,hy-R*1.2],[R*.7,hy-R*1.28,R*1.2,hy-R*.8,R,hy-R*.05],[R*.8,hy-R*.55],[R*.55,hy-R*.36],[R*.34,hy-R*.62],[R*.06,hy-R*.4],[-R*.2,hy-R*.62],[-R*.45,hy-R*.38],[-R*.62,hy-R*.6],[-R*.82,hy-R*.4],[-R*1.01,hy-R*.05]]);
   c.closePath();fill(s.hair);}
-  if(s.style==='chaomao'){stroke([[-R*.14,hy-R*1.14],[-R*.14,hy-R*1.4,R*.02,hy-R*1.62,R*.24,hy-R*1.74]],'#6a4a3a',3);stroke([[R*.08,hy-R*1.12],[R*.1,hy-R*1.28,R*.2,hy-R*1.4,R*.34,hy-R*1.46]],'#6a4a3a',3)}
-  if(s.style==='sidepart'){stroke([[-R*.42,hy-R*1.0],[-R*.46,hy-R*1.08,-R*.44,hy-R*1.14,-R*.38,hy-R*1.18]],s.skin,4);stroke([[-R*.2,hy-R*1.14],[R*.2,hy-R*1.36,R*.7,hy-R*1.22,R*.94,hy-R*.8]],'#5b4a45',3);stroke([[-R*.24,hy-R*.96],[R*.15,hy-R*1.1,R*.55,hy-R*.98,R*.82,hy-R*.72]],'#5b4a45',2.5)}
-  if(s.style==='layer'){stroke([[-R*.3,hy-R*1.16],[-R*.7,hy-R*1.05,-R*.96,hy-R*.6,-R*.98,hy-R*.2]],'#fff0b8',3.5);stroke([[R*.02,hy-R*1.14],[R*.45,hy-R*1.12,R*.86,hy-R*.82,R*.98,hy-R*.3]],'#fff0b8',3.5)}
+  if(s.style==='chaomao'){}
+  if(s.style==='sidepart'){stroke([[-R*.42,hy-R*1.0],[-R*.46,hy-R*1.08,-R*.44,hy-R*1.14,-R*.38,hy-R*1.18]],s.skin,4);}
+  if(s.style==='layer'){}
   if(s.style==='curly'||s.style==='afro')for(let k=0;k<6;k++)ell(R*(-.72+k*.29),hy-R*(.88+(k%2)*.1),R*.2,R*.19,s.hair,2.2);
   if(s.style==='boy'){path([[-6,hy-R*1.17],[0,hy-R*1.55,R*.2,hy-R*1.58,R*.38,hy-R*1.52],[R*.16,hy-R*1.45,R*.12,hy-R*1.3,R*.18,hy-R*1.16]]);c.closePath();fill(s.hair)}
   if(who==='m')for(const side of [-1,1]){const x0=side*R*1.0+lk*.3,dd=sin((p.t||0)*3+side)*2;stroke([[x0,hy+R*.24],[x0+dd,hy+R*.4]],'#d9a520',2.5);ell(x0+dd,hy+R*.46,6,6,'#ffd34d',2)}
@@ -307,7 +310,7 @@ function personDraw(who,x,gy,p,scale){
   else stroke([[nx-6,hy+R*.28],[nx-2,hy+R*.36,nx+2,hy+R*.36,nx+6,hy+R*.28]],'#c97f5c',3.5);
   if(s.old){for(const side of [-1,1]){stroke([[lk+side*(gap+er*1.9),ey-2],[lk+side*(gap+er*2.8),ey-8]],'#c08a6a',2.5);stroke([[lk+side*(gap+er*1.9),ey+7],[lk+side*(gap+er*2.7),ey+10]],'#c08a6a',2.5);stroke([[nx+side*R*.22,hy+R*.34],[nx+side*R*.36,hy+R*.48,nx+side*R*.4,hy+R*.56,nx+side*R*.38,hy+R*.66]],'#c08a6a',2.5)}
     for(const d of [0,1])stroke([[lk-R*.3,hy-R*(.46+d*.13)],[lk-R*.1,hy-R*(.5+d*.13),lk+R*.1,hy-R*(.5+d*.13),lk+R*.3,hy-R*(.46+d*.13)]],'#d29a78',2.5)}
-  for(const side of [-1,1])ell(lk+side*R*.63,hy+R*.36,R*.18,R*.11,'#ff8f86',0,.34);
+  for(const side of [-1,1])ell(lk+side*R*.63,hy+R*.36,R*.18,R*.11,'#ff8f86',0,.0);
   const mx=lk*1.2,my=hy+R*.52,lv=p.mouth,mw=R*({rong:.42,nho:.2}[s.mouth]||.3);
   const open=(h,w_)=>{path([[mx-w_,my],[mx-w_*.3,my+h*.2,mx+w_*.3,my+h*.2,mx+w_,my],[mx+w_*.75,my+h*1.25,mx-w_*.75,my+h*1.25,mx-w_,my]]);c.closePath();fill('#8e2f2a',2.8);if(h>9){stroke([[mx-w_*.6,my+4],[mx,my+6],[mx+w_*.6,my+4]],'#fff',4.5);ell(mx,my+h*.72,w_*.45,h*.17,'#f2837a',0)}};
   const curve=(w_,up,down)=>stroke([[mx-w_,my+up],[mx-w_*.4,my+down,mx+w_*.4,my+down,mx+w_,my+up]],who==='m'?'#c4304a':'#8e2f2a',who==='m'?6:4.5);
