@@ -1350,6 +1350,7 @@ async function build(my){
       if(MOVE.includes(ln.act))dur=Math.max(dur,travel(ln.who,ln.act,layout(cast)[ln.who])+.2);
       events.push({s:t,e:t+dur,who:ln.who,laughs:!PET(ln.who)&&(ln.act==='laugh'||['laugh','happytears'].includes(ln.face||autoFace(ln,line)))&&!/ha ha|hi hi|hê hê/i.test(line),mood:ln.mood||'',act:ask?'ask':ln.act,face:ln.face||autoFace(ln,line),emo:PET(ln.who)?petEmo(ln,line):'',note:ln.note||'',spark:ln.who==='v'&&/(thịt|xương|ngon|thơm|ăn )/.test(norm(ln.text||'')),a,fake,cry,text:line});t+=dur;
     }
+    await fxLoad(events.flatMap(ev=>fxMatch(ev.note).map(m=>m.f)));
     for(const ev of events)if(ev.laughs&&$('voice').checked){say('Đang tạo tiếng cười…');ev.laugh=await speak(voiceOf(ev.who),'Ha ha ha ha!');if(my!==run)return null}
     out.push({bg:sc.bg,tone:sc.tone||'',cast,events,start:T,dur:t+.8});T+=t+.8;
   }
@@ -1577,6 +1578,33 @@ function ambient(sc){
   return L;
 }
 const NOTEFX=[[/xe máy|xe gắn máy|xe honda/,'moto',.12],[/gió/,'wind',.06],[/lá /,'leaves',.05],[/chim/,'birds',.09],[/dế|ve sầu|côn trùng/,'crickets',.06],[/quạt/,'fan',.05],[/đồng hồ/,'clock',.06],[/chuông|điện thoại/,'phone',.35],[/cửa/,'door',.5],[/gõ|cốc cốc/,'knock',.5],[/vỗ tay/,'clap',.5],[/chảo|xèo/,'sizzle',.04]];
+
+/* ---------- tiếng từ mục "Tiếng động" của kho: ghi chú (tiếng mưa), (tiếng chuông cửa)... ---------- */
+const FXMAP=[ // [regex, tên file trong tieng-dong/, âm lượng, nền (lặp suốt cảnh)]
+[/bật lửa/,'bat_lua',.4],[/lò vi sóng/,'lo_vi_song',.25],
+[/mưa.{0,6}(mái )?tôn/,'mua_ton',.16,1],[/mưa.{0,10}sấm|sấm.{0,10}mưa/,'mua_sam',.16,1],[/mưa/,'mua',.16,1],[/sấm|sét/,'sam',.3],
+[/gió/,'gio',.14,1],[/lá (cây )?(xào|rơi|xạc)|xào xạc/,'la_xao',.12,1],[/suối/,'suoi',.16,1],[/thác/,'thac',.14,1],[/sóng/,'song_bien',.16,1],
+[/chim/,'chim_hot',.14,1],[/gà gáy/,'ga_gay',.28],[/ếch|nhái/,'ech_nhai',.14,1],[/ve sầu|ve kêu/,'ve_sau',.12,1],[/dế|côn trùng/,'con_trung_dem',.12,1],
+[/củi/,'cui_chay',.3,1],[/lửa/,'lua_no',.3,1],[/quạt/,'quat_may',.1,1],[/tủ lạnh/,'tu_lanh',.12,1],[/máy giặt/,'may_giat',.14,1],[/máy sấy/,'may_say_toc',.14,1],[/hút bụi/,'may_hut_bui',.14,1],
+[/chợ/,'cho_on',.16,1],[/sân trường|ra chơi/,'san_truong',.16,1],[/công trường|khoan|búa/,'cong_truong',.16,1],
+[/còi (xe máy|honda)/,'coi_xe_may',.25],[/còi (ô tô|xe hơi|xe)/,'coi_o_to',.25],[/còi hú|báo động/,'coi_hu',.2],[/cấp cứu/,'xe_cap_cuu',.2],[/cảnh sát/,'xe_canh_sat',.2],
+[/xe máy|xe gắn máy|xe honda/,'xe_may',.3],[/ô tô|xe hơi|xe con/,'o_to',.3],[/xe đạp/,'xe_dap',.25],[/xe buýt|xe bus/,'xe_buyt',.3],[/tàu hỏa|tàu lửa|xe lửa/,'tau_hoa',.3],[/máy bay/,'may_bay',.3],[/phanh|thắng gấp/,'phanh_gap',.3],
+[/gõ cửa|cốc cốc/,'go_cua',.4],[/chuông cửa/,'chuong_cua',.35],[/cửa.{0,8}(kẹt|kẽo|mở)/,'cua_ket',.3],[/cửa.{0,8}(sập|đóng|đập)/,'cua_sap',.4],[/tủ/,'tu_dong_mo',.4],[/công tắc|bật đèn/,'cong_tac',.4],
+[/nồi cơm/,'com_dien',.3],[/báo thức/,'bao_thuc',.25],[/đồng hồ/,'dong_ho',.12,1],[/điện thoại|chuông reo|reo chuông/,'dien_thoai',.25],[/tin nhắn/,'tin_nhan',.3],
+[/bàn phím|gõ phím/,'go_phim',.3],[/bước chân|đi bộ/,'buoc_chan',.3],[/chạy bộ/,'chay_bo',.3],[/vòi nước|nước chảy/,'voi_nuoc',.2],[/đổ nước|rót nước/,'nuoc_do_ly',.25],[/nước sôi|ấm nước/,'am_nuoc_soi',.2],[/xả nước/,'xa_nuoc',.3],
+[/dao|thớt|thái|băm/,'dao_thot',.35],[/chảo|xèo|rán|chiên/,'chao_xeo',.2],[/nhai|(^|[\s,.(])ăn($|[\s,.)])/,'nhai',.35],[/cụng ly|ly chạm|chạm ly/,'ly_cham',.3],[/khóa kéo|kéo khóa/,'keo_khoa',.4],
+[/xé giấy/,'xe_giay',.4],[/giấy/,'giay_sot_soat',.2],[/lật sách|lật trang/,'lat_sach',.4],[/chìa khóa|chìa khoá/,'chia_khoa',.3],[/kéo ghế/,'keo_ghe',.3],
+[/khán giả|vỗ tay rào/,'khan_gia',.3],[/vỗ tay/,'vo_tay',.4],[/hò reo|reo hò/,'ho_reo',.3],[/cười/,'cuoi',.4],[/khóc|khoc/,'khoc',.4],[/hắt hơi|hắt xì/,'hat_hoi',.4],[/\bho\b/,'ho',.4],[/ngáp/,'ngap',.4],[/thở dài/,'tho_dai',.4],[/thở phào|xì hơi/,'xit_hoi',.3],[/huýt sáo|huýt gió/,'huyt_sao',.25],[/tim đập/,'tim_dap',.4],
+[/ngã sấp|vấp ngã/,'nga_sap',.4],[/ngã|té/,'nga',.4],[/boing|nảy/,'boing',.35],[/lò xo/,'lo_xo',.35],[/vút|vèo|lướt qua/,'vut',.35],[/\bpop\b|bật ra/,'pop',.4],[/bonk|đập đầu/,'bonk',.4],[/đấm|tát/,'dam',.45],[/vỡ|loảng xoảng/,'vo_do',.35],[/ngạc nhiên|(^|[\s,.(])ồ([\s,.!)]|$)/,'ngac_nhien',.3],[/\bting\b|nảy ra ý|nảy số/,'ting',.35],[/hồi hộp|căng thẳng/,'hoi_hop',.2,1],[/nhạc buồn|buồn man mác/,'nhac_buon',.2,1]];
+const FXC={};
+function fxMatch(note){let s=(note||'').toLowerCase();const out=[];for(const [re,f,g,amb] of FXMAP){if(re.test(s)){out.push({f,g,amb});s=s.replace(re,' ')}}return out}
+async function fxLoad(files){const ac=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,SR);
+  await Promise.all([...new Set(files)].filter(f=>!(f in FXC)).map(async f=>{FXC[f]=null;try{const r=await fetch('tieng-dong/'+f+'.mp3');if(!r.ok)return;const b=await ac.decodeAudioData(await r.arrayBuffer());FXC[f]=Float32Array.from(b.getChannelData(0))}catch(_){}}))}
+function fxClip(d,len,amb){ // cắt hoặc lặp cho đủ len mẫu, có lướt vào và lướt ra
+  const o=new Float32Array(len);
+  if(amb){const X=Math.min(Math.round(.6*SR),d.length>>2);let at=0;while(at<len){for(let i=0;i<d.length&&at+i<len;i++){let f=1;if(at>0&&i<X)f=i/X;if(i>=d.length-X)f*=(d.length-i)/X;o[at+i]+=d[i]*f}at+=d.length-X}}
+  else o.set(d.subarray(0,Math.min(d.length,len)));
+  const F=Math.min(len>>1,Math.round(.5*SR));for(let i=0;i<F;i++){o[len-1-i]*=i/F;if(amb)o[i]*=i/F}return o}
 function mixdown(film,music){
   const mix=new Float32Array(Math.ceil(film.total*SR)),duck=new Uint8Array(mix.length);
   const put=(t,x,g=1)=>{const i=Math.round(t*SR);for(let k=0;k<x.length&&i+k<mix.length;k++)mix[i+k]+=x[k]*g};
@@ -1592,7 +1620,8 @@ function mixdown(film,music){
     if(e.act==='eat'&&!e.a)put(T0+.2,sfx('munch',0),.3);
     if(e.act==='phone')put(T0-.05,sfx('phone',0),.18);
     if(e.laugh){const st=T0+(e.a&&!e.fake?.12+e.a.length/SR+.05:.15),len=Math.min(e.laugh.length,Math.round((Math.max(1.2,e.e-e.s+.6))*SR));put(st,e.laugh.subarray(0,len),.9)}
-    if(e.note){const nn=e.note.toLowerCase();for(const [re,k,g] of NOTEFX)if(re.test(nn)){put(T0+.1,sfx(k,k==='moto'?0:6),g);break}}
+    if(e.note){let hit=false;for(const m of fxMatch(e.note)){const d=FXC[m.f];if(!d)continue;hit=true;const rest=Math.max(2,sc.dur-e.s);const len=Math.round((m.amb?Math.min(rest,60):Math.min(Math.max(dur+2,3),d.length/SR))*SR);put(T0+.1,fxClip(d,len,m.amb),m.g)}
+      if(!hit){const nn=e.note.toLowerCase();for(const [re,k,g] of NOTEFX)if(re.test(nn)){put(T0+.1,sfx(k,k==='moto'?0:6),g);break}}}
     if(e.a&&!e.fake){const s=sc.start+e.s+.12;put(s,e.a);duck.fill(1,Math.max(0,Math.round((s-.15)*SR)),Math.min(mix.length,Math.round((s+e.a.length/SR+.2)*SR)))}
     if(PET(e.who)&&!e.a&&(e.act==='bark'||e.act==='cheer'))for(let t=e.s;t<e.e-.3;t+=1.1)put(sc.start+t,sound(e.who,moodOf(e)));
   }
@@ -1783,7 +1812,7 @@ if(window.claude)window.claude.use('sample').then(sample=>{
     const list=o=>Object.values(o).join(', ');
     const ask='Chuyển ý truyện dưới đây thành kịch bản phim hoạt hình tiếng Việt. Chỉ trả về kịch bản, không giải thích, không dùng markdown.\n'+
       'Mỗi cảnh mở đầu bằng "CẢNH: <tên cảnh>". Cảnh chỉ được chọn trong: '+list(BGS)+'.\n'+
-      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm. Muốn có tiếng động thì ghi vào dòng chú thích, ví dụ (tiếng xe máy chạy qua), (tiếng gió), (tiếng gõ cửa), (tiếng điện thoại reo). Dòng nào không ghi hành động trong ngoặc thì nhân vật đứng yên, chỉ nói.\n'+
+      'Có thể thêm ", hoàng hôn" hoặc ", ban đêm" sau tên cảnh để đổi màu trời. Có thể thêm một dòng chú thích riêng trong ngoặc, ví dụ (Mắt Vện sáng rực), ngay trước dòng thoại nó đi kèm. Muốn có tiếng động thì ghi vào dòng chú thích, ví dụ (tiếng xe máy chạy qua), (tiếng mưa rơi, sấm), (tiếng gõ cửa), (tiếng điện thoại reo). Phim hiểu các tiếng trong mục Tiếng động của kho: mưa, gió, chuông cửa, còi xe, tàu, chợ ồn, cười, khóc, ngáp, boing, nhạc hồi hộp... Tiếng nền như mưa, gió, chợ chạy suốt cảnh, tiếng khác chỉ nổ một lần. Dòng nào không ghi hành động trong ngoặc thì nhân vật đứng yên, chỉ nói.\n'+
       'Mỗi lượt một dòng: "Tên (Động tác): lời thoại". Tên chỉ được chọn trong: '+list(NAMES)+' (Phong là con trai nhỏ của Bố và Mẹ; Chó Vện là chó nhà, ngây thơ, láu lỉnh, hay chạy nhảy và hay hỏi; Mèo Mướp là bạn của Vện).\n'+
       'Động tác của người chỉ được chọn trong: '+list(ACTS)+'.\n'+
       'Người có thể thêm biểu cảm sau động tác, ví dụ: (Vẫy tay, Cười híp mắt). Biểu cảm chỉ được chọn trong: '+Object.values(FACES).slice(1).join(', ')+'.\n'+
