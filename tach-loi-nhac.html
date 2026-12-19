@@ -144,7 +144,7 @@ async function separate(model,L,R,onprog){
             try{
               if(!w){w=await spawn(model,pl.ep)}
               parts.push(await runRange(w,L,R,n,sa,sb,d=>{done[si]=d;tick()},stall));ok=true;
-            }catch(e){lastE=e;if(stopFlag)throw e;console.warn('Đoạn '+sa+'-'+sb+' lỗi, thử lại:',e);done[si]=0;try{w&&w.terminate()}catch(_){}w=null}
+            }catch(e){lastE=e;if(stopFlag)throw e;console.warn('Đoạn '+sa+'-'+sb+' lỗi, thử lại:',e);say('⚠️ '+pl.label+' gặp sự cố ở đoạn '+(sa+1)+'–'+sb+' ('+((e&&e.message)||e)+'), đang khởi động lại phần này…');done[si]=0;try{w&&w.terminate()}catch(_){}w=null}
           }
           if(!ok)throw lastE;
           if(pl.ep==='webgpu'){try{w.terminate()}catch(_){}w=null} // giải phóng bộ nhớ card đồ họa sau mỗi đợt
@@ -155,7 +155,7 @@ async function separate(model,L,R,onprog){
       for(const p of parts){vL.set(p.vL,p.start);vR.set(p.vR,p.start)}
       killWorkers();
       return {vL,vR};
-    }catch(e){lastErr=e;if(stopFlag)throw e;console.warn('Phương án '+pl.ep+' lỗi:',e)}
+    }catch(e){lastErr=e;if(stopFlag)throw e;console.warn('Phương án '+pl.ep+' lỗi:',e);say('⚠️ '+pl.label+' không chạy được ('+((e&&e.message)||e)+'), chuyển sang cách khác…')}
   }
   throw lastErr||new Error('không tách được');
 }
