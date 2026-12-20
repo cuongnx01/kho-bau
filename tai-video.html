@@ -13,20 +13,20 @@ main{max-width:640px;margin:auto;padding:20px}a{color:#9ee6d3}
 <p class="small" id="s">Xong là trang dán link tự hiện ra, ông không cần làm gì thêm.</p>
 <a class="go" id="mo" href="khobau-tai-video://open">▶ Mở công cụ tải</a>
 <div id="more" class="small">
-<p>Chưa thấy gì? Nếu Chrome hỏi <b>Open Mo-Tai-Video?</b> thì tích ô cho phép luôn rồi bấm <b>Open</b>. Công cụ đã chạy rồi thì <a href="http://127.0.0.1:8765/">bấm vào đây để mở trang dán link</a>.</p>
+<p>Chưa thấy gì? Nếu Chrome hỏi <b>Open Mo-Tai-Video?</b> thì tích ô cho phép luôn rồi bấm <b>Open</b>. Công cụ đã chạy rồi thì <a href="http://127.0.0.1:8765/tai-video.html">bấm vào đây để mở trang dán link</a>.</p>
 </div>
 <p class="small" style="margin-top:14px">Lần đầu dùng hoặc chưa cài? <a href="tai-video-huong-dan.html">Xem hướng dẫn cài một lần</a> (chỉ cho Windows).</p>
 </div>
 </main>
 <script>
 (function(){
-var URL_APP='http://127.0.0.1:8765/',t0=Date.now(),done=false;
+var URL_APP='http://127.0.0.1:8765/tai-video.html',PING='http://127.0.0.1:8765/__recent',t0=Date.now(),done=false;
 function launch(){try{var a=document.createElement('a');a.href='khobau-tai-video://open';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function ok(){if(done)return;done=true;document.getElementById('h').textContent='✅ Công cụ đã sẵn sàng, đang chuyển sang trang dán link…';location.replace(URL_APP)}
 function poll(){
   if(done)return;
   var c=new AbortController(),tm=setTimeout(function(){c.abort()},2500);
-  fetch(URL_APP,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){clearTimeout(tm);ok()}).catch(function(){clearTimeout(tm)});
+  fetch(PING,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){clearTimeout(tm);ok()}).catch(function(){clearTimeout(tm)});
   var el=Date.now()-t0;
   if(el>12000)document.getElementById('more').style.display='block';
   if(el<180000)setTimeout(poll,1000);

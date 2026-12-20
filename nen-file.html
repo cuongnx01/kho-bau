@@ -36,7 +36,7 @@ progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
 <p id="status" class="small" role="status">Chọn file rồi bấm Nén nhé.</p>
 </div>
 <div class="box small" id="localbox"><b>🚀 Video lớn hoặc nén chậm? Dùng bản nén trên máy (nhanh hơn nhiều, đọc được cả AV1)</b><br>
-Bản này nằm trong công cụ tải video đã cài trên máy ông. <button id="localbtn" type="button" class="sec" style="margin-top:8px">🗜️ Mở bản nén trên máy</button>
+Bản này nằm trong công cụ tải video đã cài trên máy ông. <button id="localbtn" type="button" class="sec" style="margin-top:8px">🗜️ Mở nén file trên Win</button>
 <span id="localst"></span><br>Nút này tự bật công cụ trên máy nếu nó chưa chạy (Chrome hỏi <b>Open Mo-Tai-Video?</b> thì tích ô cho phép rồi bấm <b>Open</b>), đợi vài giây là hiện trang nén. Nếu trang không có khung "Nén video trên máy" thì công cụ cũ vẫn đang chạy: ông tắt hết cửa sổ đen cũ rồi bấm lại.</div>
 <div id="list"></div>
 <div class="box small">
@@ -73,10 +73,10 @@ async function estAll(){const p=P();for(let i=0;i<files.length;i++){const f=file
  e.textContent=t}}
 function vbrFor(size,p,dur){const tgt=size*(1-p/100)*8*.94,aud=dur*128000;return Math.max(120000,(tgt-aud)/dur)}
 function effRes(m){const r=$('vres').value;if(r==='keep')return m;const cap=+r,s=Math.min(1,cap/Math.min(m.w,m.h)>=1?1:cap/(m.h>m.w?m.w:m.h));return{w:Math.round(m.w*s),h:Math.round(m.h*s)}}
-const LOCAL='http://127.0.0.1:8765/';
+const LOCAL='http://127.0.0.1:8765/';const LOCALPAGE=LOCAL+'nen-file.html';
 const alive=()=>fetch(LOCAL+'__recent',{mode:'no-cors',cache:'no-store'}).then(()=>true,()=>false);
 $('localbtn').onclick=async()=>{const w=window.open('about:blank','_blank');const st=$('localst');
- const go=()=>{st.textContent=' ✅ Đã mở.';if(w)w.location=LOCAL+'#nen';else location.href=LOCAL+'#nen'};
+ const go=()=>{st.textContent=' ✅ Đã mở.';if(w)w.location=LOCALPAGE;else location.href=LOCALPAGE};
  if(await alive()){go();return}
  st.textContent=' Đang bật công cụ trên máy… (tối đa 1 phút)';
  try{const a=document.createElement('a');a.href='khobau-tai-video://open';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}catch(e){}
