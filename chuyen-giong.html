@@ -22,7 +22,7 @@ input[type=range]{width:100%}
 <label for="mode">2. Kiểu chuyển</label>
 <select id="mode"><option value="talk">Lời nói: chép lời rồi đọc lại bằng giọng trong Kho báu</option><option value="song">Bài hát: giữ nguyên nhịp, nốt, chỗ ngân nga, chỉ đổi chất giọng người hát</option></select>
 <div id="songOpts" hidden>
-<p class="small">Trang tách lời hát khỏi nhạc nền, đổi cao độ và âm sắc của lời hát (như đổi từ giọng nam sang nữ hoặc ngược lại), rồi ghép lại với nhạc. Vì chỉ biến đổi chính giọng hát nên nhịp và chỗ ngân giữ nguyên hoàn toàn. Giọng ra sẽ giống một người khác, không phải giọng đọc trong kho.</p>
+<p class="small">Trang tách lời hát khỏi nhạc nền, đổi cao độ và âm sắc của lời hát (như đổi từ giọng nam sang nữ hoặc ngược lại), rồi ghép lại với nhạc. Vì chỉ biến đổi chính giọng hát nên nhịp và chỗ ngân giữ nguyên hoàn toàn. Giọng ra sẽ giống một người khác, không phải giọng đọc trong kho. Phía dưới ông chọn giữ nhạc gốc của bài, hoặc ghép giọng hát đã đổi với một nhạc nền khác.</p>
 <label for="pitch">Đổi giọng: <b id="ptv">-4</b> nấc (âm trầm là số âm, âm cao là số dương)</label>
 <input id="pitch" type="range" min="-9" max="9" step="1" value="-4">
 <div class="row2"><button id="pvGo" type="button" disabled>🔈 Nghe thử nấc này</button><button id="pvOrig" type="button" disabled>Nghe bản gốc để so</button></div>
@@ -47,6 +47,7 @@ input[type=range]{width:100%}
 <option value="base">Nhanh · kém chính xác hơn (khoảng 100 MB)</option>
 <option value="turbo" id="optTurbo" hidden>Chính xác nhất · cần máy có WebGPU (tải lần đầu khoảng 600 MB)</option>
 </select>
+</div>
 <label for="bgsrc">Nhạc nền cho giọng mới</label>
 <select id="bgsrc">
 <option value="none">Không có nhạc nền</option>
@@ -76,7 +77,6 @@ input[type=range]{width:100%}
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="duck" checked> Tự hạ nhỏ nhạc khi có tiếng nói, nâng lại ở chỗ nghỉ</label>
 </div>
 <audio id="bgprev" controls hidden style="width:100%;margin-top:8px"></audio>
-</div>
 <button id="go1" type="button" disabled>🎙️ Chép lời trong file</button><button id="goS" type="button" hidden disabled>🎤 Đổi chất giọng bài hát</button><button id="stop" type="button" hidden>Dừng</button>
 <p id="status" class="small" role="status">Chọn một file để bắt đầu nhé.</p>
 <progress id="bar" max="100" value="0" hidden></progress>
@@ -426,7 +426,7 @@ function synthMusic(mood,sec,seed){
   return fadeEnds({L,R},.3,Math.min(1.5,sec/3));
 }
 // ---- AI tạo nhạc ----
-let mw=null,mwReady=false,aiClip=null,synthSeed=1,mwRej=null;
+let ownCache=null,mw=null,mwReady=false,aiClip=null,synthSeed=1,mwRej=null;
 function mwLoad(){
   return new Promise((res,rej)=>{
     if(mw&&mwReady){res();return}
@@ -455,7 +455,7 @@ async function aiMake(){
 function killMw(){if(mwRej){const r=mwRej;mwRej=null;r(new Error('đã dừng'))}if(mw){mw.terminate();mw=null;mwReady=false}}
 async function makeBg(len){
   const src=$('bgsrc').value;
-  if(src==='own'){const f=$('bgfile').files[0];if(!f)throw new Error('ông chưa chọn file nhạc nền');const {L,R}=await decode(f);return fadeEnds(loopFit(L,R,len),.5,2)}
+  if(src==='own'){const f=$('bgfile').files[0];if(!f)throw new Error('ông chưa chọn file nhạc nền');if(!ownCache||ownCache.f!==f){const {L,R}=await decode(f);ownCache={f,L,R}}return fadeEnds(loopFit(ownCache.L,ownCache.R,len),.5,2)}
   if(src==='synth')return synthMusic($('mood').value,len/OUT_SR,synthSeed);
   if(src==='ai'){const c=await aiMake();return fadeEnds(loopFit(c.L,c.R,len),.5,2)}
   return null;
@@ -554,7 +554,7 @@ async function makeVideo(mp,btn,st){
 }
 
 // ---------- chế độ bài hát: đổi cao độ và âm sắc của lời hát, giữ nguyên nhịp ----------
-$('mode').onchange=()=>{const song=$('mode').value==='song';$('songOpts').hidden=!song;$('talkOpts').hidden=song;$('go1').hidden=song;$('goS').hidden=!song;if(song)$('edit').hidden=true;else if($('rows').children.length)$('edit').hidden=false};
+$('mode').onchange=()=>{const song=$('mode').value==='song';$('bgsrc').value=song?'orig':'none';$('bgsrc').onchange();$('songOpts').hidden=!song;$('talkOpts').hidden=song;$('go1').hidden=song;$('goS').hidden=!song;if(song)$('edit').hidden=true;else if($('rows').children.length)$('edit').hidden=false};
 $('pitch').oninput=()=>$('ptv').textContent=(+$('pitch').value>0?'+':'')+$('pitch').value;
 function resampleCubic(x,a){
   const n=x.length,m=Math.floor((n-1)/a),o=new Float32Array(m);
@@ -622,8 +622,10 @@ async function songPreview(st){
     let L,R;
     if(sep){
       let vL=sl(sep.vL),vR=sl(sep.vR);if(st!==0)[vL,vR]=await pitchShift([vL,vR],st);
-      const iL=sl(sep.iL),iR=sl(sep.iR);L=new Float32Array(len);R=new Float32Array(len);for(let i=0;i<len;i++){L[i]=iL[i]+vL[i];R[i]=iR[i]+vR[i]}
-      $('pvnote').textContent='Đã tách nhạc rồi nên đoạn nghe thử này giống hệt bản cuối: chỉ giọng hát đổi, nhạc giữ nguyên.';
+      const bs=$('bgsrc').value;L=new Float32Array(len);R=new Float32Array(len);
+      if(bs==='orig'||(bs==='ai'&&!aiClip)){const iL=sl(sep.iL),iR=sl(sep.iR);for(let i=0;i<len;i++){L[i]=iL[i]+vL[i];R[i]=iR[i]+vR[i]}}
+      else{L.set(vL.subarray(0,len));R.set(vR.subarray(0,len));if(bs!=='none')applyBg(L,R,await makeBg(len),+$('bgvol').value/100,$('duck').checked)}
+      $('pvnote').textContent=bs==='ai'&&!aiClip?'Ông chưa tạo nhạc AI nên đoạn nghe thử này đang dùng nhạc gốc của bài. Bấm "Tạo thử nhạc AI" để nghe với nhạc AI.':'Đã tách nhạc rồi nên đoạn nghe thử này giống bản cuối: giọng hát đã đổi, '+(bs==='orig'?'nhạc gốc giữ nguyên.':bs==='none'?'không có nhạc nền.':'ghép với nhạc nền ông đã chọn.');
     }else{
       L=sl(src.L);R=sl(src.R);if(st!==0)[L,R]=await pitchShift([L,R],st);
       $('pvnote').textContent=st===0?'Đây là đoạn gốc.':'Nghe thử nhanh trên cả bài (giọng và nhạc cùng đổi). Bản cuối chỉ đổi giọng hát, nhạc nền giữ nguyên nên sẽ nghe sạch hơn. Muốn nghe thử đúng như bản cuối thì bấm "Đổi chất giọng bài hát" một lần, sau đó các lần nghe thử sẽ giống bản cuối.';
@@ -658,12 +660,16 @@ $('goS').onclick=async()=>{
     }
     let vL=c.vL,vR=c.vR;
     if(st!==0){say('Đang đổi chất giọng…');$('bar').value=0;[vL,vR]=await pitchShift([c.vL,c.vR],st,p=>{$('bar').value=100*p})}
+    const bs=$('bgsrc').value;let bg=null;
+    if(bs!=='orig'&&bs!=='none'){say('Đang chuẩn bị nhạc nền…');bg=await makeBg(c.iL.length)}
     say('Đang ghép với nhạc nền…');await new Promise(r=>setTimeout(r));
-    const n=c.iL.length,L=new Float32Array(n),R=new Float32Array(n);let pk=0;
-    for(let i=0;i<n;i++){L[i]=c.iL[i]+vL[i];R[i]=c.iR[i]+vR[i];const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
+    const n=c.iL.length,L=new Float32Array(n),R=new Float32Array(n);
+    if(bs==='orig'){for(let i=0;i<n;i++){L[i]=c.iL[i]+vL[i];R[i]=c.iR[i]+vR[i]}}
+    else{L.set(vL.subarray(0,n));R.set(vR.subarray(0,n));if(bg)applyBg(L,R,bg,+$('bgvol').value/100,$('duck').checked)}
+    let pk=0;for(let i=0;i<n;i+=3){const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
     if(pk>0.98){const g=0.98/pk;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}}
     say('Đang nén mp3…');const mp=await mp3(L,R,p=>{$('bar').value=100*p});$('bar').value=100;
-    showResult(mp,Math.round((Date.now()-t0)/1000),0,{voice:{L:vL,R:vR},music:{L:c.iL,R:c.iR}});
+    showResult(mp,Math.round((Date.now()-t0)/1000),0,{voice:{L:vL,R:vR},music:bs==='none'?null:(bg||{L:c.iL,R:c.iR})});
   }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{killWorkers();busy(false)}
 };
