@@ -456,6 +456,9 @@ def get_site_file(rel):
 
 # ---- tai san toan bo trang ve may (chay nen) ----
 PRE = {"state": "idle", "done": 0, "total": 0, "bytes": 0, "fail": 0, "msg": ""}
+APPMODE = "--app" in sys.argv or os.environ.get("KB_APP") == "1"
+LAST_PING = [0.0]
+IDLE_EXIT = float(os.environ.get("KB_IDLE") or 150)
 TOOL_REL = "tool/tai-video.py"
 UPD = {"state": "idle", "pending": 0, "tool_new": False, "msg": ""}
 MANI = os.path.join(SITE, ".manifest.json")
@@ -553,9 +556,36 @@ def sync(apply_changes):
     PRE.update(state="done" if ok else "partial", msg=msg); UPD["msg"] = msg
 def prefetch_all(): sync(True)
 def check_updates(): sync(False)
+def find_browser():
+    forced = os.environ.get("KB_BROWSER")
+    if forced: return forced
+    pf = [os.environ.get(k) for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+    for base in pf:
+        if not base: continue
+        for rel in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"):
+            p = os.path.join(base, rel)
+            if os.path.isfile(p): return p
+    return None
+def open_ui(url):
+    """Mo thanh cua so rieng nhu mot phan mem (khong thanh dia chi, khong tab). Khong co Edge/Chrome thi mo trinh duyet thuong."""
+    b = find_browser()
+    if b:
+        try:
+            prof = os.path.join(APPDIR, "cua-so-tool")
+            subprocess.Popen([b, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1280,860", "--no-first-run", "--no-default-browser-check"])
+            return
+        except Exception:
+            pass
+    webbrowser.open(url)
+def idle_watch():
+    while True:
+        time.sleep(5)
+        if LAST_PING[0] and time.time() - LAST_PING[0] > IDLE_EXIT:
+            os._exit(0)
 def restart_self():
     time.sleep(0.8)
     env = dict(os.environ); env["KB_RESTART"] = "1"
+    if APPMODE: env["KB_APP"] = "1"; env["KB_NOWINDOW"] = "1"
     flags = 0x00000010 if os.name == "nt" else 0       # CREATE_NEW_CONSOLE
     subprocess.Popen([sys.executable, os.path.abspath(__file__)], env=env, creationflags=flags, cwd=APPDIR)
     os._exit(0)
@@ -574,6 +604,7 @@ BADGE = ('<div id="kbbadge" style="position:fixed;right:10px;bottom:10px;z-index
          '<b>💻 Tool trên Win</b><div id="kbinfo" style="margin:8px 0;color:#b9cbd6"></div>'
          '<button id="kbup" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #7ee0c3;background:#1f4a47;color:inherit;cursor:pointer">⬆️ Cập nhật</button> '
          '<button id="kbrs" hidden style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #ffd27e;background:#4a3a1f;color:inherit;cursor:pointer">🔄 Khởi động lại</button> '
+         '<button id="kbquit" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #d77;background:#4a1f1f;color:inherit;cursor:pointer">⏻ Tắt tool</button> '
          '<button id="kbclr" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #46587d;background:#202d47;color:inherit;cursor:pointer">🧹 Xóa bộ nhớ</button></div>'
          '<script>(function(){var $=function(i){return document.getElementById(i)},H={"X-KB":"1"},busy=false;'
          'function post(p){return fetch(p,{method:"POST",headers:H})}'
@@ -585,6 +616,8 @@ BADGE = ('<div id="kbbadge" style="position:fixed;right:10px;bottom:10px;z-index
          '$("kbbadge").onclick=function(){$("kbpanel").hidden=!$("kbpanel").hidden;st()};'
          '$("kbup").onclick=async function(){await post("/__update");setTimeout(loop,400)};'
          '$("kbrs").onclick=async function(){await post("/__restart");$("kbinfo").textContent="Đang khởi động lại… cửa sổ đen mới sẽ hiện, đợi vài giây rồi tải lại trang (F5).";setTimeout(function(){location.reload()},6000)};'
+         '$("kbquit").onclick=async function(){if(confirm("Tắt tool? Lần sau bấm biểu tượng để mở lại.")){await post("/__quit");document.body.innerHTML="<p style=\'font:18px system-ui;padding:30px;color:#eee;background:#111\'>Đã tắt tool. Ông đóng cửa sổ này.</p>"}};'
+         'setInterval(function(){fetch("/__ping").catch(function(){})},15000);fetch("/__ping").catch(function(){});'
          '$("kbclr").onclick=async function(){if(confirm("Xóa bộ nhớ các file đã tải? Sau đó bấm Cập nhật để tải lại (cần mạng).")){await post("/__clear");st()}};'
          'setTimeout(async function(){var s=await (await fetch("/__status")).json();if(s.pre.state==="running")loop();else{await post("/__check");setTimeout(st,2500)}},1200);'
          '})()</script>')
@@ -674,6 +707,8 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({"recent": time.time() - LAST_GET[0] < 10})
         if path == "/__status":
             return self.send_json({"cache": human(cache_size()), "origin": ORIGIN, "dir": SITE, "pre": PRE, "upd": UPD})
+        if path == "/__ping":
+            LAST_PING[0] = time.time(); return self.send_json({"ok": True})
         if path == "/tai-video.html":
             LAST_GET[0] = time.time()
             return self.send_page(PAGE.replace("__TOKEN__", TOKEN))
@@ -715,6 +750,8 @@ class H(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
     def do_POST(self):
+        if self.path == "/__quit" and self.headers.get("X-KB") == "1" and self.host_ok():
+            self.send_json({"ok": True}); threading.Timer(0.5, lambda: os._exit(0)).start(); return
         if self.path in ("/__update", "/__check", "/__restart") and self.headers.get("X-KB") == "1" and self.host_ok():
             if self.path == "/__restart":
                 threading.Thread(target=restart_self, daemon=True).start(); return self.send_json({"ok": True})
@@ -794,6 +831,8 @@ def main():
     for _ in range(40 if os.environ.get("KB_RESTART") else 1):
         try: srv = ThreadingHTTPServer(("127.0.0.1", PORT), H); break
         except OSError: time.sleep(0.5)
+    if srv is None and APPMODE:
+        open_ui("http://127.0.0.1:%d/" % PORT); sys.exit(0)
     if srv is None:
         print("Chương trình đang mở sẵn rồi, ông xem trình duyệt hoặc đóng cửa sổ cũ.")
         time.sleep(3)
@@ -816,8 +855,12 @@ def main():
     print("File tải về lưu ở:", OUT, "(đổi ngay trên trang web)")
     def open_if_unseen():
         if time.time() - LAST_GET[0] > 10:
-            webbrowser.open("http://127.0.0.1:%d/" % PORT)
-    threading.Timer(4.0, open_if_unseen).start()
+            open_ui("http://127.0.0.1:%d/" % PORT) if APPMODE else webbrowser.open("http://127.0.0.1:%d/" % PORT)
+    if APPMODE:
+        threading.Thread(target=idle_watch, daemon=True).start()
+        if not os.environ.get("KB_NOWINDOW"): open_ui("http://127.0.0.1:%d/" % PORT)
+    else:
+        threading.Timer(4.0, open_if_unseen).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
 
