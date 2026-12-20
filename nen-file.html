@@ -110,7 +110,7 @@ async function doVideo(f,i,q){
  const FF=await loadFF(i);setSt(i,'Đang đọc video…');
  const inn='in_'+i+(/\.[a-z0-9]+$/i.exec(f.name)||['.mp4'])[0],out='out_'+i+'.mp4';
  await FF.writeFile(inn,new Uint8Array(await f.arrayBuffer()));
- const logs=[];const onlg=({message})=>{logs.push(message);if(logs.length>40)logs.shift()};FF.on('log',onlg);let last=0;const onp=({progress})=>{if(progress>=0&&progress<=1){setPg(i,Math.round(progress*100));setSt(i,'Đang nén video… '+Math.round(progress*100)+'%')}};FF.on('progress',onp);
+ const logs=[];let vc='';const onlg=({message})=>{const m=/Stream #\d+:\d+[^:]*: Video: (\w+)/.exec(message);if(m&&!vc)vc=m[1].toLowerCase();logs.push(message);if(logs.length>40)logs.shift()};FF.on('log',onlg);let last=0;const onp=({progress})=>{if(progress>=0&&progress<=1){setPg(i,Math.round(progress*100));setSt(i,'Đang nén video… '+Math.round(progress*100)+'%')}};FF.on('progress',onp);
  const r=$('vres').value,pc=P();let rate=['-crf',String(q.crf)];
  if(pc){const m=await probe(f);if(!(m.dur>0))throw new Error('Không đọc được độ dài video để tính mức nén theo %. Hãy chọn mức nén tự động.');const vb=Math.round(vbrFor(f.size,pc,m.dur));rate=['-b:v',String(vb),'-maxrate',String(Math.round(vb*1.6)),'-bufsize',String(vb*2)]}
  const args=['-i',inn,'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','veryfast',...rate,'-pix_fmt','yuv420p'];
@@ -119,7 +119,9 @@ async function doVideo(f,i,q){
  args.push('-c:a','aac','-b:a',pc?'128k':'160k','-movflags','+faststart',out);
  const code=await FF.exec(args);FF.off('progress',onp);FF.off('log',onlg);
  if(stopFlag){try{await FF.deleteFile(inn)}catch(e){}return}
- if(code!==0){const why=logs.filter(l=>/error|invalid|not supported|unknown|fail|cannot|could not|no such/i.test(l)).slice(-2).join(' / ');throw new Error('ffmpeg báo lỗi (mã '+code+'). '+(why?'Lý do: '+why:'Có thể định dạng video không hỗ trợ.'))}
+ if(code!==0){if(vc==='av1')throw new Error('Video này dùng chuẩn AV1 (hay gặp ở video tải từ YouTube, Facebook). Bộ nén trên web chưa đọc được AV1. Ông dùng bản nén cài trên máy (cháu có thể làm thêm), hoặc tải lại video ở dạng MP4 H.264.');
+  if(/Error marking filters|Conversion failed/.test(logs.join(' ')))throw new Error('Không đọc được hình của video'+(vc?' (chuẩn '+vc.toUpperCase()+')':'')+'. Có thể file tải chưa xong hoặc bị hỏng, hoặc dùng chuẩn mà bộ nén trên web chưa hỗ trợ. Ông thử mở file bằng trình phát xem có chạy hết không.');
+  const why=logs.filter(l=>/error|invalid|not supported|unknown|fail|cannot|could not|no such/i.test(l)).slice(-2).join(' / ');throw new Error('ffmpeg báo lỗi (mã '+code+'). '+(why?'Lý do: '+why:'Có thể định dạng video không hỗ trợ.'))}
  const data=await FF.readFile(out);try{await FF.deleteFile(inn);await FF.deleteFile(out)}catch(e){}
  const blob=new Blob([data.buffer],{type:'video/mp4'});
  if(blob.size>=f.size){setSt(i,'Video này đã nén gọn sẵn, bản mới không nhẹ hơn nên giữ bản gốc.','warn');$('pg'+i).hidden=true;return}
