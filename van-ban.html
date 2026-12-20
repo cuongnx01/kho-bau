@@ -64,7 +64,7 @@ input[type=color]{width:34px;height:32px;padding:2px;border:1px solid #46587d;bo
 </div>
 <div id="wrap"><div id="page" contenteditable="true" spellcheck="true" lang="vi"></div></div>
 <div id="status" class="noprint"><span id="st">Sẵn sàng. Văn bản tự lưu tạm trên máy này.</span><span id="cnt"></span></div>
-<script src="lib/jszip.min.js"></script><script src="lib/mammoth.browser.min.js"></script><script src="lib/docx-xuat.js"></script>
+<script src="lib/jszip.min.js"></script><script src="lib/mammoth.browser.min.js"></script><script src="lib/docx-xuat.js"></script><script src="lib/docx-nhap.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),P=$('page');
@@ -117,7 +117,7 @@ let nt;$('bNew').onclick=()=>{if(!P.innerText.trim()){P.innerHTML='';return}if(!
 $('bOpen').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const n=f.name.replace(/\.[^.]+$/,'');
-    if(/\.docx$/i.test(f.name)){const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});P.innerHTML=r.value;say('Đã mở '+f.name+(r.messages.length?' (một vài định dạng đặc biệt không giữ được)':''))}
+    if(/\.docx$/i.test(f.name)){const ab=await f.arrayBuffer();let ok=false;try{P.innerHTML=await KBDocxIn.parse(ab);ok=true;say('Đã mở '+f.name)}catch(er){console.warn(er)}if(!ok){const r=await mammoth.convertToHtml({arrayBuffer:ab});P.innerHTML=r.value;say('Đã mở '+f.name+' (kiểu đơn giản, một số định dạng không giữ được)')}}
     else if(/\.html?$/i.test(f.name)){const d=new DOMParser().parseFromString(await f.text(),'text/html');d.querySelectorAll('script,style,link,meta').forEach(x=>x.remove());P.innerHTML=d.body.innerHTML;say('Đã mở '+f.name)}
     else{const t=await f.text();P.innerHTML=t.split(/\r?\n/).map(l=>'<p>'+(l.replace(/&/g,'&amp;').replace(/</g,'&lt;')||'<br>')+'</p>').join('');say('Đã mở '+f.name)}
     $('name').value=n;dirty();
@@ -138,6 +138,10 @@ P.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey)return;e.preventDef
 P.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html');if(h&&/<(script|style|meta|link)/i.test(h)){e.preventDefault();const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,meta,link,title').forEach(x=>x.remove());document.execCommand('insertHTML',false,d.body.innerHTML)}});
 try{const s=JSON.parse(localStorage.getItem('kb_vanban')||'null');if(s&&s.h){P.innerHTML=s.h;$('name').value=s.n||$('name').value;say('Đã khôi phục văn bản tự lưu lần trước.')}}catch(e){}
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+(function(){const pg=document.getElementById('page');
+ pg.addEventListener('beforeinput',function(){if(![...pg.childNodes].some(n=>n.nodeType===1&&n.tagName!=='BR')){pg.innerHTML='<p><br></p>';const r=document.createRange();r.setStart(pg.firstChild,0);r.collapse(true);const se=getSelection();se.removeAllRanges();se.addRange(r)}
+  else{for(const n of [...pg.childNodes]){if(n.nodeType===3&&n.nodeValue.trim()===''){continue}}}});
+})();
 window.addEventListener('load',()=>{const n=document.getElementById('topnav');if(n)$('bar').style.top=n.offsetHeight+'px'});
 upd();window.__vb={P,saveDocx};
 })();
