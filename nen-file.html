@@ -30,7 +30,7 @@ progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
 <div><label for="imax">Ảnh: cạnh dài tối đa (px, 0 = giữ nguyên)</label>
 <input id="imax" type="number" min="0" step="100" value="0"></div>
 </div>
-<button id="go" type="button" disabled>🗜️ Nén</button><button id="stop" class="sec" type="button" hidden>Dừng</button>
+<button id="go" type="button" disabled>🗜️ Nén</button><button id="pause" class="sec" type="button" hidden>⏸ Tạm dừng</button><button id="resume" class="sec" type="button" hidden>▶ Làm tiếp</button><button id="stop" class="sec" type="button" hidden>✖ Hủy bỏ</button>
 <p id="status" class="small" role="status">Chọn file rồi bấm Nén nhé.</p>
 </div>
 <div class="box small" id="localbox"><b>🚀 Video lớn hoặc nén chậm? Dùng bản nén trên máy (nhanh hơn nhiều, đọc được cả AV1)</b><br>
@@ -51,6 +51,7 @@ Bản này nằm trong công cụ tải video đã cài trên máy ông. <button
 'use strict';
 const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
 const fmt=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?1:2)+' MB':(n/1024).toFixed(0)+' KB';
+let paused=false;const waitResume=async()=>{while(paused&&!stopFlag)await new Promise(r=>setTimeout(r,300))};
 let files=[],running=false,stopFlag=false,ffmpeg=null,urls=[];
 const Q={hq:{jpg:.92,webp:.9,crf:20,pdfq:.85,pdfmax:3200},bal:{jpg:.85,webp:.82,crf:23,pdfq:.78,pdfmax:2400},small:{jpg:.74,webp:.7,crf:27,pdfq:.68,pdfmax:1800}};
 const kind=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)?'img':/^video\//.test(f.type)||/\.(mp4|mov|mkv|webm)$/i.test(f.name)?'vid':/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)?'pdf':'';
@@ -146,7 +147,7 @@ async function pdfPass(buf,i,qv,mx,tag){
  for(const [ref,o] of objs){if(!(o instanceof PDFRawStream))continue;const d=o.dict;
   if(d.get(PDFName.of('Subtype'))!==PDFName.of('Image'))continue;
   const flt=d.get(PDFName.of('Filter'));if(flt!==PDFName.of('DCTDecode'))continue;todo.push([ref,o])}
- for(const [ref,o] of todo){if(stopFlag)return null;n++;setSt(i,`Đang nén ảnh trong PDF${tag}… ${n}/${todo.length}`);setPg(i,Math.round(n/todo.length*100));
+ for(const [ref,o] of todo){if(paused)setSt(i,'⏸ Đang tạm dừng, bấm Làm tiếp để nén tiếp.','warn');await waitResume();if(stopFlag)return null;n++;setSt(i,`Đang nén ảnh trong PDF${tag}… ${n}/${todo.length}`);setPg(i,Math.round(n/todo.length*100));
   try{
    const raw=o.contents,im=await loadImg(new Blob([raw],{type:'image/jpeg'}));let w=im.naturalWidth,h=im.naturalHeight;
    if(Math.max(w,h)>mx){const k=mx/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
@@ -174,11 +175,14 @@ async function doPdf(f,i,q){
  if(pc){const got=Math.round((1-blob.size/f.size)*100);if(blob.size>tgt*1.05)$('rs'+i).insertAdjacentHTML('beforeend',`<p class="warn small">Ông chọn giảm ${pc}%, nhưng file này chỉ giảm được ${got}% (phần còn lại là chữ và hình vector, nén thêm sẽ hỏng).</p>`)}
  else if(!done)$('rs'+i).insertAdjacentHTML('beforeend','<p class="small">PDF này không có ảnh JPEG nặng, chỉ gọn lại cấu trúc nên giảm ít.</p>')}
 $('go').onclick=async()=>{
- if(running)return;running=true;stopFlag=false;$('go').disabled=true;$('stop').hidden=false;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ if(running)return;running=true;stopFlag=false;paused=false;$('go').disabled=true;$('stop').hidden=false;$('pause').hidden=false;$('resume').hidden=true;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  const q=Q[$('lvl').value];let ok=0;
  for(let i=0;i<files.length&&!stopFlag;i++){const f=files[i];$('rs'+i).innerHTML='';
+  if(paused){setSt(i,'⏸ Đang tạm dừng, bấm Làm tiếp để nén file này.','warn');await waitResume();if(stopFlag)break;setSt(i,'Chờ nén')}
   try{const k=kind(f);if(k==='img')await doImage(f,i,q);else if(k==='vid')await doVideo(f,i,q);else await doPdf(f,i,q);ok++}
-  catch(e){setSt(i,'Lỗi: '+(e.message||e),'bad');$('pg'+i).hidden=true;if(kind(f)==='vid'&&ffmpeg){try{ffmpeg.terminate()}catch(_){}ffmpeg=null}}}
- running=false;$('stop').hidden=true;$('go').disabled=false;say(stopFlag?'Đã dừng.':'Xong. Bấm "Tải về" ở từng file nhé.')};
-$('stop').onclick=()=>{stopFlag=true;if(ffmpeg){try{ffmpeg.terminate()}catch(e){}ffmpeg=null}say('Đang dừng…')};
+  catch(e){if(stopFlag){setSt(i,'Đã hủy bỏ.','warn');$('pg'+i).hidden=true;ffmpeg=null;break}setSt(i,'Lỗi: '+(e.message||e),'bad');$('pg'+i).hidden=true;if(kind(f)==='vid'&&ffmpeg){try{ffmpeg.terminate()}catch(_){}ffmpeg=null}}}
+ running=false;paused=false;$('stop').hidden=true;$('pause').hidden=true;$('resume').hidden=true;$('go').disabled=false;say(stopFlag?'Đã hủy bỏ.':'Xong. Bấm "Tải về" ở từng file nhé.')};
+$('pause').onclick=()=>{paused=true;$('pause').hidden=true;$('resume').hidden=false;say('Sẽ tạm dừng khi xong phần đang nén (video đang nén dở thì phải chờ hết file đó, muốn dừng ngay thì bấm Hủy bỏ).')};
+$('resume').onclick=()=>{paused=false;$('resume').hidden=true;$('pause').hidden=false;say('Đang nén tiếp…')};
+$('stop').onclick=()=>{stopFlag=true;paused=false;if(ffmpeg){try{ffmpeg.terminate()}catch(e){}ffmpeg=null}say('Đang hủy…')};
 </script></body></html>
