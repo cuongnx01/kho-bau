@@ -30,6 +30,8 @@ progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
 <div><label for="imax">Ảnh: cạnh dài tối đa (px, 0 = giữ nguyên)</label>
 <input id="imax" type="number" min="0" step="100" value="0"></div>
 </div>
+<div style="margin-top:12px"><label>Lưu bản nén vào</label>
+<button id="pickdir" type="button" class="sec" style="margin:0 8px 0 0">📁 Chọn thư mục lưu…</button><button id="nodir" type="button" class="sec" style="margin:0 8px 0 0" hidden>↩ Dùng thư mục tải về của Chrome</button><span id="dirst" class="small">Chưa chọn: file sẽ vào thư mục Tải xuống của trình duyệt (Chrome, Edge mới chọn được thư mục).</span></div>
 <button id="go" type="button" disabled>🗜️ Nén</button><button id="pause" class="sec" type="button" hidden>⏸ Tạm dừng</button><button id="resume" class="sec" type="button" hidden>▶ Làm tiếp</button><button id="stop" class="sec" type="button" hidden>✖ Hủy bỏ</button>
 <p id="status" class="small" role="status">Chọn file rồi bấm Nén nhé.</p>
 </div>
@@ -83,7 +85,15 @@ fetch('http://127.0.0.1:8765/__recent',{mode:'no-cors'}).then(()=>{$('localst').
 $('pct').onchange=estAll;$('vres').onchange=estAll;
 const setSt=(i,t,c)=>{const e=$('st'+i);e.textContent=t;e.className='small '+(c||'')};
 const setPg=(i,v)=>{const e=$('pg'+i);e.hidden=false;e.value=v};
+let outDir=null;
+const noDirApi=!('showDirectoryPicker' in window);if(noDirApi){$('pickdir').disabled=true;$('dirst').textContent='Trình duyệt này không cho chọn thư mục (dùng Chrome hoặc Edge). File sẽ vào thư mục Tải xuống.'}
+$('pickdir').onclick=async()=>{try{const h=await window.showDirectoryPicker({mode:'readwrite',id:'nen-file'});outDir=h;$('dirst').textContent='Sẽ lưu vào thư mục: '+h.name+' (bản nén vẫn có nút Tải về nếu ông cần).';$('nodir').hidden=false}catch(e){if(e.name!=='AbortError')$('dirst').textContent='Không chọn được thư mục: '+(e.message||e)}};
+$('nodir').onclick=()=>{outDir=null;$('nodir').hidden=true;$('dirst').textContent='File sẽ vào thư mục Tải xuống của trình duyệt.'};
+async function saveToDir(blob,name){let n=name,k=2;const dot=name.lastIndexOf('.'),b=dot>0?name.slice(0,dot):name,e=dot>0?name.slice(dot):'';
+ for(;;){try{await outDir.getFileHandle(n);n=b+' ('+k+')'+e;k++}catch(x){break}}
+ const fh=await outDir.getFileHandle(n,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();return n}
 function offer(i,blob,name,orig){const url=URL.createObjectURL(blob);urls.push(url);
+ if(outDir)saveToDir(blob,name).then(n=>$('rs'+i).insertAdjacentHTML('beforeend','<p class="ok">💾 Đã lưu vào thư mục <b>'+outDir.name.replace(/[<>&]/g,'')+'</b>: '+n.replace(/[<>&]/g,'')+'</p>'),e=>$('rs'+i).insertAdjacentHTML('beforeend','<p class="warn small">Chưa lưu được vào thư mục đã chọn ('+(e.message||e)+'). Ông bấm Tải về bên dưới.</p>'));
  const save=Math.round((1-blob.size/orig)*100);
  $('rs'+i).innerHTML=`<p class="ok">${fmt(orig)} → <b>${fmt(blob.size)}</b> (giảm ${save}%)</p><a href="${url}" download="${name.replace(/"/g,'')}"><button type="button" class="sec">⬇️ Tải về ${name}</button></a>`;
  setSt(i,'Xong','ok');$('pg'+i).hidden=true}
