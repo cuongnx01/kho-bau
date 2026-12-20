@@ -1,0 +1,168 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nén file · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px}select,input[type=number]{background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:9px;font:inherit;max-width:100%}
+input[type=file]{width:100%}
+button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
+button.sec{background:#202d47;border-color:#46587d}
+progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
+.item{background:#131d31;border:1px solid #33425f;border-radius:12px;padding:12px;margin-top:10px}
+.item .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.item b{word-break:break-all}
+.ok{color:#8ff0b5}.warn{color:#ffd37a}.bad{color:#ff9c9c}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px}
+</style><script src="nav.js?v=20261220" defer></script></head><body><main>
+<p><a href="index.html">← Trang chủ</a></p>
+<h1>Nén file</h1>
+<div class="box">
+<label for="file">Chọn ảnh, video hoặc PDF (chọn được nhiều file một lúc)</label>
+<input id="file" type="file" multiple accept="image/*,video/*,application/pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov,.mkv,.webm,.pdf">
+<div class="opts">
+<div><label for="lvl">Mức nén</label>
+<select id="lvl"><option value="hq">Giữ chất lượng cao (khuyên dùng, mắt thường không phân biệt)</option><option value="bal">Cân bằng (nhỏ hơn, vẫn đẹp)</option><option value="small">Nhỏ nhất (có thể thấy giảm nhẹ)</option></select></div>
+<div><label for="pct">Giảm dung lượng đúng theo %</label>
+<select id="pct"><option value="0">Tự động (theo mức nén bên trái)</option><option value="25">Giảm 25% (gần như không thấy khác)</option><option value="50">Giảm 50% (còn một nửa)</option><option value="75">Giảm 75% (còn một phần tư)</option><option value="90">Giảm 90% (còn một phần mười, thấy giảm chất lượng)</option></select></div>
+<div><label for="vres">Video: độ phân giải</label>
+<select id="vres"><option value="keep">Giữ nguyên</option><option value="1080">Tối đa 1080p</option><option value="720">Tối đa 720p</option></select></div>
+<div><label for="ifmt">Ảnh: định dạng ra</label>
+<select id="ifmt"><option value="keep">Giữ nguyên (JPG vẫn JPG, PNG vẫn PNG)</option><option value="webp">Đổi sang WebP (nhỏ hơn nhiều)</option></select></div>
+<div><label for="imax">Ảnh: cạnh dài tối đa (px, 0 = giữ nguyên)</label>
+<input id="imax" type="number" min="0" step="100" value="0"></div>
+</div>
+<button id="go" type="button" disabled>🗜️ Nén</button><button id="stop" class="sec" type="button" hidden>Dừng</button>
+<p id="status" class="small" role="status">Chọn file rồi bấm Nén nhé.</p>
+</div>
+<div id="list"></div>
+<div class="box small">
+<b>Cách nén, nói thật để ông yên tâm:</b><br>
+• <b>Ảnh:</b> mã hóa lại ở chất lượng cao (JPG 92, WebP 90 ở mức khuyên dùng). Chỉ lưu bản mới nếu nhẹ hơn bản gốc. Ảnh PNG giữ nguyên điểm ảnh nếu ông giữ định dạng.<br>
+• <b>Video:</b> nén H.264 (CRF 20 ở mức khuyên dùng), giữ nguyên độ phân giải, tốc độ khung hình và âm thanh. Mắt thường khó phân biệt với bản gốc, nhưng về kỹ thuật là nén có hao nhẹ chứ không phải nguyên vẹn từng điểm ảnh. Chạy bằng ffmpeg ngay trên trình duyệt nên chậm hơn phần mềm cài trên máy, nhất là video dài. Video quá lớn (trên khoảng 1,5 GB) trình duyệt có thể không đủ bộ nhớ.<br>
+• <b>PDF:</b> chữ và hình vẽ vector được giữ nguyên, chỉ nén lại các ảnh nhúng quá nặng và gọn lại cấu trúc file. PDF toàn chữ thường chỉ nhẹ đi chút, còn PDF scan hoặc nhiều ảnh thì giảm nhiều.<br>
+• <b>Chọn giảm theo %:</b> trang tính dung lượng đích rồi nén tới gần mức đó. Video ra lệch khoảng 10%; mức 75–90% sẽ thấy giảm chất lượng. File nào không xuống tới mức đã chọn (PDF toàn chữ, ảnh gọn sẵn) thì trang báo thật.<br>
+• File chỉ xử lý trong trình duyệt của ông, không gửi đi đâu và không tốn tiền. Lần đầu nén video phải tải bộ ffmpeg khoảng 32 MB.
+</div>
+</main>
+<script src="nen/pdf-lib.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
+const fmt=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?1:2)+' MB':(n/1024).toFixed(0)+' KB';
+let files=[],running=false,stopFlag=false,ffmpeg=null,urls=[];
+const Q={hq:{jpg:.92,webp:.9,crf:20,pdfq:.85,pdfmax:3200},bal:{jpg:.85,webp:.82,crf:23,pdfq:.78,pdfmax:2400},small:{jpg:.74,webp:.7,crf:27,pdfq:.68,pdfmax:1800}};
+const kind=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)?'img':/^video\//.test(f.type)||/\.(mp4|mov|mkv|webm)$/i.test(f.name)?'vid':/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)?'pdf':'';
+$('file').onchange=()=>{files=[...$('file').files].filter(kind);render();$('go').disabled=!files.length;say(files.length?files.length+' file đã chọn.':'Chưa có file hợp lệ.')};
+function render(){const L=$('list');L.innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');d.className='item';d.id='it'+i;
+ d.innerHTML=`<div class="t"><b></b><span>${fmt(f.size)}</span></div><div class="small" id="st${i}">Chờ nén</div><div class="small" id="es${i}"></div><progress id="pg${i}" max="100" value="0" hidden></progress><div id="rs${i}"></div>`;d.querySelector('b').textContent=f.name;L.append(d)});estAll()}
+const P=()=>+$('pct').value||0;
+const probe=f=>f._pr||(f._pr=new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.preload='metadata';v.muted=true;
+ const end=r=>{URL.revokeObjectURL(u);ok(r)};v.onloadedmetadata=()=>end({dur:v.duration||0,w:v.videoWidth,h:v.videoHeight});v.onerror=()=>end({dur:0,w:0,h:0});setTimeout(()=>end({dur:0,w:0,h:0}),8000);v.src=u}));
+async function estAll(){const p=P();for(let i=0;i<files.length;i++){const f=files[i],e=$('es'+i);if(!e)continue;
+ if(!p){e.textContent='';continue}
+ const tgt=f.size*(1-p/100);let t='Dự kiến: '+fmt(f.size)+' → khoảng '+fmt(tgt);
+ if(kind(f)==='vid'){const m=await probe(f);if(m.dur>0&&m.w){const vb=vbrFor(f.size,p,m.dur);const mult=effRes(m);const bpp=vb/(mult.w*mult.h*30);
+   if(bpp<.035)t+=' · ⚠️ mức này sẽ thấy hình bị vỡ (video dài hoặc nét căng). Nên chọn giảm ít hơn hoặc hạ độ phân giải.';else if(bpp<.06)t+=' · hơi mềm hơn bản gốc nhưng vẫn xem tốt.';else t+=' · chất lượng vẫn tốt.'}}
+ else if(kind(f)==='pdf')t+=' · PDF toàn chữ có thể không giảm tới mức này, trang sẽ báo thật.';
+ e.textContent=t}}
+function vbrFor(size,p,dur){const tgt=size*(1-p/100)*8*.94,aud=dur*128000;return Math.max(120000,(tgt-aud)/dur)}
+function effRes(m){const r=$('vres').value;if(r==='keep')return m;const cap=+r,s=Math.min(1,cap/Math.min(m.w,m.h)>=1?1:cap/(m.h>m.w?m.w:m.h));return{w:Math.round(m.w*s),h:Math.round(m.h*s)}}
+$('pct').onchange=estAll;$('vres').onchange=estAll;
+const setSt=(i,t,c)=>{const e=$('st'+i);e.textContent=t;e.className='small '+(c||'')};
+const setPg=(i,v)=>{const e=$('pg'+i);e.hidden=false;e.value=v};
+function offer(i,blob,name,orig){const url=URL.createObjectURL(blob);urls.push(url);
+ const save=Math.round((1-blob.size/orig)*100);
+ $('rs'+i).innerHTML=`<p class="ok">${fmt(orig)} → <b>${fmt(blob.size)}</b> (giảm ${save}%)</p><a href="${url}" download="${name.replace(/"/g,'')}"><button type="button" class="sec">⬇️ Tải về ${name}</button></a>`;
+ setSt(i,'Xong','ok');$('pg'+i).hidden=true}
+const loadImg=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Không đọc được ảnh'))};im.src=u});
+const toBlob=(cv,type,q)=>new Promise(ok=>cv.toBlob(ok,type,q));
+const stem=n=>n.replace(/\.[^.]+$/,'');
+async function doImage(f,i,q){
+ setSt(i,'Đang nén ảnh…');const im=await loadImg(f);let w=im.naturalWidth,h=im.naturalHeight;const mx=+$('imax').value||0;
+ if(mx&&Math.max(w,h)>mx){const k=mx/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.imageSmoothingQuality='high';
+ const png=/png/i.test(f.type)||/\.png$/i.test(f.name),webp=$('ifmt').value==='webp'||(P()&&png);
+ let blob,name;
+ if(P()){const tgt=f.size*(1-P()/100);const asWebp=webp;const type=asWebp?'image/webp':'image/jpeg';let sc=1,bestB=null,lastB=null;
+  for(let round=0;round<10&&!bestB;round++){const cw=Math.max(16,Math.round(w*sc)),ch=Math.max(16,Math.round(h*sc));cv.width=cw;cv.height=ch;
+   if(!asWebp){g.fillStyle='#fff';g.fillRect(0,0,cw,ch)}else g.clearRect(0,0,cw,ch);g.imageSmoothingQuality='high';g.drawImage(im,0,0,cw,ch);
+   let lo=.3,hi=.95,ok=null;const b0=await toBlob(cv,type,hi);if(b0&&b0.size<=tgt){bestB=b0;break}
+   const bl=await toBlob(cv,type,lo);if(bl&&(!lastB||bl.size<lastB.size))lastB=bl;if(!bl||bl.size>tgt){sc*=.8;continue}
+   ok=bl;for(let k=0;k<7;k++){const mid=(lo+hi)/2,b=await toBlob(cv,type,mid);if(b.size<=tgt){ok=b;lo=mid}else hi=mid}
+   bestB=ok}
+  blob=bestB;name=stem(f.name)+(asWebp?'.webp':'-nen.jpg');
+  let miss=false;if(!blob&&lastB){blob=lastB;miss=true}
+  if(!blob)throw new Error('Không nén được ảnh này');
+  if(blob.size>=f.size){setSt(i,'Ảnh này đã gọn sẵn, giữ bản gốc.','warn');$('pg'+i).hidden=true;return}
+  offer(i,blob,name,f.size);if(miss)$('rs'+i).insertAdjacentHTML('beforeend',`<p class="warn small">Ông chọn giảm ${P()}%, nhưng ảnh này chỉ giảm được ${Math.round((1-blob.size/f.size)*100)}% mà vẫn nhìn được.</p>`);if(png)$('rs'+i).insertAdjacentHTML('beforeend','<p class="small">Ảnh PNG được đổi sang WebP để giảm đúng theo %.</p>');return}
+ if(webp){ if(png)g.clearRect(0,0,w,h);g.drawImage(im,0,0,w,h);blob=await toBlob(cv,'image/webp',png&&q===Q.hq?1:Q[$('lvl').value].webp);name=stem(f.name)+'.webp'}
+ else if(png){g.drawImage(im,0,0,w,h);blob=await toBlob(cv,'image/png');name=stem(f.name)+'-nen.png'}
+ else{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);blob=await toBlob(cv,'image/jpeg',q.jpg);name=stem(f.name)+'-nen.jpg'}
+ if(!blob)throw new Error('Trình duyệt không nén được ảnh này');
+ if(blob.size>=f.size){setSt(i,'Ảnh này đã gọn sẵn, nén thêm không nhẹ hơn nên giữ bản gốc.','warn');$('pg'+i).hidden=true;return}
+ offer(i,blob,name,f.size)}
+async function loadFF(i){
+ if(ffmpeg)return ffmpeg;setSt(i,'Đang tải bộ nén video (lần đầu khoảng 32 MB)…');
+ const {FFmpeg}=await import('./nen/esm/index.js');const FF=new FFmpeg();const abs=p=>new URL(p,location.href).href;
+ await FF.load({coreURL:abs('nen/ffmpeg-core.js'),wasmURL:abs('nen/ffmpeg-core.wasm')});
+ ffmpeg=FF;return FF}
+async function doVideo(f,i,q){
+ if(f.size>1.6*1024*1024*1024)throw new Error('Video lớn quá cho trình duyệt (trên 1,6 GB). Ông cắt nhỏ hoặc dùng phần mềm nén cài trên máy.');
+ const FF=await loadFF(i);setSt(i,'Đang đọc video…');
+ const inn='in_'+i+(/\.[a-z0-9]+$/i.exec(f.name)||['.mp4'])[0],out='out_'+i+'.mp4';
+ await FF.writeFile(inn,new Uint8Array(await f.arrayBuffer()));
+ let last=0;const onp=({progress})=>{if(progress>=0&&progress<=1){setPg(i,Math.round(progress*100));setSt(i,'Đang nén video… '+Math.round(progress*100)+'%')}};FF.on('progress',onp);
+ const r=$('vres').value,pc=P();let rate=['-crf',String(q.crf)];
+ if(pc){const m=await probe(f);if(!(m.dur>0))throw new Error('Không đọc được độ dài video để tính mức nén theo %. Hãy chọn mức nén tự động.');const vb=Math.round(vbrFor(f.size,pc,m.dur));rate=['-b:v',String(vb),'-maxrate',String(Math.round(vb*1.6)),'-bufsize',String(vb*2)]}
+ const args=['-i',inn,'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','veryfast',...rate,'-pix_fmt','yuv420p'];
+ if(r!=='keep')args.push('-vf',`scale='if(gt(ih,iw),min(${r},iw),-2)':'if(gt(ih,iw),-2,min(${r},ih))'`);
+ args.push('-c:a','aac','-b:a',pc?'128k':'160k','-movflags','+faststart',out);
+ const code=await FF.exec(args);FF.off('progress',onp);
+ if(stopFlag){try{await FF.deleteFile(inn)}catch(e){}return}
+ if(code!==0)throw new Error('ffmpeg báo lỗi (mã '+code+'). Có thể định dạng video không hỗ trợ.');
+ const data=await FF.readFile(out);try{await FF.deleteFile(inn);await FF.deleteFile(out)}catch(e){}
+ const blob=new Blob([data.buffer],{type:'video/mp4'});
+ if(blob.size>=f.size){setSt(i,'Video này đã nén gọn sẵn, bản mới không nhẹ hơn nên giữ bản gốc.','warn');$('pg'+i).hidden=true;return}
+ offer(i,blob,stem(f.name)+'-nen.mp4',f.size);if(pc){const got=Math.round((1-blob.size/f.size)*100);if(Math.abs(got-pc)>10)$('rs'+i).insertAdjacentHTML('beforeend',`<p class="small">Ông chọn giảm ${pc}%, thực tế ra ${got}% (lệch vì nén theo tốc độ bit chỉ gần đúng).</p>`)}}
+async function pdfPass(buf,i,qv,mx,tag){
+ const {PDFDocument,PDFName,PDFRawStream,PDFNumber}=PDFLib;
+ const doc=await PDFDocument.load(buf,{ignoreEncryption:true,updateMetadata:false});
+ const objs=doc.context.enumerateIndirectObjects();let n=0,done=0;const todo=[];
+ for(const [ref,o] of objs){if(!(o instanceof PDFRawStream))continue;const d=o.dict;
+  if(d.get(PDFName.of('Subtype'))!==PDFName.of('Image'))continue;
+  const flt=d.get(PDFName.of('Filter'));if(flt!==PDFName.of('DCTDecode'))continue;todo.push([ref,o])}
+ for(const [ref,o] of todo){if(stopFlag)return null;n++;setSt(i,`Đang nén ảnh trong PDF${tag}… ${n}/${todo.length}`);setPg(i,Math.round(n/todo.length*100));
+  try{
+   const raw=o.contents,im=await loadImg(new Blob([raw],{type:'image/jpeg'}));let w=im.naturalWidth,h=im.naturalHeight;
+   if(Math.max(w,h)>mx){const k=mx/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+   const b=await toBlob(cv,'image/jpeg',qv);if(!b||b.size>=raw.length*.95)continue;
+   const bytes=new Uint8Array(await b.arrayBuffer());const d=o.dict;
+   const smask=d.get(PDFName.of('SMask'));
+   if(smask&&(w!==im.naturalWidth))continue; /* ảnh có lớp trong suốt: không đổi kích thước để khỏi lệch */
+   d.set(PDFName.of('Width'),PDFNumber.of(w));d.set(PDFName.of('Height'),PDFNumber.of(h));d.set(PDFName.of('ColorSpace'),PDFName.of('DeviceRGB'));d.set(PDFName.of('BitsPerComponent'),PDFNumber.of(8));d.delete(PDFName.of('Decode'));d.set(PDFName.of('Length'),PDFNumber.of(bytes.length));
+   doc.context.assign(ref,PDFRawStream.of(d,bytes));done++;
+  }catch(e){}}
+ setSt(i,'Đang ghi lại PDF…');
+ const out=await doc.save({useObjectStreams:true,addDefaultPage:false});
+ return {blob:new Blob([out],{type:'application/pdf'}),done}}
+async function doPdf(f,i,q){
+ setSt(i,'Đang đọc PDF…');const buf=await f.arrayBuffer();const pc=P();
+ let ladder=[[q.pdfq,q.pdfmax]];
+ if(pc)ladder=[[.85,3200],[.78,2400],[.68,1800],[.55,1500],[.45,1200],[.36,1000],[.28,800],[.22,650]];
+ const tgt=pc?f.size*(1-pc/100):0;let best=null,r;
+ for(let k=0;k<ladder.length;k++){r=await pdfPass(buf,i,ladder[k][0],ladder[k][1],pc?` (lần ${k+1}/${ladder.length})`:'');if(!r)return;
+  if(!best||r.blob.size<best.blob.size)best=r;if(!pc||r.blob.size<=tgt)break}
+ const blob=best.blob,done=best.done;
+ if(blob.size>=f.size){setSt(i,'PDF này đã gọn sẵn (không có ảnh nặng để nén), nén thêm không nhẹ hơn nên giữ bản gốc.','warn');$('pg'+i).hidden=true;return}
+ offer(i,blob,stem(f.name)+'-nen.pdf',f.size);
+ if(pc){const got=Math.round((1-blob.size/f.size)*100);if(blob.size>tgt*1.05)$('rs'+i).insertAdjacentHTML('beforeend',`<p class="warn small">Ông chọn giảm ${pc}%, nhưng file này chỉ giảm được ${got}% (phần còn lại là chữ và hình vector, nén thêm sẽ hỏng).</p>`)}
+ else if(!done)$('rs'+i).insertAdjacentHTML('beforeend','<p class="small">PDF này không có ảnh JPEG nặng, chỉ gọn lại cấu trúc nên giảm ít.</p>')}
+$('go').onclick=async()=>{
+ if(running)return;running=true;stopFlag=false;$('go').disabled=true;$('stop').hidden=false;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ const q=Q[$('lvl').value];let ok=0;
+ for(let i=0;i<files.length&&!stopFlag;i++){const f=files[i];$('rs'+i).innerHTML='';
+  try{const k=kind(f);if(k==='img')await doImage(f,i,q);else if(k==='vid')await doVideo(f,i,q);else await doPdf(f,i,q);ok++}
+  catch(e){setSt(i,'Lỗi: '+(e.message||e),'bad');$('pg'+i).hidden=true;if(kind(f)==='vid'&&ffmpeg){try{ffmpeg.terminate()}catch(_){}ffmpeg=null}}}
+ running=false;$('stop').hidden=true;$('go').disabled=false;say(stopFlag?'Đã dừng.':'Xong. Bấm "Tải về" ở từng file nhé.')};
+$('stop').onclick=()=>{stopFlag=true;if(ffmpeg){try{ffmpeg.terminate()}catch(e){}ffmpeg=null}say('Đang dừng…')};
+</script></body></html>

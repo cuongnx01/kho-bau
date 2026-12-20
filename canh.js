@@ -6,7 +6,7 @@ const SK_OUT={xanh:'Trời xanh',trong:'Trời trong',mayu:'Trời nhiều mây'
 const SKC={xanh:['#6fb8ea','#e3f3fb'],trong:['#4aa3e8','#d6efff'],mayu:['#9aa7b4','#dde3e8'],am:['#8fc3ea','#ffe9c4']};
 const WALL_IN={kem:'Tường kem',xanh:'Tường xanh nhạt',la:'Tường xanh lá',hong:'Tường hồng',trang:'Tường trắng',vang:'Tường vàng'};
 const WALLC={kem:['#f7ead2','#ecd6b0'],xanh:['#d7e8f5','#bcd5ea'],la:['#dcebd0','#c3dcb0'],hong:['#f6dde0','#e8c3c8'],trang:['#f4f6f7','#e2e7ea'],vang:['#fbefc0','#f0d98c']};
-const GROUND_OUT={co:'Cỏ',via:'Vỉa hè gạch',duong:'Đường nhựa',cat:'Cát',dat:'Đất'};
+const GROUND_OUT={co:'Cỏ',gachdo:'Sân gạch đỏ',via:'Vỉa hè gạch',duong:'Đường nhựa',cat:'Cát',dat:'Đất'};
 const FLOOR_IN={go:'Sàn gỗ',gach:'Gạch men',tham:'Thảm xám xanh'};
 const WEATHER={'':'Trời thường',rain:'Mưa',storm:'Mưa bão, sấm chớp',snow:'Tuyết rơi',fog:'Sương mù',sun:'Nắng đẹp',leaf:'Lá rơi',firefly:'Đom đóm'};
 const CAMS={'':'Tự theo người nói',in:'Zoom vào từ từ',out:'Zoom ra từ từ',pan:'Lia qua lại'};
@@ -127,7 +127,19 @@ def('deskpc','Bàn làm việc',2,'in',610,()=>{glow(0,6,130,10,'#2b1505',.5);bo
   solid(-40,-160,86,60,'#22252b',5);box(-34,-154,74,46,lin(-34,-154,40,-108,'#6fb8e0','#2f6fa0'),2);box(-2,-100,10,10,'#22252b');box(-24,-92,50,4,'#22252b',2);box(-70,-104,30,7,'#e8eef0',2);box(-72,-146,28,40,'#f4ecdc',3);dot(80,-104,11,4,'#e8eef0')});
 
 /* ---------- cảnh có sẵn ---------- */
+def('bamboo','Bụi tre',2,'out',590,R=>{glow(0,3,90,10,'#1d3a12',.4);for(let i=0;i<6;i++){const x=(i-2.5)*22+(R()-.5)*10,h=250+R()*170,w=8+R()*3,lean=(R()-.5)*30;
+  line([[x,0],[x+lean,-h]],'#2b5a2a',w+3);line([[x,0],[x+lean,-h]],'#6fae4a',w);
+  for(let k=1;k<7;k++){const y=-k*h/7;line([[x+lean*k/7-w,y],[x+lean*k/7+w,y]],'#2b5a2a',2.4)}
+  for(let k=0;k<6;k++){const y=-h*(.45+.09*k),xx=x+lean*(.45+.09*k)+(k%2?1:-1)*3,a=(k%2?1:-1);for(let j=0;j<3;j++)quad([[xx,y],[xx+a*(30+j*10),y-6-j*8],[xx+a*(14+j*6),y+3-j*4]],j%2?'#4f9a3c':'#6fb84a')}}});
+def('cong','Cổng sắt xanh',1,'out',520,()=>{glow(0,4,230,12,'#2b1505',.4);
+  box(-240,-130,480,130,'#d8b98a',3);for(let k=0;k<6;k++)line([[-240,-100+k*20],[240,-100+k*20]],'#b8996a55',1.4);
+  for(const sx of [-1,1]){const x=sx>0?150:-190;box(x,-230,40,230,'#b88a62',3);box(x-6,-246,52,18,'#9e3d2c',3);for(let k=0;k<8;k++)line([[x,-210+k*26],[x+40,-210+k*26]],'#8a5a3a66',1.4)}
+  box(-150,-210,300,210,'#2f4a3a',3);for(let k=0;k<13;k++){const x=-142+k*23;box(x,-205,8,205,'#233a2c');quad([[x,-205],[x+4,-222],[x+8,-205]],'#233a2c')}
+  box(-150,-140,300,8,'#1d2f24');box(-150,-60,300,8,'#1d2f24')});
 const PRESETS={
+ lang:{n:'Sân nhà quê',env:'out',sky:'trong',gr:'gachdo',hz:430,ex:0,items:[['sun',1090,90,1],['cloud',240,90,1],['cloud',700,60,.8],['mountain',300,432,1.3],['mountain',980,432,1.1],['bamboo',90,470,1.5],['bamboo',230,460,1.3],['house',640,470,1.05],['bamboo',1120,470,1.5],['bamboo',1230,460,1.3]]},
+ conglang:{n:'Cổng nhà quê',env:'out',sky:'trong',gr:'gachdo',hz:430,ex:0,items:[['sun',1090,90,1],['cloud',240,90,1],['cloud',760,70,.8],['mountain',300,432,1.2],['mountain',1000,432,1.1],['bamboo',80,470,1.5],['bamboo',1210,470,1.4],['cong',640,540,1.15]]},
+ duonglang:{n:'Đường làng',env:'out',sky:'trong',gr:'dat',hz:450,ex:0,items:[['sun',1090,90,1],['cloud',240,90,1],['cloud',700,60,.8],['mountain',300,452,1.3],['mountain',960,452,1.1],['house',230,470,.8],['house',1060,470,.8],['bamboo',640,480,1.5],['bamboo',500,470,1.2],['bamboo',790,470,1.2],['bamboo',60,490,1.4],['bamboo',1220,490,1.4]]},
  park:{n:'Công viên',env:'out',sky:'xanh',gr:'co',hz:440,ex:3,items:[['sun',1130,90,1],['cloud',200,90,1],['cloud',720,56,.8],['cloud',1010,150,1.1],['hill',260,440,1.1],['hill',980,440,1.5],['tree',140,476,1.3],['tree',1160,486,1.15],['pine',330,470,.85],['bush',470,486,1],['fountain',800,520,.7],['bench',990,548,.9],['lamp',1100,528,1],['flowers',400,572,1],['flowers',890,578,.9],['swing',60,560,.75]]},
  school:{n:'Sân trường',env:'out',sky:'xanh',gr:'via',hz:440,ex:4,items:[['cloud',250,100,1],['cloud',900,70,.9],['school',640,452,1],['tree',90,490,1.2],['tree',1190,490,1.2],['bush',250,470,1],['bush',1030,470,1],['fence',140,560,1],['fence',1140,560,1],['flowers',470,560,.8],['flowers',820,562,.8]]},
  classroom:{n:'Lớp học',env:'in',wall:'kem',fl:'go',fl0:520,ex:0,items:[['board',640,70,1],['clock',1080,100,1],['window',140,70,.95],['picture',960,60,.7,'1'],['door',1210,150,.85],['rug',640,716,.8],['desk',350,600,1],['desk',560,610,1.05],['desk',760,610,1.05],['desk',940,600,1],['plant',1110,560,.9],['shelf',1180,540,.8]]},
@@ -157,6 +169,7 @@ const groundFill=(R,kind,hz)=>{const h=720-hz;
   else if(kind==='via'){box(0,hz,W,h,lin(0,hz,0,720,'#cdc7ba','#a8a295'));const at=(bx,y)=>640+(bx-640)*(y-(hz-260))/(720-(hz-260));for(let bx=-900;bx<2200;bx+=130)line([[at(bx,hz),hz],[bx,720]],'#8a847666',1.6);for(let y=hz,s=14;y<720;s*=1.28,y+=s)line([[0,y],[W,y]],'#8a847666',1.6);speckle(R,0,hz,W,h,500,['#00000010','#ffffff22']);box(0,hz,W,20,lin(0,hz,0,hz+20,'#00000022','#00000000'))}
   else if(kind==='duong'){box(0,hz,W,h,'#4a4d55');box(0,hz,W,46,lin(0,hz,0,hz+46,'#d4cfc2','#b9b3a5'));box(0,hz+46,W,6,'#8a8578');box(0,hz+52,W,h-52,lin(0,hz+52,0,720,'#52555d','#3a3d44'));speckle(R,0,hz+52,W,h-52,700,['#ffffff12','#00000018']);
     const ly=hz+52+(h-52)*.52;for(let x=-40;x<W;x+=190)quad([[x,ly],[x+110,ly],[x+120,ly+10],[x-10,ly+10]],'#f4e9a8')}
+  else if(kind==='gachdo'){box(0,hz,W,h,lin(0,hz,0,720,'#b5553c','#8f3f2c'));const at=(bx,y)=>640+(bx-640)*(y-(hz-260))/(720-(hz-260));for(let y=hz,s=12,r=0;y<720;s*=1.22,y+=s,r++){line([[0,y],[W,y]],'#6a2a1c88',1.6);for(let bx=-1200+(r%2)*70;bx<2400;bx+=140){const x0=at(bx,y),x1=at(bx,y+s);line([[x0,y],[x1,y+s]],'#6a2a1c66',1.4)}}speckle(R,0,hz,W,h,500,['#00000014','#ffffff18']);box(0,hz,W,16,lin(0,hz,0,hz+16,'#00000033','#00000000'))}
   else if(kind==='cat'){box(0,hz,W,h,lin(0,hz,0,720,'#f3e1ae','#dfc486'));speckle(R,0,hz,W,h,1200,['#ffffff55','#b8955a33','#c9a96a44'],2.4);box(0,hz,W,16,lin(0,hz,0,hz+16,'#ffffff55','#ffffff00'))}
   else{box(0,hz,W,h,lin(0,hz,0,720,'#a98259','#7d5a36'));speckle(R,0,hz,W,h,1300,['#5d3f2744','#c9a07a44','#3f2a1a33'],3.2);box(0,hz,W,18,lin(0,hz,0,hz+18,'#00000022','#00000000'))}};
 const floorFill=(R,kind,y0)=>{
