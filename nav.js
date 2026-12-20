@@ -1,6 +1,6 @@
 /* Thanh điều hướng cố định ở đầu mọi trang của Kho báu */
 (()=>{
-const css=`#topnav{position:sticky;top:0;z-index:2000;display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:.5rem .75rem;background:#0b141c;border-bottom:1px solid #2a4252;font:600 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch}
+const css=`#topnav{position:sticky;top:0;z-index:2000;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;padding:.5rem .75rem;background:#0b141c;border-bottom:1px solid #2a4252;font:600 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch}
 #topnav a{flex:0 0 auto;white-space:nowrap;padding:.5rem .8rem;border:1px solid #2a4252;border-radius:.5rem;color:#e8f1f5;text-decoration:none;background:#14232e}
 #topnav a:hover{border-color:#7ee0c3}
 #topnav .sh{display:none}@media(max-width:560px){#topnav{padding:.4rem .3rem;gap:.2rem}#topnav a{padding:.45rem .4rem;font-size:.78rem}#topnav .l{display:none}#topnav .sh{display:inline}}
