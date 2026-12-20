@@ -3,3 +3,17 @@ Thư viện dùng cho trang Soạn văn bản và Bảng tính (đều chạy ng
 - mammoth.js (BSD-2-Clause) - đọc file .docx
 - SheetJS Community Edition xlsx (Apache-2.0) - đọc file .xlsx/.csv
 - HyperFormula 3.x (GPL-3.0) - tính công thức bảng tính. Vì dùng thư viện GPL-3.0, mã nguồn của trang Bảng tính phát hành theo GPL-3.0.
+
+--- lib/cd/ (trang Chuyển đổi tệp) ---
+heic2any 0.0.4 (MIT), ImageTracer.js 1.2.6 (Unlicense), gifenc 1.0.3 (MIT), UTIF.js 3.1.0 (MIT),
+marked 18.4.2 (MIT), pdf.js (pdfjs-dist 3.11.174, Apache-2.0), js-yaml 5.6.1 (MIT).
+
+Bổ sung cho trang Chuyển đổi tệp (tất cả chạy trong trình duyệt, mã nguồn của trang công khai trên GitHub):
+fontkit (MIT) và phông DejaVu Sans (Bitstream Vera / DejaVu, cho phép nhúng và phát hành lại) - chữ chọn được trong PDF;
+tesseract.js (Apache-2.0), tesseract-core (Apache-2.0), dữ liệu ngôn ngữ tessdata vie và eng (Apache-2.0) - nhận chữ OCR;
+word-extractor (MIT) - đọc DOC cũ; @lingo-reader/mobi-parser (MIT) - đọc MOBI/AZW; pptxgenjs (MIT) - tạo PPTX;
+opentype.js (MIT) và wawoff2 (MIT) - đổi phông chữ; pako (MIT + Zlib);
+ag-psd (MIT) - đọc/ghi PSD;
+7-Zip WASM (7-Zip: LGPL-2.1 kèm quy định unRAR; chỉ dùng để GIẢI NÉN RAR, không bao giờ tạo RAR; xem lib/cd/7z/License.txt);
+LibreDWG qua @mlightcad/libredwg-web (GPL-3.0) - đọc DWG/DXF; vì thế mã trang này phát hành theo GPL-3.0;
+Ghostscript WASM @jspawn/ghostscript-wasm (AGPL-3.0) - đọc EPS/AI cũ; mã nguồn trang này công khai tại https://github.com/cuongnx01/kho-bau , bản Ghostscript gốc tại https://ghostscript.com .

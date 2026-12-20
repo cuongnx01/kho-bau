@@ -1,0 +1,85 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chuyển đổi tệp · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}h2{font-size:1.05rem;margin:.2em 0 .4em}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;margin:12px 0 6px}select,input[type=number],input[type=text]{background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:9px;font:inherit;max-width:100%}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:10px 8px 0 0}button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:#202d47;border-color:#46587d}
+progress{width:100%;height:10px}.small{color:#aab6cf;font-size:14px}
+.ok{color:#8ff0b5}.warn{color:#ffd37a}.bad{color:#ff9c9c}
+#drop{border:2px dashed #46587d;border-radius:16px;padding:26px 14px;text-align:center;background:#131d31;cursor:pointer}
+#drop.on{border-color:#9ee6d3;background:#17313a}
+#drop b{font-size:1.15rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{margin:0;padding:6px 11px;border-radius:999px;border:1px solid #46587d;background:#202d47;font-size:14px;cursor:pointer}
+.chip:hover{border-color:#9ee6d3}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
+.cat{background:#131d31;border:1px solid #33425f;border-radius:12px;padding:10px 12px}
+.cat b{display:block}.cat span{color:#aab6cf;font-size:13px;word-break:break-word}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:#131d31;border:1px solid #33425f;border-radius:12px;padding:10px 12px;margin-top:8px}
+.row .nm{min-width:0}.row .nm b{word-break:break-all}.row .to{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.row .full{grid-column:1/-1}.row .x{margin:0;padding:4px 10px;background:#3a2530;border-color:#7d4658}
+.dl{display:inline-block;margin:6px 8px 0 0;padding:7px 12px;border-radius:9px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+details summary{cursor:pointer;color:#9ee6d3}
+#bulk{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:560px){.row{grid-template-columns:1fr}.row .to{justify-content:flex-start}}
+</style><script src="nav.js?v=20261224" defer></script></head><body><main>
+<p><a href="index.html">← Trang chủ</a></p>
+<h1>🔄 Chuyển đổi tệp</h1>
+<p class="small">Đổi định dạng ảnh, âm thanh, video, tài liệu, bảng tính, dữ liệu và nén/giải nén, giống Convertio nhưng chạy ngay trong trình duyệt của ông: không gửi file đi đâu, không tốn tiền, không giới hạn số file. Lần đầu dùng mỗi loại sẽ tải thêm một thư viện nhỏ rồi các lần sau dùng lại.</p>
+
+<div class="box">
+<div id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả tệp"><b>📂 Bấm để chọn tệp, hoặc kéo thả vào đây</b><br><span class="small">Chọn được nhiều tệp, nhiều loại một lúc. Trang tự nhận loại tệp rồi cho ông chọn đổi sang gì.</span></div>
+<input id="file" type="file" multiple hidden>
+<p class="small" style="margin:12px 0 4px">Đổi nhanh (bấm rồi chọn tệp):</p>
+<div class="chips" id="chips"></div>
+</div>
+
+<div class="box" id="listbox" hidden>
+<div id="bulk"><span>Đổi tất cả sang:</span><select id="all"><option value="">— chọn —</option></select><span class="small" id="cnt"></span></div>
+<div id="list"></div>
+<details style="margin-top:12px"><summary>⚙️ Tùy chọn chất lượng và kích thước</summary>
+<div class="opts">
+<div><label for="q">Ảnh: chất lượng JPG, WebP, AVIF (<b id="qv">90</b>)</label><input id="q" type="range" min="10" max="100" value="90"></div>
+<div><label for="imax">Ảnh: cạnh dài tối đa</label><select id="imax"><option value="0">Giữ nguyên</option><option value="4096">4096 px</option><option value="2048">2048 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="1024">1024 px</option><option value="512">512 px</option></select></div>
+<div><label for="bg">Ảnh: nền thay chỗ trong suốt (khi ra JPG, BMP, GIF)</label><select id="bg"><option value="#ffffff">Trắng</option><option value="#000000">Đen</option></select></div>
+<div><label for="svgmode">Ảnh sang SVG (vẽ lại thành nét vector)</label><select id="svgmode"><option value="color">Giữ màu (16 màu)</option><option value="color64">Nhiều màu hơn (64 màu, nặng hơn)</option><option value="bw">Đen trắng (như bản vẽ)</option></select></div>
+<div><label for="merge">Nhiều ảnh sang PDF</label><select id="merge"><option value="one">Mỗi ảnh một file PDF</option><option value="all">Gộp tất cả ảnh thành một file PDF</option></select></div>
+<div><label for="pdfdpi">PDF sang ảnh: độ nét</label><select id="pdfdpi"><option value="1.5">Vừa (nhẹ)</option><option value="2" selected>Nét</option><option value="3">Rất nét (nặng)</option></select></div>
+<div><label for="arcpw">Mật khẩu file nén (để trống nếu không có)</label><input id="arcpw" type="text" autocomplete="off" placeholder="mở file nén có khóa, hoặc khóa file 7Z/ZIP mới"></div>
+<div><label for="abr">Âm thanh: tốc độ bit (kbps)</label><select id="abr"><option>64</option><option>96</option><option>128</option><option selected>192</option><option>256</option><option>320</option></select></div>
+<div><label for="vres">Video: độ phân giải</label><select id="vres"><option value="keep">Giữ nguyên</option><option value="1080">Tối đa 1080p</option><option value="720">Tối đa 720p</option><option value="480">Tối đa 480p</option><option value="360">Tối đa 360p</option></select></div>
+<div><label for="vq">Video: chất lượng</label><select id="vq"><option value="20">Cao (file lớn)</option><option value="25" selected>Vừa</option><option value="30">Nhỏ (file nhẹ)</option></select></div>
+<div><label for="gfps">Video sang GIF: số khung hình mỗi giây</label><select id="gfps"><option>8</option><option selected>12</option><option>15</option><option>20</option></select></div>
+<div><label for="gw">Video sang GIF: chiều rộng (px)</label><select id="gw"><option>240</option><option selected>360</option><option>480</option><option>640</option></select></div>
+<div><label for="gsec">Video sang GIF: lấy tối đa (giây)</label><select id="gsec"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></div>
+<div><label for="ocrlang">Nhận chữ trong ảnh, PDF quét (OCR): ngôn ngữ</label><select id="ocrlang"><option value="vie+eng">Tiếng Việt và tiếng Anh</option><option value="vie">Chỉ tiếng Việt</option><option value="eng">Chỉ tiếng Anh</option></select></div>
+<div><label for="pland">PDF tạo từ tài liệu, bảng tính: khổ giấy</label><select id="pland"><option value="p">A4 đứng</option><option value="l">A4 ngang</option></select></div>
+</div></details>
+<div><button id="go" type="button">🔄 Chuyển đổi</button><button id="stop" type="button" class="sec" hidden>✖ Dừng</button><button id="zipall" type="button" class="sec" hidden>📦 Tải tất cả (zip)</button><button id="clear" type="button" class="sec">🗑️ Xóa danh sách</button></div>
+<progress id="bar" max="100" value="0" hidden></progress>
+<p id="status" class="small" role="status">Chọn tệp để bắt đầu.</p>
+</div>
+
+<div class="box">
+<h2>Trang này đổi được những gì</h2>
+<div class="cats" id="cats"></div>
+<p class="small" style="margin-top:12px"><b>Giới hạn thật của từng nhóm</b> (trình duyệt không có phần mềm chuyên dụng, cháu nói rõ để ông khỏi bất ngờ):</p>
+<ul class="small" style="margin:4px 0 0 18px;line-height:1.6">
+<li><b>RAR:</b> mở và giải nén được, kể cả file có mật khẩu (nhập ở mục Tùy chọn). Không tạo được file RAR, vì định dạng đó thuộc bản quyền riêng; ông chọn ZIP hoặc 7Z thay thế.</li>
+<li><b>PDF:</b> sang Word giữ tiêu đề, đoạn, bảng, ảnh. PDF quét (chụp từ giấy) dùng mục nhận chữ OCR để ra PDF chọn và sao chép được chữ.</li>
+<li><b>PPT (PowerPoint cũ):</b> chỉ lấy được chữ. PPTX lấy đủ chữ, ảnh, bảng, hình cơ bản; hiệu ứng chuyển động, âm thanh, video nhúng trong slide thì bỏ.</li>
+<li><b>DOC xuất ra:</b> thực chất là RTF đặt tên .doc, Word mở bình thường. DOC cũ đọc được phần chữ.</li>
+<li><b>MOBI, AZW:</b> sách có khóa bản quyền (DRM) của Amazon thì không đọc được.</li>
+<li><b>Phông chữ:</b> TTF sang OTF hay ngược lại sẽ mất phần căn chỉnh nét (hinting) và chỉnh khoảng cách cặp chữ (kerning); WOFF, WOFF2 thì giữ nguyên.</li>
+<li><b>CAD:</b> DXF và DWG vẽ ra ảnh, SVG, PDF được và DWG sang DXF được. Đường kẻ vô hạn, khối 3D đặc, bảng và chú thích phức tạp có thể không vẽ đủ. DXF sang DWG chưa làm được.</li>
+<li><b>PSD:</b> đọc ra ảnh ghép sẵn của Photoshop; ảnh sang PSD tạo file một lớp. Không giữ lại các lớp riêng khi đổi sang định dạng khác.</li>
+<li><b>EPS, AI:</b> đọc trang đầu và vẽ thành ảnh, PDF, SVG. Muốn sửa nét vector gốc thì cần Illustrator.</li>
+<li><b>Video rất lớn:</b> đọc trực tiếp từ ổ đĩa nên video vài GB vẫn mở được, nhưng file kết quả phải nằm gọn trong bộ nhớ trình duyệt; video dài vài chục phút nên chọn nén nhỏ.</li>
+</ul>
+</div>
+</main>
+<script src="chuyen-doi-tep.js?v=1"></script>
+</body></html>
