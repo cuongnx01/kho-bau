@@ -347,21 +347,28 @@ $('go2').onclick=async()=>{
       music={L:iL,R:iR};
     }
     say('Đang ghép âm thanh…');await new Promise(r=>setTimeout(r));
-    const mix=await mixDown(clips,music);lastMix=mix;
+    const mix=await mixDown(clips,music);lastMix=mix;const voiceOnly=music?await mixDown(clips,null):mix;
     say('Đang nén mp3…');
     const mp=await mp3(mix.L,mix.R,p=>{$('bar').value=100*p});
     $('bar').value=100;
-    showResult(mp,Math.round((Date.now()-t0)/1000),clips.length);
+    showResult(mp,Math.round((Date.now()-t0)/1000),clips.length,{voice:voiceOnly,music:music});
   }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{killWorkers();busy(false)}
 };
-function showResult(mp,sec,n){
+function showResult(mp,sec,n,stems){
   const u=URL.createObjectURL(mp);urls.push(u);
   const d=document.createElement('div');d.className='box res';
   d.innerHTML='<h2>✅ Kết quả giọng mới</h2><audio controls></audio><br><button type="button" class="dlA">Tải mp3</button>'+(isVideo?'<button type="button" class="dlV">🎬 Tạo video với giọng mới</button>':'')+'<p class="small vst"></p>';
   d.querySelector('audio').src=u;d.querySelector('.dlA').onclick=()=>dl(mp,name+'-giong-moi.mp3');
   if(isVideo)d.querySelector('.dlV').onclick=()=>makeVideo(mp,d.querySelector('.dlV'),d.querySelector('.vst'));
-  $('results').appendChild(d);window.__mp3=mp;
+  if(stems){
+    const h=document.createElement('div');h.innerHTML='<p class="small" style="margin-bottom:0">Tải riêng từng phần (để ông tự dựng video hoặc ghép lại):</p>';
+    const mk=(label,fn,st)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;const t=b.textContent;try{const m=await mp3(st.L,st.R,p=>b.textContent='Đang nén mp3 '+Math.round(p*100)+'%');dl(m,name+fn)}finally{b.textContent=t;b.disabled=false}};h.appendChild(b)};
+    mk('🎤 Tải riêng giọng mới','-chi-giong-moi.mp3',stems.voice);
+    if(stems.music)mk('🎵 Tải riêng nhạc nền','-chi-nhac-nen.mp3',stems.music);
+    d.appendChild(h);
+  }
+  $('results').appendChild(d);window.__mp3=mp;window.__stems=stems;
   say('Xong sau '+sec+' giây'+(n?', '+n+' đoạn':'')+'. Ông nghe thử'+(isVideo?', muốn có video thì bấm "Tạo video với giọng mới"':'')+' nhé.');
 }
 let ffmpeg=null;
@@ -500,7 +507,7 @@ $('goS').onclick=async()=>{
     for(let i=0;i<n;i++){L[i]=c.iL[i]+vL[i];R[i]=c.iR[i]+vR[i];const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
     if(pk>0.98){const g=0.98/pk;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}}
     say('Đang nén mp3…');const mp=await mp3(L,R,p=>{$('bar').value=100*p});$('bar').value=100;
-    showResult(mp,Math.round((Date.now()-t0)/1000),0);
+    showResult(mp,Math.round((Date.now()-t0)/1000),0,{voice:{L:vL,R:vR},music:{L:c.iL,R:c.iR}});
   }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{killWorkers();busy(false)}
 };
