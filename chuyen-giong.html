@@ -25,6 +25,11 @@ input[type=range]{width:100%}
 <p class="small">Trang tách lời hát khỏi nhạc nền, đổi cao độ và âm sắc của lời hát (như đổi từ giọng nam sang nữ hoặc ngược lại), rồi ghép lại với nhạc. Vì chỉ biến đổi chính giọng hát nên nhịp và chỗ ngân giữ nguyên hoàn toàn. Giọng ra sẽ giống một người khác, không phải giọng đọc trong kho.</p>
 <label for="pitch">Đổi giọng: <b id="ptv">-4</b> nấc (âm trầm là số âm, âm cao là số dương)</label>
 <input id="pitch" type="range" min="-9" max="9" step="1" value="-4">
+<div class="row2"><button id="pvGo" type="button" disabled>🔈 Nghe thử nấc này</button><button id="pvOrig" type="button" disabled>Nghe bản gốc để so</button></div>
+<label for="pst">Đoạn nghe thử (15 giây) bắt đầu từ <b id="pstv">0:00</b>. Ông kéo tới chỗ có người hát.</label>
+<input id="pst" type="range" min="0" max="0" step="1" value="0" disabled>
+<audio id="pv" controls hidden style="width:100%;margin-top:8px"></audio>
+<p class="small" id="pvnote"></p>
 <p class="small" id="phint">Gợi ý: nữ hát sang nam khoảng -5 đến -7, nam hát sang nữ khoảng +4 đến +6, chỉ đổi nhẹ cho khác đi thì ±2 đến ±3. Đổi quá xa (±8 trở lên) thì tiếng nghe giả hơn.</p>
 </div>
 <div id="talkOpts">
@@ -71,11 +76,11 @@ const MODELS={
   turbo:{id:'onnx-community/whisper-large-v3-turbo',gpu:{device:'webgpu',dtype:{encoder_model:'q4f16',decoder_model_merged:'q4f16'}}}
 };
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-const busy=on=>{running=on;$('go1').disabled=on||!blob;$('goS').disabled=on||!blob;$('mode').disabled=on;$('go2').disabled=on;$('hear').disabled=on;$('stop').hidden=!on;$('file').disabled=on;if(!on)setTimeout(()=>{if(!running)$('bar').hidden=true},800)};
+const busy=on=>{running=on;$('go1').disabled=on||!blob;$('pvGo').disabled=on||!blob;$('pvOrig').disabled=on||!blob;$('goS').disabled=on||!blob;$('mode').disabled=on;$('go2').disabled=on;$('hear').disabled=on;$('stop').hidden=!on;$('file').disabled=on;if(!on)setTimeout(()=>{if(!running)$('bar').hidden=true},800)};
 $('speed').oninput=()=>$('spv').textContent=(+$('speed').value).toFixed(2).replace(/0$/,'');
 const VIDEO_EXT=/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i;
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');isVideo=/^video\//.test(f.type)||VIDEO_EXT.test(f.name);pcm16=null;clearAll();
-  say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'+(isVideo?', là video':'')+'. Bấm "Chép lời trong file".');$('go1').disabled=false;$('goS').disabled=false};
+  say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'+(isVideo?', là video':'')+'. Bấm "Chép lời trong file".');$('go1').disabled=false;$('goS').disabled=false;$('pvGo').disabled=false;$('pvOrig').disabled=false;probeDur(f)};
 function clearAll(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('results').innerHTML='';$('edit').hidden=true;$('rows').innerHTML=''}
 
 // ---------- chép lời (Whisper) ----------
@@ -428,6 +433,49 @@ async function pitchShift(chs,st,onp){
   const out=await wsola(rs,a,onp);
   return out.map(o=>{if(o.length===n)return o;const r=new Float32Array(n);r.set(o.subarray(0,Math.min(n,o.length)));return r});
 }
+
+// ---------- nghe thử từng nấc ----------
+let srcCache=null;
+async function getSrc(){if(srcCache&&srcCache.blob===blob)return srcCache;const {L,R}=await decode(blob);return srcCache={blob,L,R}}
+function probeDur(f){
+  const a=document.createElement('audio'),u=URL.createObjectURL(f);a.preload='metadata';
+  a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);if(isFinite(d)&&blob===f){const mx=Math.max(0,Math.floor(d-15));$('pst').max=mx;$('pst').value=Math.min(mx,Math.floor(d*.25));$('pst').disabled=false;$('pstv').textContent=fmt(+$('pst').value)}};
+  a.onerror=()=>URL.revokeObjectURL(u);a.src=u;
+}
+$('pst').oninput=()=>$('pstv').textContent=fmt(+$('pst').value);
+function wavBlob(L,R){
+  const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,SR,true);v.setUint32(28,SR*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+  let o=44;const cl=x=>x>1?1:x<-1?-1:x;for(let i=0;i<n;i++){v.setInt16(o,cl(L[i])*32767,true);v.setInt16(o+2,cl(R[i])*32767,true);o+=4}
+  return new Blob([b],{type:'audio/wav'});
+}
+let pvBusy=false;
+async function songPreview(st){
+  if(!blob||running||pvBusy)return;pvBusy=true;$('pvGo').disabled=$('pvOrig').disabled=true;
+  try{
+    say('Đang làm đoạn nghe thử…');
+    const src=await getSrc(),n=src.L.length,len=Math.min(n,15*SR),a=Math.min(Math.max(0,Math.round(+$('pst').value*SR)),n-len),b=a+len;
+    const sl=x=>x.slice(a,b);const sep=songCache&&songCache.blob===blob?songCache:null;
+    let L,R;
+    if(sep){
+      let vL=sl(sep.vL),vR=sl(sep.vR);if(st!==0)[vL,vR]=await pitchShift([vL,vR],st);
+      const iL=sl(sep.iL),iR=sl(sep.iR);L=new Float32Array(len);R=new Float32Array(len);for(let i=0;i<len;i++){L[i]=iL[i]+vL[i];R[i]=iR[i]+vR[i]}
+      $('pvnote').textContent='Đã tách nhạc rồi nên đoạn nghe thử này giống hệt bản cuối: chỉ giọng hát đổi, nhạc giữ nguyên.';
+    }else{
+      L=sl(src.L);R=sl(src.R);if(st!==0)[L,R]=await pitchShift([L,R],st);
+      $('pvnote').textContent=st===0?'Đây là đoạn gốc.':'Nghe thử nhanh trên cả bài (giọng và nhạc cùng đổi). Bản cuối chỉ đổi giọng hát, nhạc nền giữ nguyên nên sẽ nghe sạch hơn. Muốn nghe thử đúng như bản cuối thì bấm "Đổi chất giọng bài hát" một lần, sau đó các lần nghe thử sẽ giống bản cuối.';
+    }
+    let pk=0;for(let i=0;i<len;i+=3){const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
+    const g=pk>0.95?0.95/pk:1,f=Math.round(SR*.03);for(let i=0;i<len;i++){let k=g;if(i<f)k*=i/f;else if(len-i<f)k*=(len-i)/f;L[i]*=k;R[i]*=k}
+    const u=URL.createObjectURL(wavBlob(L,R));urls.push(u);$('pv').src=u;$('pv').hidden=false;$('pv').play().catch(()=>{});
+    say((st===0?'Đang phát đoạn gốc':'Đang phát thử nấc '+(st>0?'+':'')+st)+'. Ông đổi nấc thì nghe lại ngay.');
+  }catch(e){say('Chưa nghe thử được: '+e.message)}
+  finally{pvBusy=false;if(!running){$('pvGo').disabled=$('pvOrig').disabled=!blob}}
+}
+$('pvGo').onclick=()=>songPreview(+$('pitch').value);
+$('pvOrig').onclick=()=>songPreview(0);
+$('pitch').onchange=()=>{if(!$('pv').hidden&&$('mode').value==='song')songPreview(+$('pitch').value)};
+$('pst').onchange=()=>{if(!$('pv').hidden)songPreview(+$('pitch').value)};
 let songCache=null;
 $('goS').onclick=async()=>{
   if(!blob||running)return;const st=+$('pitch').value;
@@ -435,7 +483,7 @@ $('goS').onclick=async()=>{
   try{
     const t0=Date.now();let c=songCache;
     if(!c||c.blob!==blob){
-      say('Đang đọc file…');const {L,R}=await decode(blob);
+      say('Đang đọc file…');const {L,R}=await getSrc();
       if(L.length/SR<2)throw new Error('file quá ngắn');
       if(L.length/SR>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
       const model=await getModel();$('bar').value=0;
@@ -457,5 +505,5 @@ $('goS').onclick=async()=>{
   finally{killWorkers();busy(false)}
 };
 $('stop').onclick=()=>{stopFlag=true;killTts();killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));if(worker){worker.terminate();worker=null;loadedKey=''}say('Đang dừng…')};
-window.__cg={pitchShift,showSegs,readRows,setTotal:t=>totalSec=t};
+window.__cg={pitchShift,songPreview,showSegs,readRows,setTotal:t=>totalSec=t};
 </script></body></html>
