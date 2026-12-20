@@ -1,0 +1,21 @@
+name: Chụp từ khóa hot mỗi ngày
+on:
+  schedule:
+    - cron: '17 1 * * *'   # 08:17 giờ Việt Nam
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  chup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chụp Google Trends (RSS công khai)
+        run: python3 tool/chup-xu-huong.py
+      - name: Lưu lại nếu có thay đổi
+        run: |
+          git config user.name "kho-bau-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/trends.json data/trends-history.json
+          git diff --cached --quiet || git commit -m "Cập nhật từ khóa hot hằng ngày"
+          git push
