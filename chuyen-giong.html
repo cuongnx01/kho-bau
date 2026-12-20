@@ -1,0 +1,461 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chuyển giọng · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}h2{font-size:1.1rem;margin:.2em 0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px}textarea,select,input[type=url]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+input[type=file]{width:100%}
+button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
+progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:14px}
+.seg{display:grid;grid-template-columns:54px 1fr 34px;gap:8px;align-items:start;margin:10px 0;padding:10px;background:#202d47;border-radius:12px}
+.seg .tm{font-variant-numeric:tabular-nums;color:#9ee6d3;padding-top:6px}.seg textarea{min-height:52px;resize:vertical;grid-column:2}.seg select{grid-column:2;font-size:14px;padding:6px}
+.seg .del{grid-column:3;grid-row:1;margin:0;padding:6px 8px;border-color:#7a4a4a;background:#3a2020}
+.res audio{width:100%;margin-top:8px}.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%}
+</style><script src="nav.js?v=20261222" defer></script><script src="tts/lame.min.js"></script></head><body><main>
+<p><a href="index.html">← Trang chủ</a></p>
+<h1>🔁 Chuyển giọng</h1>
+<p class="small">Ông tải một file mp3 hoặc video lên, chọn một giọng trong Kho báu, trang sẽ chép lời, đọc lại bằng giọng đó theo đúng nhịp của file gốc rồi cho ông tải về. Giọng trong kho là giọng đọc máy, không phải sao chép giọng người, nên cách làm là chép chữ rồi đọc lại.</p>
+<div class="box">
+<label for="file">1. Chọn file mp3, wav, m4a hoặc video (mp4, mov, webm, mkv)</label>
+<input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.mp4,.mov,.webm,.mkv">
+<label for="mode">2. Kiểu chuyển</label>
+<select id="mode"><option value="talk">Lời nói: chép lời rồi đọc lại bằng giọng trong Kho báu</option><option value="song">Bài hát: giữ nguyên nhịp, nốt, chỗ ngân nga, chỉ đổi chất giọng người hát</option></select>
+<div id="songOpts" hidden>
+<p class="small">Trang tách lời hát khỏi nhạc nền, đổi cao độ và âm sắc của lời hát (như đổi từ giọng nam sang nữ hoặc ngược lại), rồi ghép lại với nhạc. Vì chỉ biến đổi chính giọng hát nên nhịp và chỗ ngân giữ nguyên hoàn toàn. Giọng ra sẽ giống một người khác, không phải giọng đọc trong kho.</p>
+<label for="pitch">Đổi giọng: <b id="ptv">-4</b> nấc (âm trầm là số âm, âm cao là số dương)</label>
+<input id="pitch" type="range" min="-9" max="9" step="1" value="-4">
+<p class="small" id="phint">Gợi ý: nữ hát sang nam khoảng -5 đến -7, nam hát sang nữ khoảng +4 đến +6, chỉ đổi nhẹ cho khác đi thì ±2 đến ±3. Đổi quá xa (±8 trở lên) thì tiếng nghe giả hơn.</p>
+</div>
+<div id="talkOpts">
+<label for="voice">Giọng muốn chuyển sang</label>
+<select id="voice"></select>
+<div class="row2"><button id="hear" type="button">🔈 Nghe thử giọng này</button><span id="eng" class="small"></span></div>
+<audio id="demo" controls hidden style="width:100%;margin-top:8px"></audio>
+<label for="speed">Tốc độ đọc: <b id="spv">1.0</b> (trang tự đọc nhanh hơn ở chỗ lời dài hơn khoảng trống của file gốc)</label>
+<input id="speed" type="range" min="0.7" max="1.4" step="0.05" value="1">
+<label for="lang">Ngôn ngữ trong file gốc</label>
+<select id="lang"><option value="vietnamese">Tiếng Việt</option><option value="english">Tiếng Anh (giọng đọc trong kho là tiếng Việt, ông nên sửa lời sang tiếng Việt ở bước 3)</option><option value="">Tự nhận biết</option></select>
+<label for="model">Độ chính xác khi chép lời</label>
+<select id="model">
+<option value="small">Chuẩn · nhẹ, khá chính xác (tải mô hình lần đầu khoảng 250 MB)</option>
+<option value="base">Nhanh · kém chính xác hơn (khoảng 100 MB)</option>
+<option value="turbo" id="optTurbo" hidden>Chính xác nhất · cần máy có WebGPU (tải lần đầu khoảng 600 MB)</option>
+</select>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="keep"> Giữ nhạc nền của file gốc (tách nhạc ra rồi ghép lại, chậm hơn, tải thêm mô hình khoảng 67 MB lần đầu)</label>
+</div>
+<button id="go1" type="button" disabled>🎙️ Chép lời trong file</button><button id="goS" type="button" hidden disabled>🎤 Đổi chất giọng bài hát</button><button id="stop" type="button" hidden>Dừng</button>
+<p id="status" class="small" role="status">Chọn một file để bắt đầu nhé.</p>
+<progress id="bar" max="100" value="0" hidden></progress>
+</div>
+<div class="box" id="edit" hidden>
+<h2>3. Lời đã chép — ông sửa tùy ý</h2>
+<p class="small">Mỗi đoạn có mốc thời gian của nó. Ông sửa chữ cho đúng, xóa đoạn không cần, hoặc chọn giọng riêng cho từng đoạn nếu file có nhiều người nói. Giọng nào ông không chọn thì dùng giọng chung ở trên.</p>
+<div id="rows"></div>
+<button id="go2" type="button">🔁 Đọc lại bằng giọng đã chọn</button>
+</div>
+<div id="results"></div>
+<p class="small">Mọi việc chạy ngay trong trình duyệt của ông (Whisper chép lời, giọng đọc của Kho báu), không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình nên hơi lâu, các lần sau dùng lại. File càng dài thì chạy càng lâu.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
+const SR=44100,MODEL='https://huggingface.co/aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx',COMP=1.021;
+let blob=null,name='bai',isVideo=false,running=false,stopFlag=false,urls=[];
+let worker=null,loadedKey='',hasGPU=false,pcm16=null,totalSec=0,lastMix=null;
+const v3={};
+(async()=>{try{if(navigator.gpu&&await navigator.gpu.requestAdapter()){hasGPU=true;$('optTurbo').hidden=false}}catch(e){}})();
+const MODELS={
+  base:{id:'onnx-community/whisper-base',cpu:{device:'wasm',dtype:'q8'},gpu:{device:'webgpu',dtype:{encoder_model:'fp32',decoder_model_merged:'q4'}}},
+  small:{id:'onnx-community/whisper-small',cpu:{device:'wasm',dtype:'q8'},gpu:{device:'webgpu',dtype:{encoder_model:'fp16',decoder_model_merged:'q4'}}},
+  turbo:{id:'onnx-community/whisper-large-v3-turbo',gpu:{device:'webgpu',dtype:{encoder_model:'q4f16',decoder_model_merged:'q4f16'}}}
+};
+const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const busy=on=>{running=on;$('go1').disabled=on||!blob;$('goS').disabled=on||!blob;$('mode').disabled=on;$('go2').disabled=on;$('hear').disabled=on;$('stop').hidden=!on;$('file').disabled=on;if(!on)setTimeout(()=>{if(!running)$('bar').hidden=true},800)};
+$('speed').oninput=()=>$('spv').textContent=(+$('speed').value).toFixed(2).replace(/0$/,'');
+const VIDEO_EXT=/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i;
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');isVideo=/^video\//.test(f.type)||VIDEO_EXT.test(f.name);pcm16=null;clearAll();
+  say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'+(isVideo?', là video':'')+'. Bấm "Chép lời trong file".');$('go1').disabled=false;$('goS').disabled=false};
+function clearAll(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('results').innerHTML='';$('edit').hidden=true;$('rows').innerHTML=''}
+
+// ---------- chép lời (Whisper) ----------
+async function toPcm(bl){
+  const ab=await bl.arrayBuffer();const Ctx=window.AudioContext||window.webkitAudioContext;const ctx=new Ctx({sampleRate:16000});let buf;
+  try{buf=await ctx.decodeAudioData(ab)}catch(e){throw new Error('trình duyệt không đọc được file này, ông thử đổi sang mp3 hoặc mp4')}
+  finally{ctx.close&&ctx.close()}
+  const n=buf.length,ch=buf.numberOfChannels,out=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}
+  return out;
+}
+function getWorker(){if(!worker)worker=new Worker('stt-worker.js',{type:'module'});return worker}
+function loadModel(key){
+  return new Promise((res,rej)=>{
+    const m=MODELS[key];const gpu=hasGPU&&m.gpu;const cfg=gpu?m.gpu:m.cpu;
+    if(!cfg){rej(new Error('máy này không có WebGPU nên không chạy được mức chính xác nhất'));return}
+    const k=key+(gpu?'-gpu':'-cpu');if(loadedKey===k){res();return}
+    if(worker){worker.terminate();worker=null;loadedKey=''}
+    const w=getWorker();const files={};
+    w.onmessage=e=>{const d=e.data;
+      if(d.t==='prog'){const p=d.p;if(p.status==='progress'&&p.file){files[p.file]={l:p.loaded,t:p.total};let L=0,T=0;for(const f in files){L+=files[f].l;T+=files[f].t}if(T){$('bar').hidden=false;$('bar').value=100*L/T;say('Đang tải mô hình chép lời lần đầu: '+(L/1048576).toFixed(0)+' / '+(T/1048576).toFixed(0)+' MB')}}}
+      else if(d.t==='ready'){loadedKey=k;$('bar').hidden=true;res()}
+      else if(d.t==='err')rej(new Error(d.e));
+    };
+    w.onerror=e=>rej(new Error('không khởi động được bộ chép lời'+(e.message?' ('+e.message+')':'')));
+    say('Đang chuẩn bị mô hình chép lời…');
+    w.postMessage({t:'load',model:m.id,device:cfg.device,dtype:cfg.dtype});
+  });
+}
+function runChunk(audio,id,lang){
+  return new Promise((res,rej)=>{
+    const w=getWorker();
+    w.onmessage=e=>{const d=e.data;if(d.t==='done'&&d.id===id)res(d.out);else if(d.t==='err')rej(new Error(d.e))};
+    w.postMessage({t:'run',audio,id,lang},[audio.buffer]);
+  });
+}
+async function transcribe(){
+  const pcm=pcm16||(pcm16=await toPcm(blob));totalSec=pcm.length/16000;
+  if(totalSec<1)throw new Error('file quá ngắn hoặc không có tiếng');
+  if(totalSec>3600)throw new Error('file dài hơn 1 giờ, ông cắt ngắn bớt rồi thử lại nhé');
+  await loadModel($('model').value);
+  const W=30*16000,lang=$('lang').value,n=Math.ceil(pcm.length/W),out=[];
+  for(let i=0;i<n;i++){
+    if(stopFlag)break;
+    const a=i*W,part=pcm.slice(a,a+W);
+    let e=0;for(let j=0;j<part.length;j+=16)e+=part[j]*part[j];
+    $('bar').hidden=false;$('bar').value=100*i/n;say('Đang chép đoạn '+(i+1)+'/'+n+' (tổng '+fmt(totalSec)+')…');
+    if(e/(part.length/16)<1e-6)continue;
+    const o=await runChunk(part,i,lang),off=a/16000;
+    const cs=(o.chunks&&o.chunks.length?o.chunks:[{text:o.text,timestamp:[0,null]}]);
+    for(const c of cs){const t=(c.text||'').trim();if(!t)continue;const s0=off+(c.timestamp&&c.timestamp[0]||0);let s1=c.timestamp&&c.timestamp[1];s1=off+(s1==null?Math.min(30,(pcm.length-a)/16000):s1);out.push({s:s0,e:s1,text:t})}
+  }
+  return out;
+}
+let voiceOpts='';
+function addRow(g){
+  const d=document.createElement('div');d.className='seg';d.dataset.s=g.s;d.dataset.e=g.e;
+  d.innerHTML='<span class="tm"></span><textarea rows="2"></textarea><button class="del" type="button" title="Bỏ đoạn này">✕</button><select class="sv"><option value="">Giọng chung</option>'+voiceOpts+'</select>';
+  d.querySelector('.tm').textContent=fmt(g.s);d.querySelector('textarea').value=g.text;if(g.voice)d.querySelector('.sv').value=g.voice;
+  d.querySelector('.del').onclick=()=>d.remove();$('rows').appendChild(d);
+}
+function showSegs(list){$('rows').innerHTML='';list.forEach(addRow);$('edit').hidden=false}
+$('go1').onclick=async()=>{
+  if(!blob||running)return;stopFlag=false;busy(true);clearAll();$('bar').hidden=false;$('bar').value=0;
+  try{
+    say('Đang đọc file…');
+    const list=await transcribe();
+    if(stopFlag){say('Đã dừng.');return}
+    if(!list.length)throw new Error('không nghe thấy lời nói nào trong file');
+    showSegs(list);$('bar').value=100;
+    say('Đã chép '+list.length+' đoạn. Ông đọc lại, sửa nếu cần rồi bấm "Đọc lại bằng giọng đã chọn".');
+    $('edit').scrollIntoView({behavior:'smooth'});
+  }catch(e){say(stopFlag?'Đã dừng.':'Chưa làm được: '+e.message)}
+  finally{busy(false)}
+};
+
+// ---------- giọng đọc của Kho báu ----------
+let tw=null,tkind='',pend=null;
+function ttsStart(kind){
+  if(tw&&tkind===kind)return tw;
+  if(tw){tw.terminate();tw=null}
+  tkind=kind;const w=tw=new Worker(kind==='v3'?'tts/v3worker.js':'tts/worker.js');
+  w.onerror=e=>{if(pend){const p=pend;pend=null;p.no(new Error(e.message||'trình duyệt chặn bộ đọc'))}};
+  w.onmessage=e=>{const d=e.data;
+    if(d.loading!=null)$('eng').textContent='Đang tải bộ đọc: '+d.loading+'%';
+    if(d.loaded)$('eng').textContent='✅ Bộ đọc sẵn sàng';
+    if(d.error){$('eng').textContent='Bộ đọc lỗi: '+d.error;if(pend){const p=pend;pend=null;p.no(new Error(d.error))}}
+    else if(d.blob&&pend){const p=pend;pend=null;p.ok(d.blob)}};
+  w.postMessage({preload:true});return w;
+}
+function speak(text,voiceKey,speed){
+  return new Promise((ok,no)=>{
+    const [kind,key]=voiceKey.split(':');const w=ttsStart(kind);pend={ok,no};
+    w.postMessage(kind==='v3'?{text,speed,voice:v3[voiceKey]}:{text,speed,pitch:+key});
+  });
+}
+function killTts(){if(tw){tw.terminate();tw=null}if(pend){const p=pend;pend=null;p.no(new Error('đã dừng'))}}
+fetch('tts/giong.json').then(r=>r.json()).then(d=>{
+  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
+  for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));
+  const vg=document.createElement('optgroup');vg.label='Đọc ngay trên web · VAIS1000';
+  vg.innerHTML='<option value="vais:1">Nữ miền Bắc</option><option value="vais:0.88">Nữ miền Bắc, trầm</option><option value="vais:1.08">Nữ trẻ (chỉnh cao)</option><option value="vais:1.22">Bé gái (mô phỏng)</option>';
+  $('voice').append(vg);$('voice').selectedIndex=0;voiceOpts=$('voice').innerHTML;
+  window.__cgReady=true;
+}).catch(()=>say('Chưa nạp được danh sách giọng, ông tải lại trang.'));
+$('hear').onclick=async()=>{
+  if(running)return;stopFlag=false;busy(true);$('stop').hidden=false;
+  try{say('Đang tạo câu đọc thử…');const b=await speak('Xin chào, đây là giọng đọc ông đã chọn trong Kho báu.',$('voice').value,+$('speed').value);
+    const u=URL.createObjectURL(b);urls.push(u);$('demo').src=u;$('demo').hidden=false;$('demo').play().catch(()=>{});say('Ông nghe thử nhé.')}
+  catch(e){say(stopFlag?'Đã dừng.':'Chưa tạo được giọng: '+e.message)}
+  finally{busy(false)}
+};
+
+// ---------- ghép giọng mới theo nhịp file gốc ----------
+const OUT_SR=44100;
+let dctx=null;
+async function decodeClip(bl){
+  if(!dctx)dctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:OUT_SR});
+  const b=await dctx.decodeAudioData(await bl.arrayBuffer());
+  let x=b.getChannelData(0).slice();
+  let a=0,z=x.length;const th=0.012;
+  while(a<z&&Math.abs(x[a])<th)a++;while(z>a&&Math.abs(x[z-1])<th)z--;
+  const pad=Math.round(OUT_SR*.02);a=Math.max(0,a-pad);z=Math.min(x.length,z+pad);
+  x=x.subarray(a,z);let pk=0;for(let i=0;i<x.length;i+=7){const v=Math.abs(x[i]);if(v>pk)pk=v}
+  const g=pk>0?0.85/pk:1;const o=new Float32Array(x.length);for(let i=0;i<x.length;i++)o[i]=x[i]*g;return o;
+}
+function readRows(){
+  return [...$('rows').children].map(d=>({s:+d.dataset.s,e:+d.dataset.e,text:d.querySelector('textarea').value.trim(),voice:d.querySelector('.sv').value})).filter(g=>/[\p{L}\p{N}]/u.test(g.text));
+}
+async function voiceOver(list){
+  const sp=+$('speed').value,def=$('voice').value,clips=[];let cursor=0;
+  for(let i=0;i<list.length;i++){
+    if(stopFlag)throw new Error('đã dừng');
+    const g=list[i],vk=g.voice||def;
+    $('bar').hidden=false;$('bar').value=100*i/list.length;say('Đang đọc đoạn '+(i+1)+'/'+list.length+'…');
+    let x=await decodeClip(await speak(g.text,vk,sp));
+    const start=Math.max(g.s,cursor),next=i+1<list.length?list[i+1].s:Math.max(totalSec,g.e),avail=Math.max(0.6,next-start-0.05);
+    let d=x.length/OUT_SR;
+    if(d>avail*1.04){const sp2=Math.min(1.7,sp*d/avail);if(sp2>sp*1.04){x=await decodeClip(await speak(g.text,vk,sp2));d=x.length/OUT_SR}}
+    clips.push({start,x});cursor=start+d+0.08;
+  }
+  return clips;
+}
+async function mixDown(clips,music){
+  const end=Math.max(totalSec,...clips.map(c=>c.start+c.x.length/OUT_SR))+0.4,n=Math.ceil(end*OUT_SR);
+  const L=new Float32Array(n),R=new Float32Array(n);
+  if(music){const m=Math.min(n,music.L.length);for(let i=0;i<m;i++){L[i]=music.L[i]*.8;R[i]=music.R[i]*.8}}
+  for(const c of clips){const o=Math.round(c.start*OUT_SR);for(let i=0;i<c.x.length&&o+i<n;i++){L[o+i]+=c.x[i];R[o+i]+=c.x[i]}}
+  let pk=0;for(let i=0;i<n;i+=5){const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
+  if(pk>0.98){const g=0.98/pk;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}}
+  return {L,R};
+}
+async function decode(bl){
+  const ab=await bl.arrayBuffer();const Ctx=window.AudioContext||window.webkitAudioContext;const ctx=new Ctx({sampleRate:SR});let buf;
+  try{buf=await ctx.decodeAudioData(ab)}catch(e){throw new Error('trình duyệt không đọc được file này, ông thử đổi sang mp3 hoặc mp4')}
+  finally{ctx.close&&ctx.close()}
+  const L=new Float32Array(buf.getChannelData(0));const R=buf.numberOfChannels>1?new Float32Array(buf.getChannelData(1)):new Float32Array(L);
+  return {L,R};
+}
+async function mp3(L,R,onp){
+  const enc=new lamejs.Mp3Encoder(2,SR,128),out=[],B=1152*20;
+  const i16=x=>{const a=new Int16Array(x.length);for(let i=0;i<x.length;i++){const s=x[i]>1?1:x[i]<-1?-1:x[i];a[i]=s*32767}return a};
+  for(let i=0;i<L.length;i+=B){
+    const d=enc.encodeBuffer(i16(L.subarray(i,i+B)),i16(R.subarray(i,i+B)));if(d.length)out.push(new Uint8Array(d));
+    if((i/B)%10===0){onp&&onp(i/L.length);await new Promise(r=>setTimeout(r))}
+  }
+  const f=enc.flush();if(f.length)out.push(new Uint8Array(f));return new Blob(out,{type:'audio/mpeg'});
+}
+function dl(bl,fn){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function getModel(){
+  let c=null;try{c=await caches.open('kho-bau-mo-hinh')}catch(e){}
+  if(c){const hit=await c.match(MODEL);if(hit)return await hit.arrayBuffer()}
+  const r=await fetch(MODEL);if(!r.ok)throw new Error('không tải được mô hình (HTTP '+r.status+')');
+  const total=+r.headers.get('content-length')||67e6;const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').hidden=false;$('bar').value=Math.min(100,100*got/total);say('Đang tải mô hình lần đầu: '+(got/1048576).toFixed(0)+' / '+(total/1048576).toFixed(0)+' MB')}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  if(c){try{await c.put(MODEL,new Response(all.slice(),{headers:{'content-type':'application/octet-stream'}}))}catch(e){}}
+  return all.buffer;
+}
+let workers=[],engine='';
+function killWorkers(){workers.forEach(w=>{try{w.terminate()}catch(e){}});workers=[]}
+function spawn(model,ep){
+  return new Promise((res,rej)=>{
+    const w=new Worker('sep-worker.js?v=3');workers.push(w);
+    const to=setTimeout(()=>rej(new Error('khởi động quá lâu')),ep==='webgpu'?120000:60000);
+    w.onmessage=e=>{if(e.data.t==='ready'){clearTimeout(to);res(w)}else if(e.data.t==='err'){clearTimeout(to);rej(new Error(e.data.e))}};
+    w.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
+    w.postMessage({t:'init',model:new Uint8Array(model),ep});
+  });
+}
+const NF=7680,HOP=1024,DIMT=256,GENS=HOP*(DIMT-1)-NF; // GENS = số mẫu mỗi bước
+// chạy các bước [a,b) trên worker w, trả về đoạn lời tương ứng
+let aborters=[];
+function runRange(w,L,R,n,a,b,onStep,stallMs){
+  return new Promise((res,rej)=>{
+    const from=Math.max(0,a*GENS-NF/2),to=Math.min(n,b*GENS+NF/2+HOP);
+    const l=L.slice(from,to),r=R.slice(from,to);let timer;
+    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>fail(new Error('bị đứng, không thấy tiến triển')),ms)};
+    const fail=e=>{clearTimeout(timer);rej(e)};aborters.push(fail);
+    arm(stallMs*2);
+    w.onmessage=e=>{const d=e.data;if(d.t==='prog'){arm(stallMs);onStep(d.done)}else if(d.t==='done'){clearTimeout(timer);res(d)}else if(d.t==='err')fail(new Error(d.e))};
+    w.onerror=e=>fail(new Error(e.message||'lỗi bộ tách'));
+    w.postMessage({t:'run',L:l,R:r,base:from,n,a,b},[l.buffer,r.buffer]);
+  });
+}
+async function separate(model,L,R,onprog){
+  const n=L.length,steps=Math.ceil(n/GENS);
+  const force=new URLSearchParams(location.search).get('ep');
+  const plans=[];
+  if(navigator.gpu&&force!=='wasm')plans.push({ep:'webgpu',k:1,label:'card đồ họa'});
+  const cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
+  const k=Math.max(1,Math.min(3,cores-1,Math.floor(mem/2)));
+  if(force!=='webgpu')plans.push({ep:'wasm',k,label:k>1?'bộ xử lý, '+k+' luồng song song':'bộ xử lý'});
+  let lastErr=null;
+  for(const pl of plans){
+    killWorkers();
+    try{
+      say('Đang chuẩn bị mô hình ('+pl.label+')…');
+      const ws=await Promise.all(Array.from({length:pl.k},()=>spawn(model,pl.ep)));
+      engine=pl.label;
+      const SEG=15,segs=[];for(let x=0;x<steps;x+=SEG)segs.push([x,Math.min(steps,x+SEG)]);
+      const done=new Array(segs.length).fill(0),parts=[],t0=Date.now(),stall=pl.ep==='webgpu'?60000:400000;let next=0;
+      const tick=()=>{const dn=done.reduce((x,y)=>x+y,0);onprog(dn,steps,(Date.now()-t0)/1000,pl.label)};
+      const lane=async i=>{
+        let w=ws[i];
+        for(;;){
+          const si=next++;if(si>=segs.length)break;const [sa,sb]=segs[si];let ok=false,lastE=null;
+          for(let tr=0;tr<2&&!ok;tr++){
+            try{
+              if(!w){w=await spawn(model,pl.ep)}
+              parts.push(await runRange(w,L,R,n,sa,sb,d=>{done[si]=d;tick()},stall));ok=true;
+            }catch(e){lastE=e;if(stopFlag)throw e;console.warn('Đoạn '+sa+'-'+sb+' lỗi, thử lại:',e);say('⚠️ '+pl.label+' gặp sự cố ở đoạn '+(sa+1)+'–'+sb+' ('+((e&&e.message)||e)+'), đang khởi động lại phần này…');done[si]=0;try{w&&w.terminate()}catch(_){}w=null}
+          }
+          if(!ok)throw lastE;
+          if(pl.ep==='webgpu'){try{w.terminate()}catch(_){}w=null} // giải phóng bộ nhớ card đồ họa sau mỗi đợt
+        }
+      };
+      await Promise.all(ws.map((_,i)=>lane(i)));
+      const vL=new Float32Array(n),vR=new Float32Array(n);
+      for(const p of parts){vL.set(p.vL,p.start);vR.set(p.vR,p.start)}
+      killWorkers();
+      return {vL,vR};
+    }catch(e){lastErr=e;if(stopFlag)throw e;console.warn('Phương án '+pl.ep+' lỗi:',e);say('⚠️ '+pl.label+' không chạy được ('+((e&&e.message)||e)+'), chuyển sang cách khác…')}
+  }
+  throw lastErr||new Error('không tách được');
+}
+$('go2').onclick=async()=>{
+  if(running)return;const list=readRows();
+  if(!list.length){say('Chưa có đoạn chữ nào để đọc. Ông nhập chữ vào ít nhất một đoạn nhé.');return}
+  stopFlag=false;busy(true);$('results').innerHTML='';
+  try{
+    const t0=Date.now();
+    const clips=await voiceOver(list);
+    let music=null;
+    if($('keep').checked){
+      say('Đang tách nhạc nền…');$('bar').value=0;
+      const {L,R}=await decode(blob);
+      if(L.length/SR>1200)throw new Error('để giữ nhạc nền thì file phải ngắn hơn 20 phút, ông bỏ dấu giữ nhạc hoặc cắt ngắn file nhé');
+      const model=await getModel();$('bar').value=0;
+      const sep=await separate(model,L,R,(dn,of,el,label)=>{$('bar').value=100*dn/of;const eta=dn?el/dn*(of-dn):0;
+        say('Đang tách nhạc nền ('+label+') '+dn+'/'+of+' đoạn'+(dn?', còn khoảng '+(eta>90?Math.ceil(eta/60)+' phút':Math.ceil(eta)+' giây'):'')+'…')});
+      const n=L.length,iL=new Float32Array(n),iR=new Float32Array(n);
+      for(let i=0;i<n;i++){iL[i]=L[i]-sep.vL[i]*COMP;iR[i]=R[i]-sep.vR[i]*COMP}
+      music={L:iL,R:iR};
+    }
+    say('Đang ghép âm thanh…');await new Promise(r=>setTimeout(r));
+    const mix=await mixDown(clips,music);lastMix=mix;
+    say('Đang nén mp3…');
+    const mp=await mp3(mix.L,mix.R,p=>{$('bar').value=100*p});
+    $('bar').value=100;
+    showResult(mp,Math.round((Date.now()-t0)/1000),clips.length);
+  }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
+  finally{killWorkers();busy(false)}
+};
+function showResult(mp,sec,n){
+  const u=URL.createObjectURL(mp);urls.push(u);
+  const d=document.createElement('div');d.className='box res';
+  d.innerHTML='<h2>✅ Kết quả giọng mới</h2><audio controls></audio><br><button type="button" class="dlA">Tải mp3</button>'+(isVideo?'<button type="button" class="dlV">🎬 Tạo video với giọng mới</button>':'')+'<p class="small vst"></p>';
+  d.querySelector('audio').src=u;d.querySelector('.dlA').onclick=()=>dl(mp,name+'-giong-moi.mp3');
+  if(isVideo)d.querySelector('.dlV').onclick=()=>makeVideo(mp,d.querySelector('.dlV'),d.querySelector('.vst'));
+  $('results').appendChild(d);window.__mp3=mp;
+  say('Xong sau '+sec+' giây'+(n?', '+n+' đoạn':'')+'. Ông nghe thử'+(isVideo?', muốn có video thì bấm "Tạo video với giọng mới"':'')+' nhé.');
+}
+let ffmpeg=null;
+async function makeVideo(mp,btn,st){
+  if(running)return;
+  if(blob.size>1.6*1024*1024*1024){st.textContent='Video lớn quá cho trình duyệt (trên 1,6 GB). Ông tải mp3 về rồi ghép vào video bằng phần mềm dựng phim, hoặc cắt nhỏ video.';return}
+  btn.disabled=true;busy(true);$('stop').hidden=true;
+  try{
+    if(!ffmpeg){st.textContent='Đang tải bộ ghép video (lần đầu khoảng 32 MB)…';
+      const {FFmpeg}=await import('./nen/esm/index.js');const FF=new FFmpeg();const abs=p=>new URL(p,location.href).href;
+      await FF.load({coreURL:abs('nen/ffmpeg-core.js'),wasmURL:abs('nen/ffmpeg-core.wasm')});ffmpeg=FF}
+    const FF=ffmpeg,ext=(/\.([a-z0-9]+)$/i.exec(blob.name)||[0,'mp4'])[1].toLowerCase(),inn='in.'+ext,out=/^(mp4|m4v|mov)$/.test(ext)?'out.mp4':'out.mkv';
+    st.textContent='Đang ghép giọng mới vào video…';
+    await FF.writeFile(inn,new Uint8Array(await blob.arrayBuffer()));await FF.writeFile('v.mp3',new Uint8Array(await mp.arrayBuffer()));
+    const logs=[];const onlg=({message})=>{logs.push(message);if(logs.length>30)logs.shift()};FF.on('log',onlg);
+    const code=await FF.exec(['-i',inn,'-i','v.mp3','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-shortest',out]);
+    FF.off('log',onlg);
+    if(code!==0)throw new Error('ghép không được (mã '+code+'). '+logs.filter(l=>/error|invalid|not supported|fail|could not/i.test(l)).slice(-2).join(' / '));
+    const data=await FF.readFile(out);try{await FF.deleteFile(inn);await FF.deleteFile('v.mp3');await FF.deleteFile(out)}catch(e){}
+    const vb=new Blob([data],{type:out.endsWith('mp4')?'video/mp4':'video/x-matroska'});
+    const u=URL.createObjectURL(vb);urls.push(u);
+    const holder=btn.parentNode,v=document.createElement('video');v.controls=true;v.src=u;v.style.cssText='width:100%;margin-top:10px;border-radius:10px';holder.appendChild(v);
+    const b2=document.createElement('button');b2.type='button';b2.textContent='Tải video';b2.onclick=()=>dl(vb,name+'-giong-moi.'+(out.endsWith('mp4')?'mp4':'mkv'));holder.appendChild(b2);
+    st.textContent='Xong video ('+(vb.size/1048576).toFixed(1)+' MB). Hình giữ nguyên, âm thanh là giọng mới.';window.__vid=vb;
+  }catch(e){st.textContent='Chưa ghép được video: '+e.message+'. Ông vẫn tải mp3 ở trên được.';btn.disabled=false}
+  finally{busy(false)}
+}
+
+// ---------- chế độ bài hát: đổi cao độ và âm sắc của lời hát, giữ nguyên nhịp ----------
+$('mode').onchange=()=>{const song=$('mode').value==='song';$('songOpts').hidden=!song;$('talkOpts').hidden=song;$('go1').hidden=song;$('goS').hidden=!song;if(song)$('edit').hidden=true;else if($('rows').children.length)$('edit').hidden=false};
+$('pitch').oninput=()=>$('ptv').textContent=(+$('pitch').value>0?'+':'')+$('pitch').value;
+function resampleCubic(x,a){
+  const n=x.length,m=Math.floor((n-1)/a),o=new Float32Array(m);
+  for(let j=0;j<m;j++){const p=j*a,i=Math.floor(p),t=p-i;
+    const y0=x[i>0?i-1:0],y1=x[i],y2=x[i+1<n?i+1:n-1],y3=x[i+2<n?i+2:n-1];
+    o[j]=y1+0.5*t*(y2-y0+t*(2*y0-5*y1+4*y2-y3+t*(3*(y1-y2)+y3-y0)));}
+  return o;
+}
+// Kéo giãn theo thời gian bằng WSOLA (giữ cao độ), các kênh dùng chung vị trí ghép để không lệch pha.
+async function wsola(chs,ratio,onp){
+  const N=2048,Hs=1024,n=chs[0].length,m=Math.round(n*ratio),Ha=Hs/ratio,D=512,DEC=4;
+  const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+  const nd=Math.ceil(n/DEC),d=new Float32Array(nd);
+  for(let i=0;i<nd;i++){let a=0,c=0;for(let k=0;k<DEC&&i*DEC+k<n;k++){for(const ch of chs)a+=ch[i*DEC+k];c++}d[i]=a/(c*chs.length)}
+  const out=chs.map(()=>new Float32Array(m+N)),norm=new Float32Array(m+N);
+  const W=256;let prev=0;
+  for(let k=0;;k++){
+    const op=k*Hs;if(op>=m)break;
+    const nat=Math.round(k*Ha);let best=nat;
+    if(k>0){
+      const tgt=Math.floor((prev+Hs)/DEC);let bs=-Infinity,bo=0;
+      for(let o=-D/DEC;o<=D/DEC;o++){
+        const c=Math.floor(nat/DEC)+o;if(c<0||c+W>=nd||tgt+W>=nd)continue;
+        let dot=0,e=1e-9;for(let i=0;i<W;i++){const v=d[c+i];dot+=v*d[tgt+i];e+=v*v}
+        const sc=dot/Math.sqrt(e);if(sc>bs){bs=sc;bo=o}
+      }
+      best=Math.max(0,Math.floor(nat/DEC)*DEC+bo*DEC);
+    }
+    for(let ci=0;ci<chs.length;ci++){const x=chs[ci],o=out[ci];for(let i=0;i<N;i++){const q=best+i;if(q>=n)break;o[op+i]+=x[q]*win[i]}}
+    for(let i=0;i<N;i++)norm[op+i]+=win[i];
+    prev=best;
+    if(k%150===0){onp&&onp(op/m);await new Promise(r=>setTimeout(r))}
+  }
+  return out.map(o=>{const r=new Float32Array(m);for(let i=0;i<m;i++)r[i]=norm[i]>1e-3?o[i]/norm[i]:0;return r});
+}
+async function pitchShift(chs,st,onp){
+  const a=Math.pow(2,st/12),n=chs[0].length;
+  const rs=chs.map(c=>resampleCubic(c,a));
+  const out=await wsola(rs,a,onp);
+  return out.map(o=>{if(o.length===n)return o;const r=new Float32Array(n);r.set(o.subarray(0,Math.min(n,o.length)));return r});
+}
+let songCache=null;
+$('goS').onclick=async()=>{
+  if(!blob||running)return;const st=+$('pitch').value;
+  stopFlag=false;busy(true);$('results').innerHTML='';$('bar').hidden=false;$('bar').value=0;
+  try{
+    const t0=Date.now();let c=songCache;
+    if(!c||c.blob!==blob){
+      say('Đang đọc file…');const {L,R}=await decode(blob);
+      if(L.length/SR<2)throw new Error('file quá ngắn');
+      if(L.length/SR>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
+      const model=await getModel();$('bar').value=0;
+      const sep=await separate(model,L,R,(dn,of,el,label)=>{$('bar').value=100*dn/of;const eta=dn?el/dn*(of-dn):0;
+        say('Đang tách lời hát khỏi nhạc ('+label+') '+dn+'/'+of+' đoạn'+(dn?', còn khoảng '+(eta>90?Math.ceil(eta/60)+' phút':Math.ceil(eta)+' giây'):'')+'…')});
+      const n=L.length,iL=new Float32Array(n),iR=new Float32Array(n);
+      for(let i=0;i<n;i++){iL[i]=L[i]-sep.vL[i]*COMP;iR[i]=R[i]-sep.vR[i]*COMP}
+      c=songCache={blob,vL:sep.vL,vR:sep.vR,iL,iR};
+    }
+    let vL=c.vL,vR=c.vR;
+    if(st!==0){say('Đang đổi chất giọng…');$('bar').value=0;[vL,vR]=await pitchShift([c.vL,c.vR],st,p=>{$('bar').value=100*p})}
+    say('Đang ghép với nhạc nền…');await new Promise(r=>setTimeout(r));
+    const n=c.iL.length,L=new Float32Array(n),R=new Float32Array(n);let pk=0;
+    for(let i=0;i<n;i++){L[i]=c.iL[i]+vL[i];R[i]=c.iR[i]+vR[i];const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
+    if(pk>0.98){const g=0.98/pk;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}}
+    say('Đang nén mp3…');const mp=await mp3(L,R,p=>{$('bar').value=100*p});$('bar').value=100;
+    showResult(mp,Math.round((Date.now()-t0)/1000),0);
+  }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
+  finally{killWorkers();busy(false)}
+};
+$('stop').onclick=()=>{stopFlag=true;killTts();killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));if(worker){worker.terminate();worker=null;loadedKey=''}say('Đang dừng…')};
+window.__cg={pitchShift,showSegs,readRows,setTotal:t=>totalSec=t};
+</script></body></html>
