@@ -47,7 +47,35 @@ input[type=range]{width:100%}
 <option value="base">Nhanh · kém chính xác hơn (khoảng 100 MB)</option>
 <option value="turbo" id="optTurbo" hidden>Chính xác nhất · cần máy có WebGPU (tải lần đầu khoảng 600 MB)</option>
 </select>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="keep"> Giữ nhạc nền của file gốc (tách nhạc ra rồi ghép lại, chậm hơn, tải thêm mô hình khoảng 67 MB lần đầu)</label>
+<label for="bgsrc">Nhạc nền cho giọng mới</label>
+<select id="bgsrc">
+<option value="none">Không có nhạc nền</option>
+<option value="orig">Giữ nhạc nền của file gốc (tách nhạc ra rồi ghép lại, chậm hơn, tải thêm mô hình khoảng 67 MB lần đầu)</option>
+<option value="own">Nhạc của ông (tải một file nhạc lên)</option>
+<option value="synth">Cháu tạo nhạc theo không khí (nhanh, không cần mạng)</option>
+<option value="ai">AI tạo nhạc theo mô tả (chậm, tải mô hình khoảng 600 MB lần đầu)</option>
+</select>
+<div id="bgOwn" hidden><label for="bgfile">Chọn file nhạc nền (mp3, wav, m4a…). Ngắn hơn lời thì trang tự lặp lại cho đủ.</label><input id="bgfile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"></div>
+<div id="bgSynth" hidden>
+<label for="mood">Không khí</label>
+<select id="mood"><option value="calm">Êm dịu, thư giãn</option><option value="happy">Vui tươi, tích cực</option><option value="sad">Buồn, sâu lắng</option><option value="tense">Hồi hộp, kịch tính</option><option value="lofi">Lo-fi, thong thả</option></select>
+<div class="row2"><button id="synPrev" type="button">🔈 Nghe thử nhạc này</button><button id="synSeed" type="button">🎲 Tạo bản khác</button></div>
+</div>
+<div id="bgAi" hidden>
+<label for="aipreset">Mẫu mô tả</label>
+<select id="aipreset"><option value="calm soft ambient piano background music, relaxing, no vocals">Êm dịu, piano nhẹ</option><option value="upbeat cheerful acoustic guitar and light drums, positive background music, no vocals">Vui tươi, guitar và trống nhẹ</option><option value="sad emotional slow piano and strings, melancholic background music, no vocals">Buồn, piano và dây</option><option value="dark suspenseful cinematic background, low drones and pulsing bass, tension, no vocals">Hồi hộp, điện ảnh</option><option value="lo-fi hip hop beat, mellow chords, vinyl crackle, chill background music, no vocals">Lo-fi, thư giãn</option></select>
+<label for="aiprompt">Mô tả nhạc (viết tiếng Anh thì mô hình hiểu tốt nhất, ông sửa tùy ý)</label>
+<textarea id="aiprompt" style="min-height:70px">calm soft ambient piano background music, relaxing, no vocals</textarea>
+<label for="ailen">Độ dài đoạn nhạc AI tạo ra</label>
+<select id="ailen"><option value="500">Khoảng 10 giây (nhanh hơn, trang sẽ lặp lại cho đủ bài)</option><option value="1000">Khoảng 20 giây (chậm hơn, ít lặp hơn)</option></select>
+<div class="row2"><button id="aiGen" type="button">🎼 Tạo thử nhạc AI</button></div>
+<p class="small">AI chạy bằng bộ xử lý của máy nên có thể mất vài phút cho mỗi đoạn. Đoạn tạo ra được lặp nối mượt cho đủ độ dài lời. Mô hình này chất lượng ở mức vừa phải, nếu nghe chưa ưng thì ông dùng "Cháu tạo nhạc" hoặc nhạc của ông.</p>
+</div>
+<div id="bgOpts" hidden>
+<label for="bgvol">Độ to của nhạc nền: <b id="bgvv">25</b>%</label><input id="bgvol" type="range" min="5" max="80" step="1" value="25">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="duck" checked> Tự hạ nhỏ nhạc khi có tiếng nói, nâng lại ở chỗ nghỉ</label>
+</div>
+<audio id="bgprev" controls hidden style="width:100%;margin-top:8px"></audio>
 </div>
 <button id="go1" type="button" disabled>🎙️ Chép lời trong file</button><button id="goS" type="button" hidden disabled>🎤 Đổi chất giọng bài hát</button><button id="stop" type="button" hidden>Dừng</button>
 <p id="status" class="small" role="status">Chọn một file để bắt đầu nhé.</p>
@@ -224,11 +252,14 @@ async function voiceOver(list){
   }
   return clips;
 }
-async function mixDown(clips,music){
-  const end=Math.max(totalSec,...clips.map(c=>c.start+c.x.length/OUT_SR))+0.4,n=Math.ceil(end*OUT_SR);
+async function mixDown(clips,music,opts){
+  opts=opts||{};const n=Math.ceil(endOf(clips)*OUT_SR);
   const L=new Float32Array(n),R=new Float32Array(n);
-  if(music){const m=Math.min(n,music.L.length);for(let i=0;i<m;i++){L[i]=music.L[i]*.8;R[i]=music.R[i]*.8}}
   for(const c of clips){const o=Math.round(c.start*OUT_SR);for(let i=0;i<c.x.length&&o+i<n;i++){L[o+i]+=c.x[i];R[o+i]+=c.x[i]}}
+  if(music){
+    if(opts.gain!=null)applyBg(L,R,music,opts.gain,opts.duck);
+    else{const m=Math.min(n,music.L.length);for(let i=0;i<m;i++){L[i]+=music.L[i]*.8;R[i]+=music.R[i]*.8}}
+  }
   let pk=0;for(let i=0;i<n;i+=5){const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
   if(pk>0.98){const g=0.98/pk;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}}
   return {L,R};
@@ -327,6 +358,128 @@ async function separate(model,L,R,onprog){
   }
   throw lastErr||new Error('không tách được');
 }
+// ---------- nhạc nền: của ông / cháu tạo / AI tạo ----------
+const endOf=clips=>Math.max(totalSec,...clips.map(c=>c.start+c.x.length/OUT_SR))+0.4;
+function loopFit(Lc,Rc,len){
+  const sl=Lc.length;if(sl>=len)return {L:Lc.slice(0,len),R:Rc.slice(0,len)};
+  let xf=Math.min(Math.round(1.5*OUT_SR),Math.floor(sl/4));const step=sl-xf,out=[new Float32Array(len),new Float32Array(len)],src=[Lc,Rc];
+  for(let c=0;c<2;c++)for(let k=0;k*step<len;k++){const off=k*step,x=src[c],o=out[c];
+    for(let i=0;i<sl&&off+i<len;i++){let w=1;if(k>0&&i<xf)w=i/xf;if(i>=sl-xf)w=(sl-i)/xf;o[off+i]+=x[i]*w}}
+  return {L:out[0],R:out[1]};
+}
+function fadeEnds(b,a,z){const n=b.L.length,fi=Math.min(n,Math.round(a*OUT_SR)),fo=Math.min(n,Math.round(z*OUT_SR));
+  for(let i=0;i<fi;i++){b.L[i]*=i/fi;b.R[i]*=i/fi}for(let i=0;i<fo;i++){const g=i/fo,j=n-1-i;b.L[j]*=g;b.R[j]*=g}return b}
+// hạ nhạc khi có tiếng nói (nhìn trước 80 ms, giữ 0,4 giây để không bị "thở")
+function duckGain(vl,vr,n,depth){
+  const B=441,nb=Math.ceil(n/B),act=new Uint8Array(nb);
+  for(let b=0;b<nb;b++){let pk=0;const a=b*B,z=Math.min(n,a+B);for(let i=a;i<z;i+=3){const v=Math.max(Math.abs(vl[i]),Math.abs(vr[i]));if(v>pk)pk=v}act[b]=pk>0.02?1:0}
+  const hold=new Uint8Array(nb);let h=0;for(let b=0;b<nb;b++){h=act[b]?40:Math.max(0,h-1);hold[b]=h>0?1:0}
+  const g=new Float32Array(n);let cur=1;
+  for(let b=0;b<nb;b++){const tg=hold[Math.min(nb-1,b+8)]?1-depth:1,prev=cur;cur+=(tg-cur)*(tg<cur?0.12:0.015);
+    const a=b*B,z=Math.min(n,a+B);for(let i=a;i<z;i++)g[i]=prev+(cur-prev)*(i-a)/B}
+  return g;
+}
+const rng=seed=>{let s=(seed>>>0)||1;return()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const CH={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],d7:[0,4,7,10]};
+const MOODS={
+  calm:{bpm:66,root:48,prog:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],pad:.5,arp:.3,arpStep:1,drums:0,bass:.45,bassMode:0},
+  happy:{bpm:112,root:48,prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],pad:.25,arp:.35,arpStep:.5,drums:1,bass:.5,bassMode:1},
+  sad:{bpm:62,root:45,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],pad:.5,arp:.32,arpStep:2,drums:0,bass:.4,bassMode:0},
+  tense:{bpm:92,root:45,prog:[[0,'m'],[0,'m'],[8,'M'],[7,'M']],pad:.35,arp:0,arpStep:1,drums:2,bass:.5,bassMode:2},
+  lofi:{bpm:78,root:48,prog:[[2,'m7'],[7,'d7'],[0,'M7'],[9,'m7']],pad:.3,arp:.32,arpStep:1,drums:3,bass:.45,bassMode:1,swing:.18,lp:.3}
+};
+function synthMusic(mood,sec,seed){
+  const M=MOODS[mood]||MOODS.calm,rnd=rng(seed*7919+13),n=Math.ceil(sec*OUT_SR),L=new Float32Array(n),R=new Float32Array(n);
+  const beat=60/M.bpm,bar=beat*4,nb=Math.ceil(sec/bar),TP=2*Math.PI;
+  const tone=(t0,dur,f,amp,kind,pan)=>{
+    const a0=Math.floor(t0*OUT_SR);if(a0>=n||a0<0)return;
+    const atk=kind==='pad'?.7:kind==='bass'?.02:.004,rel=kind==='pad'?.9:kind==='bass'?.12:0;
+    const cnt=Math.min(n-a0,Math.floor((dur+rel+(kind==='pluck'?0:0))*OUT_SR)),gl=amp*Math.cos((pan+1)*Math.PI/4),gr=amp*Math.sin((pan+1)*Math.PI/4);
+    const w=TP*f/OUT_SR,w2=w*1.003;
+    for(let i=0;i<cnt;i++){const t=i/OUT_SR;let e;
+      if(kind==='pluck')e=Math.min(1,t/atk)*Math.exp(-t*3.2);else{e=t<atk?t/atk:1;if(t>dur)e*=Math.max(0,1-(t-dur)/rel)}
+      let v;if(kind==='pad')v=Math.sin(w*i)+.7*Math.sin(w2*i+1)+.15*Math.sin(2*w*i);
+      else if(kind==='bass')v=Math.sin(w*i)+.3*Math.sin(2*w*i);else v=Math.sin(w*i)+.35*Math.sin(2*w*i)+.12*Math.sin(3*w*i);
+      v*=e;L[a0+i]+=v*gl;R[a0+i]+=v*gr}
+  };
+  const kick=t=>{const a=Math.floor(t*OUT_SR);let ph=0;for(let i=0;i<OUT_SR*.3&&a+i<n;i++){const tt=i/OUT_SR;ph+=TP*(45+80*Math.exp(-tt*28))/OUT_SR;const v=Math.sin(ph)*Math.exp(-tt*9)*.8;L[a+i]+=v;R[a+i]+=v}};
+  const snare=(t,g)=>{const a=Math.floor(t*OUT_SR);for(let i=0;i<OUT_SR*.25&&a+i<n;i++){const tt=i/OUT_SR,v=((rnd()*2-1)*Math.exp(-tt*20)*.35+Math.sin(TP*180*tt)*Math.exp(-tt*25)*.3)*g;L[a+i]+=v;R[a+i]+=v}};
+  const hat=(t,g)=>{const a=Math.floor(t*OUT_SR);let pv=0;for(let i=0;i<OUT_SR*.06&&a+i<n;i++){const tt=i/OUT_SR,nz=rnd()*2-1,v=(nz-pv)*Math.exp(-tt*90)*g;pv=nz;L[a+i]+=v;R[a+i]+=v}};
+  for(let b=0;b<nb;b++){
+    const [off,type]=M.prog[b%M.prog.length],t=b*bar,ch=CH[type].map(x=>M.root+off+x),br=M.root+off-12;
+    if(M.pad)ch.forEach((m,k)=>tone(t,bar,mtof(m+12),M.pad*.3,'pad',(k-1)*.5));
+    if(M.bassMode===0)tone(t,bar,mtof(br),M.bass,'bass',0);
+    else if(M.bassMode===1)for(let k=0;k<4;k++)tone(t+k*beat,beat*.9,mtof(br),M.bass*(k%2?.7:1),'bass',0);
+    else for(let k=0;k<8;k++)tone(t+k*beat/2,beat*.4,mtof(br),M.bass*(k%2?.6:1),'bass',0);
+    if(M.arp){const st=M.arpStep*beat,cnt=Math.floor(bar/st+1e-6);for(let k=0;k<cnt;k++){
+      if(M.arpStep===2&&rnd()<.35)continue;const note=ch[Math.floor(rnd()*ch.length)]+12*(1+(rnd()<.35?1:0));
+      tone(t+k*st+(M.swing&&k%2?M.swing*st:0),st*1.5,mtof(note),M.arp*.4,'pluck',rnd()*1.2-.6)}}
+    if(M.drums===1){for(let k=0;k<4;k++){if(k%2===0)kick(t+k*beat);else snare(t+k*beat,.6)}for(let k=0;k<8;k++)hat(t+k*beat/2,.12)}
+    else if(M.drums===2){kick(t);kick(t+2.5*beat);for(let k=0;k<16;k++)hat(t+k*beat/4,k%2?.04:.07)}
+    else if(M.drums===3){kick(t);kick(t+2.5*beat);snare(t+beat,.45);snare(t+3*beat,.45);for(let k=0;k<8;k++)hat(t+k*beat/2+(k%2?M.swing*beat/2:0),.09)}
+  }
+  const dl=Math.floor(beat*.75*OUT_SR),dr=Math.floor(beat*OUT_SR);for(let i=dl;i<n;i++)L[i]+=L[i-dl]*.28;for(let i=dr;i<n;i++)R[i]+=R[i-dr]*.28;
+  if(M.lp){let yl=0,yr=0;for(let i=0;i<n;i++){yl+=M.lp*(L[i]-yl);yr+=M.lp*(R[i]-yr);L[i]=yl;R[i]=yr}}
+  let pk=0;for(let i=0;i<n;i+=3){const v=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(v>pk)pk=v}
+  const g=pk>0?0.9/pk:1;for(let i=0;i<n;i++){L[i]*=g;R[i]*=g}
+  return fadeEnds({L,R},.3,Math.min(1.5,sec/3));
+}
+// ---- AI tạo nhạc ----
+let mw=null,mwReady=false,aiClip=null,synthSeed=1,mwRej=null;
+function mwLoad(){
+  return new Promise((res,rej)=>{
+    if(mw&&mwReady){res();return}
+    if(mw){mw.terminate();mw=null}
+    mwRej=rej;const files={};mw=new Worker('musicgen-worker.js',{type:'module'});
+    mw.onmessage=e=>{const d=e.data;
+      if(d.t==='prog'){const p=d.p;if(p.status==='progress'&&p.file){files[p.file]={l:p.loaded,t:p.total};let l=0,t=0;for(const f in files){l+=files[f].l;t+=files[f].t}if(t){$('bar').hidden=false;$('bar').value=100*l/t;say('Đang tải mô hình tạo nhạc lần đầu: '+(l/1048576).toFixed(0)+' / '+(t/1048576).toFixed(0)+' MB')}}}
+      else if(d.t==='ready'){mwReady=true;$('bar').hidden=true;res()}
+      else if(d.t==='err')rej(new Error(d.e))};
+    mw.onerror=e=>rej(new Error('không khởi động được bộ tạo nhạc'+(e.message?' ('+e.message+')':'')));
+    say('Đang chuẩn bị mô hình tạo nhạc…');mw.postMessage({t:'load'});
+  });
+}
+async function aiMake(){
+  const prompt=$('aiprompt').value.trim(),tokens=+$('ailen').value;
+  if(!prompt)throw new Error('ông nhập mô tả nhạc trước nhé');
+  if(aiClip&&aiClip.prompt===prompt&&aiClip.tokens===tokens)return aiClip;
+  await mwLoad();
+  say('AI đang tạo nhạc, có thể mất vài phút, ông cứ để máy chạy…');
+  const r=await new Promise((res,rej)=>{mwRej=rej;mw.onmessage=e=>{const d=e.data;if(d.t==='done')res(d);else if(d.t==='err')rej(new Error(d.e))};mw.postMessage({t:'gen',id:1,prompt,tokens})});
+  let x=new Float32Array(r.data),pk=0;for(let i=0;i<x.length;i+=3)pk=Math.max(pk,Math.abs(x[i]));
+  if(pk>0){const g=0.9/pk;for(let i=0;i<x.length;i++)x[i]*=g}
+  const up=resampleCubic(x,r.sr/OUT_SR);
+  return aiClip={prompt,tokens,L:up,R:up.slice()};
+}
+function killMw(){if(mwRej){const r=mwRej;mwRej=null;r(new Error('đã dừng'))}if(mw){mw.terminate();mw=null;mwReady=false}}
+async function makeBg(len){
+  const src=$('bgsrc').value;
+  if(src==='own'){const f=$('bgfile').files[0];if(!f)throw new Error('ông chưa chọn file nhạc nền');const {L,R}=await decode(f);return fadeEnds(loopFit(L,R,len),.5,2)}
+  if(src==='synth')return synthMusic($('mood').value,len/OUT_SR,synthSeed);
+  if(src==='ai'){const c=await aiMake();return fadeEnds(loopFit(c.L,c.R,len),.5,2)}
+  return null;
+}
+function applyBg(vl,vr,bg,gain,duck){
+  const n=vl.length,g=duck?duckGain(vl,vr,n,.65):null;
+  for(let i=0;i<n;i++){const k=gain*(g?g[i]:1),a=i<bg.L.length?bg.L[i]:0,b=i<bg.R.length?bg.R[i]:0;vl[i]+=a*k;vr[i]+=b*k}
+}
+function showBgPrev(L,R){const u=URL.createObjectURL(wavBlob(L,R));urls.push(u);$('bgprev').src=u;$('bgprev').hidden=false;$('bgprev').play().catch(()=>{})}
+$('bgsrc').onchange=()=>{const v=$('bgsrc').value;$('bgOwn').hidden=v!=='own';$('bgSynth').hidden=v!=='synth';$('bgAi').hidden=v!=='ai';$('bgOpts').hidden=!(v==='own'||v==='synth'||v==='ai');$('bgprev').hidden=true};
+$('bgvol').oninput=()=>$('bgvv').textContent=$('bgvol').value;
+$('aipreset').onchange=()=>$('aiprompt').value=$('aipreset').value;
+async function synPreview(){
+  if(running)return;say('Đang tạo đoạn nhạc nghe thử…');await new Promise(r=>setTimeout(r));
+  try{const m=synthMusic($('mood').value,14,synthSeed);showBgPrev(m.L,m.R);say('Đang phát nhạc nghe thử. Ông ưng thì chuyển sang bước đọc lại giọng, chưa ưng thì bấm "Tạo bản khác".')}catch(e){say('Chưa tạo được nhạc: '+e.message)}
+}
+$('synPrev').onclick=synPreview;$('mood').onchange=()=>{if(!$('bgprev').hidden)synPreview()};
+$('synSeed').onclick=()=>{synthSeed++;synPreview()};
+$('aiGen').onclick=async()=>{
+  if(running)return;stopFlag=false;busy(true);$('bar').hidden=false;
+  try{const c=await aiMake();const m=fadeEnds(loopFit(c.L,c.R,Math.min(c.L.length*2,OUT_SR*30)),.3,1);showBgPrev(m.L,m.R);say('Nhạc AI đã tạo xong ('+Math.round(c.L.length/OUT_SR)+' giây, đang phát lặp nối thử). Dùng cho bước đọc lại giọng nhé.')}
+  catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa tạo được nhạc AI: '+e.message)}
+  finally{busy(false)}
+};
 $('go2').onclick=async()=>{
   if(running)return;const list=readRows();
   if(!list.length){say('Chưa có đoạn chữ nào để đọc. Ông nhập chữ vào ít nhất một đoạn nhé.');return}
@@ -335,7 +488,7 @@ $('go2').onclick=async()=>{
     const t0=Date.now();
     const clips=await voiceOver(list);
     let music=null;
-    if($('keep').checked){
+    if($('bgsrc').value==='orig'){
       say('Đang tách nhạc nền…');$('bar').value=0;
       const {L,R}=await decode(blob);
       if(L.length/SR>1200)throw new Error('để giữ nhạc nền thì file phải ngắn hơn 20 phút, ông bỏ dấu giữ nhạc hoặc cắt ngắn file nhé');
@@ -346,12 +499,15 @@ $('go2').onclick=async()=>{
       for(let i=0;i<n;i++){iL[i]=L[i]-sep.vL[i]*COMP;iR[i]=R[i]-sep.vR[i]*COMP}
       music={L:iL,R:iR};
     }
+    let bg=null;
+    if($('bgsrc').value!=='orig'&&$('bgsrc').value!=='none'){say('Đang chuẩn bị nhạc nền…');bg=await makeBg(Math.ceil(endOf(clips)*OUT_SR))}
     say('Đang ghép âm thanh…');await new Promise(r=>setTimeout(r));
-    const mix=await mixDown(clips,music);lastMix=mix;const voiceOnly=music?await mixDown(clips,null):mix;
+    const mix=bg?await mixDown(clips,bg,{gain:+$('bgvol').value/100,duck:$('duck').checked}):await mixDown(clips,music);lastMix=mix;
+    const voiceOnly=(music||bg)?await mixDown(clips,null):mix;
     say('Đang nén mp3…');
     const mp=await mp3(mix.L,mix.R,p=>{$('bar').value=100*p});
     $('bar').value=100;
-    showResult(mp,Math.round((Date.now()-t0)/1000),clips.length,{voice:voiceOnly,music:music});
+    showResult(mp,Math.round((Date.now()-t0)/1000),clips.length,{voice:voiceOnly,music:music||bg});
   }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{killWorkers();busy(false)}
 };
@@ -511,6 +667,6 @@ $('goS').onclick=async()=>{
   }catch(e){say(stopFlag||/đã dừng/.test(e.message)?'Đã dừng.':'Chưa làm được: '+e.message)}
   finally{killWorkers();busy(false)}
 };
-$('stop').onclick=()=>{stopFlag=true;killTts();killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));if(worker){worker.terminate();worker=null;loadedKey=''}say('Đang dừng…')};
-window.__cg={pitchShift,songPreview,showSegs,readRows,setTotal:t=>totalSec=t};
+$('stop').onclick=()=>{stopFlag=true;killTts();killMw();killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));if(worker){worker.terminate();worker=null;loadedKey=''}say('Đang dừng…')};
+window.__cg={synthMusic,loopFit,duckGain,pitchShift,songPreview,showSegs,readRows,setTotal:t=>totalSec=t};
 </script></body></html>
