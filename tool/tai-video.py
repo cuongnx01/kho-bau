@@ -552,9 +552,24 @@ def sync(apply_changes):
         except Exception: pass
     UPD.update(pending=0, tool_new=False)
     msg = "Đã cập nhật xong (%d file mới/sửa, %d file bỏ)." % (len(todo), len(gone)) if ok else "Còn %d file chưa tải được, bấm cập nhật lại khi có mạng." % PRE["fail"]
-    if UPD.get("restart"): msg += " Tool có bản mới: bấm Khởi động lại."
+    if UPD.get("restart"): msg += " Tool có bản mới, sẽ tự khởi động lại."
     PRE.update(state="done" if ok else "partial", msg=msg); UPD["msg"] = msg
 def prefetch_all(): sync(True)
+def auto_update_loop():
+    """Tu cap nhat: luc mo tool va moi 30 phut, co mang thi tu tai ban moi cua web (va cua chinh tool)."""
+    time.sleep(3)
+    while True:
+        try:
+            if PRE["state"] != "running":
+                sync(True)
+                if UPD.get("restart"):
+                    for _ in range(240):                      # cho het viec dang chay (tai/nen) roi moi khoi dong lai
+                        if not any(j.get("state") == "run" for j in JOBS.values()): break
+                        time.sleep(5)
+                    restart_self()
+        except Exception:
+            pass
+        time.sleep(1800)
 def check_updates(): sync(False)
 def find_browser():
     forced = os.environ.get("KB_BROWSER")
@@ -846,11 +861,8 @@ def main():
         time.sleep(1); sys.exit(3)
     print("Kho báu trên máy đang chạy. Ông giữ cửa sổ này mở khi dùng. Đóng cửa sổ này là tắt.")
     print("Trang web được lưu về:", SITE)
-    if not os.path.isfile(os.path.join(SITE, ".day-du")):
-        threading.Thread(target=prefetch_all, daemon=True).start()
-        print("Đang tải sẵn toàn bộ Kho báu về máy (làm nền, ông cứ dùng bình thường).")
-    else:
-        threading.Thread(target=check_updates, daemon=True).start()
+    threading.Thread(target=auto_update_loop, daemon=True).start()
+    print("Tool tự cập nhật theo web (khi có mạng), ông không cần bấm gì.")
     print("Địa chỉ: http://127.0.0.1:%d/" % PORT)
     print("File tải về lưu ở:", OUT, "(đổi ngay trên trang web)")
     def open_if_unseen():
