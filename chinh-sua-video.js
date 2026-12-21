@@ -161,8 +161,8 @@ function renderTL(){
  // xếp làn để các đoạn chồng nhau không đè lên nhau
  const lanesOf=(arr,endOf)=>{const ends=[],lane=new Map();[...arr].sort((a,b)=>a.start-b.start).forEach(x=>{let l=ends.findIndex(e=>e<=x.start+1e-6);if(l<0){l=ends.length;ends.push(0)}ends[l]=endOf(x);lane.set(x.id,l)});return{lane,n:Math.max(1,ends.length)}};
  for(const [rk,kind,arr,fn] of [['text','text',S.texts,x=>x.start+x.dur],['over','over',S.overs,x=>x.start+x.dur],['audio','audio',S.audios,x=>x.start+auDur(x)]]){
-  const L=lanesOf(arr,fn);const hgt=Math.max(46,8+L.n*42);rows[rk].style.height=hgt+'px';document.querySelector('.labs [data-r='+rk+']').style.height=hgt+'px';
-  arr.forEach(x=>{const o=els.get(kind+x.id);if(o)o.el.style.top=(4+L.lane.get(x.id)*42)+'px'})}
+  const L=lanesOf(arr,fn);const hgt=Math.max(40,6+L.n*37);rows[rk].style.height=hgt+'px';document.querySelector('.labs [data-r='+rk+']').style.height=hgt+'px';
+  arr.forEach(x=>{const o=els.get(kind+x.id);if(o)o.el.style.top=(3+L.lane.get(x.id)*37)+'px'})}
  // thước
  const R=$('ruler');R.innerHTML='';const steps=[.5,1,2,5,10,15,30,60,120,300];let step=steps.find(x=>x*S.pps>=70)||300;const end=maxEnd()+10;
  for(let t=0;t<=end;t+=step){const sp=document.createElement('span');sp.style.left=(t*S.pps)+'px';sp.textContent=fmt(t).replace(/\.0$/,'');R.appendChild(sp)}

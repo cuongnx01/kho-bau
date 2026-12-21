@@ -13,8 +13,36 @@ select,input[type=number],input[type=text],textarea{background:#202d47;color:inh
 input[type=color]{width:46px;height:34px;padding:0;border:1px solid #46587d;border-radius:8px;background:#202d47}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bar label{display:flex;gap:6px;align-items:center;font-size:14px;color:#aab6cf}
-.grid{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:14px;align-items:start}
-@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+body #topnav{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;padding:.25rem .5rem;gap:.25rem}
+body #topnav a{padding:.25rem .55rem;font-size:.8rem}
+#app{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) clamp(215px,33vh,300px);gap:8px;padding:8px 10px 10px;box-sizing:border-box}
+#app .box{margin:0;padding:10px;border-radius:12px}
+#top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px!important}
+#top .ttl{font-weight:700;font-size:16px;margin-right:6px}
+#top label{display:flex;gap:5px;align-items:center;font-size:13px;color:#aab6cf}
+#top select{padding:4px 6px}#top button{padding:5px 10px;font-size:13px;border-radius:8px}
+#top .sp{flex:1}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:8px;min-height:0}
+.grid>section{min-height:0;overflow:auto}
+#stage{display:flex;flex-direction:column;overflow:hidden!important}
+#cvw{flex:1;min-height:0}
+#cv{width:100%;height:100%;object-fit:contain;max-width:none;max-height:none}
+#tlbox{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#tlbox .tlgrid{flex:1;min-height:0;overflow-y:auto}
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal[hidden]{display:none}
+.modal .pan{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;position:relative}
+.modal.float{background:none;align-items:flex-start;justify-content:flex-end;pointer-events:none}.modal.float .pan{pointer-events:auto;margin-top:100px;max-width:470px;box-shadow:0 8px 30px #000a}
+.modal .x{position:absolute;top:8px;right:8px;padding:3px 9px}
+@media(max-width:1000px),(max-height:520px){
+ body{display:block;height:auto;overflow:auto}
+ #app{display:block;padding:8px}#app .box{margin-bottom:10px}
+ .grid{display:block}.grid>section{margin-bottom:10px;overflow:visible}
+ #cv{width:auto;height:auto;max-width:100%;max-height:50vh}
+ #stage{display:block}#tlbox{display:block}
+}
 h2{font-size:16px;margin:0 0 8px}
 #kholist .kr{background:#131d31;border:1px solid #33425f;border-radius:10px;padding:6px 8px;margin-top:6px}#kholist audio{width:100%;height:32px;margin-top:4px}
 #bin .mi{background:#131d31;border:1px solid #33425f;border-radius:10px;padding:8px;margin-top:8px;font-size:14px}
@@ -23,7 +51,7 @@ h2{font-size:16px;margin:0 0 8px}
 .miss{color:#ffd37a}
 #stage{text-align:center}
 #cvw{background:#000;border-radius:10px;display:flex;justify-content:center;align-items:center;min-height:120px}
-#cv{max-width:100%;max-height:56vh;display:block;background:#000}
+#cv{display:block;background:#000}
 .tr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
 #scrub{flex:1;min-width:140px}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
@@ -31,13 +59,13 @@ h2{font-size:16px;margin:0 0 8px}
 #insp .f{margin-top:2px}#insp input[type=number],#insp input[type=text],#insp textarea{width:100%}
 #insp .row2{display:flex;gap:8px;align-items:center}
 .tlgrid{display:flex}.labs{width:74px;flex:0 0 74px;font-size:12px;color:#aab6cf}
-.labs div{height:46px;display:flex;align-items:center;border-bottom:1px solid #22314d}.labs .rl{height:24px}
+.labs div{height:40px;display:flex;align-items:center;border-bottom:1px solid #22314d}.labs .rl{height:24px}
 .scroll{flex:1;overflow-x:auto;border:1px solid #33425f;border-radius:10px;background:#0d1626;min-width:0}
 #tlin{position:relative;touch-action:pan-x;user-select:none;-webkit-user-select:none}
 .ruler{height:24px;position:relative;border-bottom:1px solid #22314d;font-size:11px;color:#8896b3;cursor:text}
 .ruler span{position:absolute;top:0;padding-left:3px;border-left:1px solid #3a4a6b;height:24px;line-height:24px;pointer-events:none}
-.row{height:46px;position:relative;border-bottom:1px solid #22314d}
-.it{position:absolute;top:4px;height:38px;border-radius:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:30px;padding:4px 12px;box-sizing:border-box;cursor:grab;border:2px solid transparent;touch-action:none}
+.row{height:40px;position:relative;border-bottom:1px solid #22314d}
+.it{position:absolute;top:3px;height:34px;border-radius:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:26px;padding:4px 12px;box-sizing:border-box;cursor:grab;border:2px solid transparent;touch-action:none}
 .it.sel{border-color:#fff}
 .it .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(255,255,255,.28)}
 .it .h.l{left:0}.it .h.r{right:0}
@@ -47,20 +75,14 @@ h2{font-size:16px;margin:0 0 8px}
 progress{width:100%;height:12px}
 .ok{color:#8ff0b5}.warn{color:#ffd37a}.badt{color:#ff9c9c}
 #outbox video{max-width:100%;max-height:50vh;border-radius:10px;background:#000;margin-top:8px}
-</style><script src="nav.js?v=202612211315" defer></script></head><body><main>
-<p><a href="index.html">← Trang chủ</a></p>
-<h1>Chỉnh sửa video</h1>
-<div class="box small">Kéo video, ảnh, nhạc vào, cắt ghép trên dòng thời gian, thêm chữ và phụ đề, rồi xuất ra file MP4. Mọi thứ chạy ngay trong trình duyệt của ông, không tải lên đâu và không tốn tiền. Lần đầu xuất phải tải bộ ffmpeg khoảng 32 MB.<br>
-<b>Giọng nhân vật:</b> làm file giọng ở <a href="chu-thanh-giong.html" target="_blank" rel="noopener">Chữ thành giọng nói</a> hoặc lấy ở <a href="kho-giong.html" target="_blank" rel="noopener">Kho giọng</a>, tải về rồi thêm vào đây như một file âm thanh. Video ngắn (clip TikTok, Reels, Shorts) chạy tốt, video dài hoặc nặng sẽ chậm và có thể hết bộ nhớ.</div>
-
-<div class="box bar">
-<label>Khung hình <select id="ratio"><option value="16:9">Ngang 16:9 (YouTube)</option><option value="9:16">Dọc 9:16 (TikTok, Reels, Shorts)</option><option value="1:1">Vuông 1:1</option><option value="4:5">Dọc 4:5 (Instagram)</option></select></label>
-<label>Chất lượng <select id="res"><option value="480">480p (nhanh)</option><option value="720" selected>720p</option><option value="1080">1080p (chậm)</option></select></label>
+</style><script src="nav.js?v=202612211327" defer></script></head><body><div id="app">
+<div class="box" id="top"><a href="index.html" class="small">← Trang chủ</a><span class="ttl">🎞️ Dựng video</span>
+<label>Khung <select id="ratio"><option value="16:9">Ngang 16:9</option><option value="9:16">Dọc 9:16</option><option value="1:1">Vuông 1:1</option><option value="4:5">Dọc 4:5</option></select></label>
+<label>Chất lượng <select id="res"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
 <button id="undo" class="sec" type="button">↶ Hoàn tác</button><button id="redo" class="sec" type="button">↷ Làm lại</button>
-<button id="save" class="sec" type="button">💾 Lưu dự án</button><button id="open" class="sec" type="button">📂 Mở dự án</button><input id="openf" type="file" accept=".json,application/json" hidden>
-<button id="export" type="button">🎞️ Xuất MP4</button>
-</div>
-
+<button id="save" class="sec" type="button">💾 Lưu</button><button id="open" class="sec" type="button">📂 Mở</button><input id="openf" type="file" accept=".json,application/json" hidden>
+<button id="showquick" class="sec" type="button">⚡ Chỉnh nhanh</button><button id="showhelp" class="sec" type="button">ℹ️ Hướng dẫn</button>
+<span class="sp"></span><button id="export" type="button">🎞️ Xuất MP4</button></div>
 <div class="grid">
 <section class="box" id="bin"><h2>Tệp của ông</h2>
 <button id="add" type="button">＋ Thêm video, ảnh, nhạc</button><input id="addf" type="file" multiple accept="video/*,image/*,audio/*,.mp4,.mov,.mkv,.webm,.m4v,.mp3,.wav,.m4a,.aac,.ogg,.flac,.jpg,.jpeg,.png,.webp,.gif" hidden>
@@ -69,7 +91,29 @@ progress{width:100%;height:12px}
 <div id="binlist"><p class="small">Chưa có tệp. Bấm nút trên để chọn (chọn được nhiều tệp một lúc).</p></div>
 </section>
 
-<section class="box" id="quick"><b>⚡ Chỉnh nhanh</b> <span class="small">(miễn phí, làm ngay trên máy ông, bấm Hoàn tác được)</span>
+<section class="box" id="stage"><div id="cvw"><canvas id="cv" width="640" height="360"></canvas></div>
+<div class="tr"><button id="play" type="button">▶ Phát</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="tm" class="small">0:00.0 / 0:00.0</span></div>
+<div class="tools">
+<button class="sec sm" id="split" type="button">✂️ Cắt tại vị trí</button>
+<button class="sec sm" id="del" type="button">🗑️ Xóa mục chọn</button>
+<button class="sec sm" id="addtext" type="button">🔤 Thêm chữ</button>
+<button class="sec sm" id="addsub" type="button">💬 Thêm phụ đề</button>
+<button class="sec sm" id="srt" type="button">📄 Nhập file phụ đề .srt</button><input id="srtf" type="file" accept=".srt,text/plain" hidden>
+</div>
+<p id="status" class="small" role="status">Thêm tệp rồi bấm dấu ＋ để đưa vào dòng thời gian.</p>
+</section>
+
+<section class="box" id="insp"><h2>Chỉnh mục đang chọn</h2><div id="inspin" class="small">Bấm vào một đoạn trên dòng thời gian để chỉnh.</div></section>
+</div>
+<section class="box" id="tlbox">
+<div class="bar" style="margin-bottom:6px"><b>Dòng thời gian</b><label>Thu phóng <input id="zoom" type="range" min="15" max="240" value="60"></label><span class="small">Kéo đoạn để di chuyển, kéo mép đoạn để cắt ngắn dài. Phím: Cách = phát, S = cắt, Xóa = xóa, Ctrl+Z = hoàn tác.</span></div>
+<div class="tlgrid"><div class="labs"><div class="rl"></div><div data-r="main">🎞️ Video</div><div data-r="text">🔤 Chữ</div><div data-r="over">🖼️ Ảnh đè</div><div data-r="audio">🎵 Âm thanh</div></div>
+<div class="scroll" id="tlscroll"><div id="tlin"><div class="ruler" id="ruler"></div><div class="row" data-r="main"></div><div class="row" data-r="text"></div><div class="row" data-r="over"></div><div class="row" data-r="audio"></div><div class="ph" id="ph"></div></div></div></div>
+</section>
+
+
+</div>
+<div class="modal float" id="mquick" hidden><div class="pan" id="quick"><button class="sec sm x" type="button" data-close>✕</button><b>⚡ Chỉnh nhanh</b> <span class="small">(miễn phí, làm ngay trên máy ông, bấm Hoàn tác được)</span>
 <div class="tools" style="margin-top:8px">
 <button class="sec sm" id="qsil" type="button">🤫 Cắt khoảng lặng</button>
 <label class="small">lặng dưới <input id="qthr" type="number" value="-35" min="-70" max="-10" step="1" style="width:64px"> dB</label>
@@ -88,34 +132,20 @@ progress{width:100%;height:12px}
 <label class="small">âm lượng nhạc <input id="qmvol" type="number" value="25" min="0" max="200" step="5" style="width:60px"> %</label>
 </div>
 <p id="qstat" class="small">Cắt khoảng lặng: chọn một đoạn để cắt riêng đoạn đó, không chọn gì thì cắt mọi đoạn video.</p>
-</section>
-
-<section class="box" id="stage"><div id="cvw"><canvas id="cv" width="640" height="360"></canvas></div>
-<div class="tr"><button id="play" type="button">▶ Phát</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="tm" class="small">0:00.0 / 0:00.0</span></div>
-<div class="tools">
-<button class="sec sm" id="split" type="button">✂️ Cắt tại vị trí</button>
-<button class="sec sm" id="del" type="button">🗑️ Xóa mục chọn</button>
-<button class="sec sm" id="addtext" type="button">🔤 Thêm chữ</button>
-<button class="sec sm" id="addsub" type="button">💬 Thêm phụ đề</button>
-<button class="sec sm" id="srt" type="button">📄 Nhập file phụ đề .srt</button><input id="srtf" type="file" accept=".srt,text/plain" hidden>
-</div>
-<p id="status" class="small" role="status">Thêm tệp rồi bấm dấu ＋ để đưa vào dòng thời gian.</p>
-</section>
-
-<section class="box" id="insp"><h2>Chỉnh mục đang chọn</h2><div id="inspin" class="small">Bấm vào một đoạn trên dòng thời gian để chỉnh.</div></section>
-</div>
-
-<section class="box"><h2>Dòng thời gian</h2>
-<div class="bar" style="margin-bottom:8px"><label>Thu phóng <input id="zoom" type="range" min="15" max="240" value="60"></label><span class="small">Kéo đoạn để di chuyển, kéo mép đoạn để cắt ngắn dài. Phím: Cách = phát, S = cắt, Xóa = xóa, Ctrl+Z = hoàn tác.</span></div>
-<div class="tlgrid"><div class="labs"><div class="rl"></div><div data-r="main">🎞️ Video</div><div data-r="text">🔤 Chữ</div><div data-r="over">🖼️ Ảnh đè</div><div data-r="audio">🎵 Âm thanh</div></div>
-<div class="scroll" id="tlscroll"><div id="tlin"><div class="ruler" id="ruler"></div><div class="row" data-r="main"></div><div class="row" data-r="text"></div><div class="row" data-r="over"></div><div class="row" data-r="audio"></div><div class="ph" id="ph"></div></div></div></div>
-</section>
-
-<section class="box" id="outbox"><h2>Xuất video</h2>
+</div></div>
+<div class="modal" id="mhelp" hidden><div class="pan"><button class="sec sm x" type="button" data-close>✕</button><h2>Hướng dẫn</h2><div class="small">Kéo video, ảnh, nhạc vào, cắt ghép trên dòng thời gian, thêm chữ và phụ đề, rồi xuất ra file MP4. Mọi thứ chạy ngay trong trình duyệt của ông, không tải lên đâu và không tốn tiền. Lần đầu xuất phải tải bộ ffmpeg khoảng 32 MB.<br>
+<b>Giọng nhân vật:</b> làm file giọng ở <a href="chu-thanh-giong.html" target="_blank" rel="noopener">Chữ thành giọng nói</a> hoặc lấy ở <a href="kho-giong.html" target="_blank" rel="noopener">Kho giọng</a>, tải về rồi thêm vào đây như một file âm thanh. Video ngắn (clip TikTok, Reels, Shorts) chạy tốt, video dài hoặc nặng sẽ chậm và có thể hết bộ nhớ.</div></div></div>
+<div class="modal" id="mout" hidden><div class="pan" id="outbox"><button class="sec sm x" type="button" data-close>✕</button><h2>Xuất video</h2>
 <p id="localrow" class="small" hidden><label><input type="checkbox" id="uselocal"> Xuất bằng máy này (nhanh hơn, hợp video nặng, tự lưu vào thư mục của tool)</label></p>
 <p class="small"><button id="localbtn" type="button" class="sec">🚀 Mở bản chạy trên Win</button><span id="localst"></span></p>
 <p id="exst" class="small">Bấm “Xuất MP4” khi dựng xong.</p><progress id="expg" max="100" value="0" hidden></progress>
 <div><button id="cancel" class="bad sm" type="button" hidden>Hủy xuất</button></div>
-<div id="exres"></div></section>
-</main>
+<div id="exres"></div></div></div>
+<script>(function(){var q=function(i){return document.getElementById(i)};
+function show(m){q(m).hidden=false}
+q('showquick').onclick=function(){var m=q('mquick');m.hidden=!m.hidden};q('showhelp').onclick=function(){show('mhelp')};
+q('export').addEventListener('click',function(){show('mout')});
+document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m||e.target.hasAttribute('data-close'))m.hidden=true})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.modal').forEach(function(m){m.hidden=true})});
+})();</script>
 <script src="chinh-sua-video.js"></script></body></html>
