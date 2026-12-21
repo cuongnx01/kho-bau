@@ -697,8 +697,96 @@ def inject_html(text, rel):
         if i >= 0:
             text = text[:i] + NEN_STYLE + NEN_HTML + text[i:]
             j = text.rfind("</body>"); text = (text[:j] + js + text[j:]) if j >= 0 else text + js
+    if rel == "chinh-sua-video.html":
+        js = '<script>window.__KB={token:"%s"};(function(){var r=document.getElementById("localrow"),b=document.getElementById("localbtn");if(r){r.hidden=false;var c=document.getElementById("uselocal");if(c)c.checked=true}if(b)b.hidden=true})();</script>' % TOKEN
+        j = text.rfind("</body>"); text = (text[:j] + js + text[j:]) if j >= 0 else text + js
     j = text.rfind("</body>")
     return (text[:j] + BADGE + text[j:]) if j >= 0 else text + BADGE
+
+# ---- Trinh dung video: xuat bang ffmpeg tren may ----
+import tempfile
+EDIT_ROOT = os.path.join(tempfile.gettempdir(), "kho-bau-dung-video")
+SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+
+def edit_dir(job, create=False):
+    if not SAFE_NAME.match(job or ""): raise RuntimeError("Mã công việc không hợp lệ.")
+    d = os.path.join(EDIT_ROOT, job)
+    if create: os.makedirs(d, exist_ok=True)
+    return d
+
+def edit_cleanup_old():
+    try:
+        now = time.time()
+        for n in os.listdir(EDIT_ROOT):
+            p = os.path.join(EDIT_ROOT, n)
+            if now - os.path.getmtime(p) > 6 * 3600: shutil.rmtree(p, ignore_errors=True)
+    except Exception: pass
+
+def edit_probe_audio(job, name):
+    f = ffmpeg_path()
+    if not f: raise RuntimeError("Chưa có ffmpeg.")
+    if not SAFE_NAME.match(name or ""): raise RuntimeError("Tên tệp không hợp lệ.")
+    p = os.path.join(edit_dir(job), name)
+    r = subprocess.run([f, "-hide_banner", "-i", p], capture_output=True, text=True, errors="replace",
+                       creationflags=0x08000000 if os.name == "nt" else 0)
+    return bool(re.search(r"Stream #\d+:\d+.*Audio:", r.stderr or ""))
+
+def run_edit_render(jid, args, total, name):
+    J = JOBS[jid]
+    keep_awake(True)
+    try:
+        f = ffmpeg_path()
+        if not f: raise RuntimeError("Chưa có ffmpeg. Ông đóng chương trình rồi mở lại để nó tự cài.")
+        d = edit_dir(jid)
+        args = [str(a) for a in args]
+        # chi cho phep tep nam trong thu muc cong viec (khong duong dan tuyet doi)
+        for i, a in enumerate(args):
+            if a == "-i" and (i + 1 >= len(args) or not SAFE_NAME.match(args[i + 1])):
+                raise RuntimeError("Tham số xuất không hợp lệ.")
+        if not args or args[-1] != "out.mp4": raise RuntimeError("Tham số xuất không hợp lệ.")
+        cmd = [f, "-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats"] + args
+        flags = (0x08000000 | 0x00004000) if os.name == "nt" else 0
+        J["msg"] = "bắt đầu…"
+        p = subprocess.Popen(cmd, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", creationflags=flags)
+        PROCS[jid] = p
+        errbuf = []
+        threading.Thread(target=lambda: errbuf.append(p.stderr.read()), daemon=True).start()
+        win = []
+        for line in p.stdout:
+            m = re.match(r"out_time_(?:us|ms)=(\d+)", line)
+            if m and total > 0:
+                frac = min(0.99, int(m.group(1)) / 1e6 / total); now = time.time()
+                if win and now - win[-1][0] > 5: win.clear()
+                win.append((now, frac)); win = win[-25:]
+                J["pct"] = int(frac * 100); eta = ""
+                if len(win) > 5 and frac > win[0][1] and now > win[0][0]:
+                    eta = " · còn " + fmt_eta((1 - frac) * (now - win[0][0]) / (frac - win[0][1]))
+                J["msg"] = "%d%%%s" % (J["pct"], eta)
+        p.wait()
+        PROCS.pop(jid, None)
+        if J.get("cancel"):
+            J.update(state="error", msg="Đã hủy xuất."); return
+        out = os.path.join(d, "out.mp4")
+        if p.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) == 0:
+            raise RuntimeError("ffmpeg báo lỗi: " + (errbuf[0].strip()[-300:] if errbuf else "không rõ"))
+        os.makedirs(OUT, exist_ok=True)
+        base = re.sub(r"[^A-Za-z0-9._-]", "_", name or "video-kho-bau.mp4")
+        if not base.lower().endswith(".mp4"): base += ".mp4"
+        dest = unique_path(os.path.join(OUT, base))
+        shutil.move(out, dest)
+        J.update(state="done", pct=100, file=dest, size=os.path.getsize(dest), msg="Đã lưu: " + dest)
+        if os.name == "nt":
+            try:
+                import winsound; winsound.MessageBeep()
+            except Exception: pass
+    except Exception as e:
+        J.update(state="error", msg=clean_err(e))
+    finally:
+        keep_awake(False)
+        try:
+            for fn in os.listdir(edit_dir(jid)):
+                if fn != "out.mp4": os.remove(os.path.join(edit_dir(jid), fn))
+        except Exception: pass
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -712,6 +800,31 @@ class H(BaseHTTPRequestHandler):
         b = text.encode("utf8")
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def send_file_range(self, p, ctype):
+        size = os.path.getsize(p); start, end, code = 0, size - 1, 200
+        m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1)); end = int(m.group(2)) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            end = min(end, size - 1)
+            if start > end:
+                self.send_response(416); self.send_header("Content-Range", "bytes */%d" % size); self.end_headers(); return
+            code = 206
+        self.send_response(code); self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(end - start + 1)); self.send_header("Cache-Control", "no-store")
+        if code == 206: self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        self.end_headers()
+        try:
+            with open(p, "rb") as f:
+                f.seek(start); left = end - start + 1
+                while left > 0:
+                    chunk = f.read(min(1 << 20, left))
+                    if not chunk: break
+                    self.wfile.write(chunk); left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
     def send_msg(self, code, text):
         b = ("<!doctype html><meta charset=utf-8><body style='font:16px system-ui;background:#101827;color:#eef2fb;padding:30px'>" + text).encode("utf8")
         self.send_response(code); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -724,6 +837,17 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({"cache": human(cache_size()), "origin": ORIGIN, "dir": SITE, "pre": PRE, "upd": UPD})
         if path == "/__ping":
             LAST_PING[0] = time.time(); return self.send_json({"ok": True})
+        if path == "/api/vget":
+            q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            if (q.get("t") or [""])[0] != TOKEN: return self.send_msg(403, "forbidden")
+            job = (q.get("job") or [""])[0]
+            try: fp = os.path.join(edit_dir(job), "out.mp4")
+            except Exception: return self.send_msg(400, "bad job")
+            if not os.path.isfile(fp):
+                j = JOBS.get(job) or {}
+                fp = j.get("file") or ""
+                if not fp or not os.path.isfile(fp): return self.send_msg(404, "Chưa có file.")
+            return self.send_file_range(fp, "video/mp4")
         if path == "/tai-video.html":
             LAST_GET[0] = time.time()
             return self.send_page(PAGE.replace("__TOKEN__", TOKEN))
@@ -777,6 +901,23 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if self.headers.get("X-Token") != TOKEN or not (self.headers.get("Host", "").startswith(("127.0.0.1", "localhost"))):
             return self.send_json({"error": "forbidden"}, 403)
+        if self.path.startswith("/api/vput"):
+            try:
+                q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                job = (q.get("job") or [""])[0]; name = (q.get("name") or [""])[0]
+                if not SAFE_NAME.match(name): raise RuntimeError("Tên tệp không hợp lệ.")
+                edit_cleanup_old()
+                d = edit_dir(job, True); n = int(self.headers.get("Content-Length") or 0)
+                if shutil.disk_usage(d).free < n * 1.2 + 200 * 1048576: raise RuntimeError("Ổ đĩa tạm không đủ chỗ trống.")
+                with open(os.path.join(d, name), "wb") as f:
+                    left = n
+                    while left > 0:
+                        chunk = self.rfile.read(min(1 << 20, left))
+                        if not chunk: break
+                        f.write(chunk); left -= len(chunk)
+                return self.send_json({"ok": True})
+            except Exception as e:
+                return self.send_json({"error": clean_err(e)})
         n = int(self.headers.get("Content-Length") or 0)
         try: body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: body = {}
@@ -810,6 +951,14 @@ class H(BaseHTTPRequestHandler):
                 jid = uuid.uuid4().hex[:8]; JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…"}
                 threading.Thread(target=run_compress, args=(jid, str(body.get("path", "")), int(body.get("pct") or 0), body.get("level", "bal"), body.get("res", "keep"), str(body.get("outdir") or "")), daemon=True).start()
                 return self.send_json({"id": jid})
+            if p == "/api/vprobe":
+                return self.send_json({"audio": edit_probe_audio(str(body.get("job", "")), str(body.get("name", "")))})
+            if p == "/api/vrender":
+                jid = str(body.get("job", "")); edit_dir(jid)
+                if not isinstance(body.get("args"), list): return self.send_json({"error": "Thiếu tham số xuất."})
+                JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…"}
+                threading.Thread(target=run_edit_render, args=(jid, body["args"], float(body.get("total") or 0), str(body.get("name") or "")), daemon=True).start()
+                return self.send_json({"ok": True})
             if p == "/api/pause":
                 j = JOBS.get(body.get("id")); pr = PROCS.get(body.get("id")); on = bool(body.get("on"))
                 if j is None or pr is None or not suspend(pr, on):
