@@ -12,7 +12,7 @@ progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
 .item .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.item b{word-break:break-all}
 .ok{color:#8ff0b5}.warn{color:#ffd37a}.bad{color:#ff9c9c}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px}
-</style><script src="nav.js?v=202612222213" defer></script></head><body><main>
+</style><script src="nav.js?v=202612222250" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Nén file</h1>
 <div class="box">
@@ -37,7 +37,7 @@ progress{width:100%;height:12px}.small{color:#aab6cf;font-size:14px}
 </div>
 <div class="box small" id="localbox"><b>🚀 Video lớn hoặc nén chậm? Dùng bản nén trên máy (nhanh hơn nhiều, đọc được cả AV1)</b><br>
 Bản này nằm trong công cụ tải video đã cài trên máy ông. <button id="localbtn" type="button" class="sec" style="margin-top:8px">🗜️ Mở nén file trên Win</button>
-<span id="localst"></span><br>Nút này tự bật công cụ trên máy nếu nó chưa chạy (Chrome hỏi <b>Open Mo-Tai-Video?</b> thì tích ô cho phép rồi bấm <b>Open</b>), đợi vài giây là hiện trang nén. Nếu trang không có khung "Nén video trên máy" thì công cụ cũ vẫn đang chạy: ông tắt hết cửa sổ đen cũ rồi bấm lại.</div>
+<span id="localst"></span><br>Nút này tự bật công cụ trên máy nếu nó chưa chạy (Chrome hỏi cho phép mở thì tích ô rồi bấm <b>Open</b>), đợi vài giây là hiện trang nén. Nếu trang không có khung "Nén video trên máy" thì công cụ cũ vẫn đang chạy: ông tắt hết cửa sổ đen cũ rồi bấm lại.</div>
 <div id="list"></div>
 <div class="box small">
 <b>Cách nén, nói thật để ông yên tâm:</b><br>
@@ -81,7 +81,7 @@ $('localbtn').onclick=async()=>{const w=window.open('about:blank','_blank');cons
  st.textContent=' Đang bật công cụ trên máy… (tối đa 1 phút)';
  try{const a=document.createElement('a');a.href='khobau-tai-video://open';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}catch(e){}
  const t0=Date.now();while(Date.now()-t0<60000){await new Promise(r=>setTimeout(r,1000));if(await alive()){go();return}}
- if(w)w.close();st.innerHTML=' ❌ Chưa bật được. Ông bấm đúp <b>Mo-Tai-Video.bat</b> trong thư mục Tai-Video-Kho-Bau, rồi bấm lại nút này.'};
+ if(w)w.close();st.innerHTML=' ❌ Chưa bật được. Ông bấm đúp biểu tượng <b>Kho bau cua Cuong</b> ngoài màn hình, rồi bấm lại nút này.'};
 fetch('http://127.0.0.1:8765/__recent',{mode:'no-cors'}).then(()=>{$('localst').textContent=' ✅ Công cụ trên máy đang chạy.'}).catch(()=>{});
 $('pct').onchange=estAll;$('vres').onchange=estAll;
 const setSt=(i,t,c)=>{const e=$('st'+i);e.textContent=t;e.className='small '+(c||'')};

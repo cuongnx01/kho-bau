@@ -9,7 +9,7 @@ button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d
 .row{display:flex;gap:.5rem;flex-wrap:wrap}.row>input{flex:1 1 14rem;min-width:0}.row>button{margin:0}
 progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:14px}
 .res h2{margin:.2em 0;font-size:1.1rem}.res audio{width:100%;margin-top:8px}.res button{margin-top:10px}
-</style><script src="nav.js?v=202612222213" defer></script><script src="tts/lame.min.js"></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="nav.js?v=202612222250" defer></script><script src="tts/lame.min.js"></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Tách lời và nhạc</h1>
 <div class="box">
@@ -23,12 +23,13 @@ progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:1
 <progress id="bar" max="100" value="0" hidden></progress>
 </div>
 <div id="results"></div>
+<p class="small" id="nhacwin"><b>💻 Bài dài hoặc máy chậm?</b> Mở mục này trong <a href="tai-video-huong-dan.html">tool trên Win</a>: tool tính bằng chính máy nên nhanh hơn trình duyệt nhiều lần, chất lượng y hệt.</p><script>if(window.KB_TOOL)document.getElementById("nhacwin").remove()</script>
 <p class="small">Chạy ngay trong trình duyệt của ông, không gửi file đi đâu và không tốn tiền. Lần đầu phải tải mô hình tách giọng (khoảng 67 MB), các lần sau dùng lại. Mô hình là UVR MDX-Net Voc_FT (dự án Ultimate Vocal Remover, giấy phép MIT). Máy có card đồ họa thì tách rất nhanh, không thì chạy bằng bộ xử lý nên chậm hơn. Ông để nguyên tab khi đang tách nhé. "Lời" là giọng hát hoặc giọng nói, "Nhạc nền" là phần còn lại gồm nhạc và cả tiếng động khác. Chất lượng khá tốt nhưng không hoàn hảo, đôi khi còn sót chút lời hoặc chút nhạc.</p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const say=t=>$('status').textContent=t;
-const SR=44100,MODEL='https://huggingface.co/aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx',COMP=1.021;
+const SR=44100,MODEL=(window.KB_TOOL?'/__hf/':'https://huggingface.co/')+'aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx',COMP=1.021;
 let blob=null,name='bai',running=false,stopFlag=false,urls=[];
 const enable=()=>{$('go').disabled=!blob||running;$('onlyAudio').disabled=!blob||running};
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;blob=f;name=f.name.replace(/\.[^.]+$/,'');say('Đã chọn '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB).');enable()};
@@ -103,7 +104,7 @@ $('onlyAudio').onclick=async()=>{
   catch(e){say('Chưa làm được: '+e.message)}finally{running=false;enable()}
 };
 async function getModel(){
-  let c=null;try{c=await caches.open('kho-bau-mo-hinh')}catch(e){}
+  let c=null;if(!window.KB_TOOL)try{c=await caches.open('kho-bau-mo-hinh')}catch(e){}
   if(c){const hit=await c.match(MODEL);if(hit)return await hit.arrayBuffer()}
   const r=await fetch(MODEL);if(!r.ok)throw new Error('không tải được mô hình (HTTP '+r.status+')');
   const total=+r.headers.get('content-length')||67e6;const rd=r.body.getReader();const parts=[];let got=0;
@@ -116,11 +117,11 @@ let workers=[],engine='';
 function killWorkers(){workers.forEach(w=>{try{w.terminate()}catch(e){}});workers=[]}
 function spawn(model,ep){
   return new Promise((res,rej)=>{
-    const w=new Worker('sep-worker.js?v=3');workers.push(w);
+    const w=new Worker('sep-worker.js?v=4');workers.push(w);
     const to=setTimeout(()=>rej(new Error('khởi động quá lâu')),ep==='webgpu'?120000:60000);
     w.onmessage=e=>{if(e.data.t==='ready'){clearTimeout(to);res(w)}else if(e.data.t==='err'){clearTimeout(to);rej(new Error(e.data.e))}};
     w.onerror=e=>rej(new Error('không khởi động được bộ tách'+(e.message?' ('+e.message+')':'')));
-    w.postMessage({t:'init',model:new Uint8Array(model),ep});
+    w.postMessage({t:'init',model:ep==='may'?null:new Uint8Array(model),ep});
   });
 }
 const NF=7680,HOP=1024,DIMT=256,GENS=HOP*(DIMT-1)-NF; // GENS = số mẫu mỗi bước
@@ -138,19 +139,20 @@ function runRange(w,L,R,n,a,b,onStep,stallMs){
     w.postMessage({t:'run',L:l,R:r,base:from,n,a,b},[l.buffer,r.buffer]);
   });
 }
-async function separate(model,L,R,onprog){
+async function separate(model,L,R,onprog){ // model=null: chỉ tải mô hình khi thật sự cần
   const n=L.length,steps=Math.ceil(n/GENS);
   const force=new URLSearchParams(location.search).get('ep');
   const plans=[];
   if(navigator.gpu&&force!=='wasm')plans.push({ep:'webgpu',k:1,label:'card đồ họa'});
   const cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
-  const k=Math.max(1,Math.min(3,cores-1,Math.floor(mem/2)));
+  const k=self.crossOriginIsolated?1:Math.max(1,Math.min(3,cores-1,Math.floor(mem/2))); // chạy nhiều nhân thì một bộ là đủ, đỡ tốn bộ nhớ
+  if(window.KB_TOOL&&!force)try{const d=await (await fetch('/kb/tach/co',{method:'POST',headers:{'X-KB':'1'}})).json();if(d.ready)plans.unshift({ep:'may',k:1,label:d.label})}catch(e){}
   if(force!=='webgpu')plans.push({ep:'wasm',k,label:k>1?'bộ xử lý, '+k+' luồng song song':'bộ xử lý'});
   let lastErr=null;
   for(const pl of plans){
     killWorkers();
     try{
-      say('Đang chuẩn bị mô hình ('+pl.label+')…');
+      say('Đang chuẩn bị mô hình ('+pl.label+')…');if(pl.ep!=='may'&&!model)model=await getModel();
       const ws=await Promise.all(Array.from({length:pl.k},()=>spawn(model,pl.ep)));
       engine=pl.label;
       const SEG=15,segs=[];for(let x=0;x<steps;x+=SEG)segs.push([x,Math.min(steps,x+SEG)]);
@@ -185,7 +187,7 @@ $('go').onclick=async()=>{
     say('Đang đọc file…');const {L,R}=await decode(blob);const sec=L.length/SR;
     if(sec<2)throw new Error('file quá ngắn');
     if(sec>1200)throw new Error('file dài hơn 20 phút, ông cắt ngắn bớt rồi thử lại nhé (máy sẽ hết bộ nhớ)');
-    const model=await getModel();$('bar').value=0;
+    const model=null;$('bar').value=0;
     $('stop').onclick=()=>{stopFlag=true;killWorkers();aborters.forEach(f=>f(new Error('đã dừng')));say('Đang dừng…')};
     const t0=Date.now();
     const sep=await separate(model,L,R,(dn,of,el,label)=>{

@@ -8,7 +8,7 @@ input[type=file]{width:100%}textarea{min-height:260px;resize:vertical}
 button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
 .row{display:flex;gap:.5rem;flex-wrap:wrap}.row>input{flex:1 1 14rem;min-width:0}.row>button{margin:0}
 progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:14px}
-</style><script src="nav.js?v=202612222213" defer></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="cat-lang.js?v=1"></script><script src="nav.js?v=202612222250" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Giọng nói thành chữ</h1>
 <div class="box">
@@ -114,17 +114,17 @@ $('go').onclick=async()=>{
     const total=pcm.length/16000;
     if(total<1)throw new Error('file quá ngắn hoặc không có tiếng');
     await loadModel($('model').value);
-    const W=30*16000,lang=$('lang').value;const n=Math.ceil(pcm.length/W);
+    const lang=$('lang').value,D=KBCat(pcm,16000),n=D.length;
     for(let i=0;i<n;i++){
       if(stopFlag)break;
-      const a=i*W,part=pcm.slice(a,a+W);
+      const [a,b]=D[i],part=pcm.slice(a,b);
       let e=0;for(let j=0;j<part.length;j+=16)e+=part[j]*part[j];
       $('bar').value=100*i/n;say('Đang chép đoạn '+(i+1)+'/'+n+' (tổng '+fmt(total)+')…');
       if(e/(part.length/16)<1e-6)continue;
       const out=await runChunk(part,i,lang);
       const off=a/16000;
       const cs=(out.chunks&&out.chunks.length?out.chunks:[{text:out.text,timestamp:[0,null]}]);
-      for(const c of cs){const t=(c.text||'').trim();if(!t)continue;const s0=off+(c.timestamp&&c.timestamp[0]||0);let s1=c.timestamp&&c.timestamp[1];s1=off+(s1==null?Math.min(30,(pcm.length-a)/16000):s1);segs.push({s:s0,e:s1,text:t})}
+      for(const c of cs){const t=(c.text||'').trim();if(!t)continue;const s0=off+(c.timestamp&&c.timestamp[0]||0);let s1=c.timestamp&&c.timestamp[1];s1=off+(s1==null?(b-a)/16000:s1);segs.push({s:s0,e:s1,text:t})}
       render();
     }
     $('bar').value=100;

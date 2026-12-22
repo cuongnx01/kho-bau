@@ -1762,11 +1762,41 @@ function busy(on){if(!on&&videoBlob)$('save').hidden=false;if(on)$('lastVideo').
 function stop(msg){
   run++;
   if(waiting){waiting=null;killWorker()}
-  if(player){const p=player;player=null;clearTimeout(p.timer);try{p.src.stop()}catch(e){}if(p.rec&&p.rec.state!=='inactive'){p.rec.onstop=null;p.rec.stop()}}
+  if(player){const p=player;player=null;clearTimeout(p.timer);if(p.rec)doNet(1);try{p.src.stop()}catch(e){}if(p.rec&&p.rec.state!=='inactive'){p.rec.onstop=null;p.rec.stop()}}
   busy(false);if(msg)say(msg);
 }
+/* Khung hình vẽ theo hệ 1280×720, phóng lên đúng độ nét cần (Full HD thì phông nền và nhân vật đều vẽ lại sắc nét, không phải kéo giãn). */
+function doNet(k){const w=Math.round(W*k),h=Math.round(H*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}mainC.setTransform(k,0,0,k,0,0);mainC.lineCap=mainC.lineJoin='round'}
+const nghi=()=>new Promise(r=>{const m=new MessageChannel();m.port1.onmessage=r;m.port2.postMessage(0)}); // nhường máy mà không bị chậm khi ông chuyển sang tab khác
+async function chonMa(w,h,kbps){
+  if(typeof VideoEncoder!=='function'||typeof AudioEncoder!=='function'||!window.Mp4Muxer)return null;
+  let v=null,a=null;
+  for(const codec of ['avc1.640028','avc1.4D0028','avc1.42E028','avc1.42001F'])for(const hardwareAcceleration of ['no-preference','prefer-software']){const c={codec,width:w,height:h,bitrate:kbps*1000,framerate:30,hardwareAcceleration,avc:{format:'avc'}};try{if(!v&&(await VideoEncoder.isConfigSupported(c)).supported)v=c}catch(e){}}
+  for(const codec of ['mp4a.40.2','opus']){const c={codec,sampleRate:SR,numberOfChannels:1,bitrate:160000};try{if(!a&&(await AudioEncoder.isConfigSupported(c)).supported)a=c}catch(e){}}
+  return v&&a?{v,a}:null;
+}
+/* Dựng video từng khung hình: máy khỏe thì nhanh hơn thời gian thật nhiều lần, máy yếu thì chậm hơn nhưng không bao giờ mất hình. */
+async function xuatNhanh(film,mix,my,ma){
+  const FPS=30,N=Math.ceil(film.total*FPS),subs=$('subs').checked,t0=Date.now();let loi=null;
+  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),fastStart:'in-memory',firstTimestampBehavior:'offset',video:{codec:'avc',width:ma.v.width,height:ma.v.height,frameRate:FPS},audio:{codec:ma.a.codec==='opus'?'opus':'aac',sampleRate:SR,numberOfChannels:1}});
+  const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>loi=e}),ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>loi=e});
+  try{
+    ve.configure(ma.v);ae.configure(ma.a);
+    for(let i=0;i<mix.length;i+=SR){const d=mix.slice(i,i+SR);const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:d.length,numberOfChannels:1,timestamp:Math.round(i/SR*1e6),data:d});ae.encode(ad);ad.close()}
+    for(let i=0;i<N;i++){
+      if(my!==run)return null;if(loi)throw loi;
+      drawFrame(film,Math.min(film.total-.001,i/FPS),subs);
+      const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(f,{keyFrame:i%60===0});f.close();
+      while(ve.encodeQueueSize>4&&!loi)await new Promise(r=>setTimeout(r,2));
+      if(i%5===0){const el=(Date.now()-t0)/1000,con=i>20?el/i*(N-i):0;say('Đang dựng video '+Math.round(100*i/N)+'%'+(con?' · còn khoảng '+(con>90?Math.ceil(con/60)+' phút':Math.ceil(con)+' giây'):'')+'. Ông cứ làm việc khác, đừng đóng trang.');await nghi()}
+    }
+    await Promise.all([ve.flush(),ae.flush()]);if(loi)throw loi;if(my!==run)return null;mux.finalize();
+    return new Blob([mux.target.buffer],{type:'video/mp4'});
+  }finally{try{ve.state!=='closed'&&ve.close();ae.state!=='closed'&&ae.close()}catch(e){}}
+}
 async function go(record){
-  if(record&&(typeof MediaRecorder!=='function'||!cv.captureStream)){say('Trình duyệt này không quay được video, ông mở bằng Chrome hoặc Edge trên máy tính.');return}
+  const net=$('net').value==='720'?1:1.5,ma=record?await chonMa(Math.round(W*net),Math.round(H*net),net>1?12000:7000):null;
+  if(record&&!ma&&(typeof MediaRecorder!=='function'||!cv.captureStream)){say('Trình duyệt này không quay được video, ông mở bằng Chrome hoặc Edge trên máy tính.');return}
   const my=++run;busy(true);$('save').hidden=true;
   try{
     audioCtx=audioCtx||new AudioContext({sampleRate:SR});await audioCtx.resume();
@@ -1774,6 +1804,17 @@ async function go(record){
     say('Đang trộn âm thanh…');await new Promise(r=>setTimeout(r,30));
     const mix=mixdown(film,$('music').checked),buf=audioCtx.createBuffer(1,mix.length,SR);buf.copyToChannel(mix,0);
     if(my!==run)return;
+    if(record&&ma){
+      player={src:{stop(){}},rec:null,timer:0};doNet(net);let bl=null,ly='';
+      try{bl=await xuatNhanh(film,mix,my,ma)}catch(e){ly=e.message;console.warn(e)}finally{doNet(1)}
+      if(my!==run){still(0);return}
+      if(bl){const first=film.scenes.flatMap(s=>s.events).find(e=>e.text);
+        const kept=await keepVideo(bl,'phim-hoat-hinh.mp4',Math.round(film.total),first?first.text.slice(0,40):'Phim hoạt hình');
+        stop('Xong video '+Math.round(film.total)+' giây, '+(net>1?'Full HD 1080p':'720p')+'.'+(kept?'':' Máy không giữ được bản tạm, ông lưu về ngay.'));still(0);upload();return}
+      if(typeof MediaRecorder!=='function'||!cv.captureStream)throw new Error('máy không dựng được video ('+ly+')');
+      say('Cách dựng nhanh không chạy được trên máy này, chuyển sang quay trực tiếp…');
+    }
+    if(record)doNet(net);
     const src=audioCtx.createBufferSource();src.buffer=buf;src.connect(audioCtx.destination);
     let rec=null;const chunks=[];let type='';
     drawFrame(film,0,$('subs').checked);
@@ -1781,7 +1822,7 @@ async function go(record){
       const dest=audioCtx.createMediaStreamDestination();src.connect(dest);
       const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
       type=['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x))||'';
-      rec=new MediaRecorder(stream,{mimeType:type||undefined,videoBitsPerSecond:6e6,audioBitsPerSecond:128e3});
+      rec=new MediaRecorder(stream,{mimeType:type||undefined,videoBitsPerSecond:net>1?12e6:7e6,audioBitsPerSecond:128e3});
       rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       rec.start(1000);
     }

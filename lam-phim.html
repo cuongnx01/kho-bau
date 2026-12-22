@@ -15,13 +15,13 @@ button:disabled{opacity:.45;cursor:default}button.mini{padding:4px 9px;border-co
 select{max-width:100%;min-width:0}.box .bar>span{max-width:100%}textarea{max-width:100%}
 .cast label{margin-right:10px;white-space:nowrap}.small{color:#aab6cf;font-size:13px}
 #save[hidden]{display:none!important}
-</style><script src="nav.js?v=202612222213" defer></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="nav.js?v=202612222250" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Làm phim hoạt hình</h1>
 <canvas id="cv" width="1280" height="720"></canvas>
 <div class="bar" style="margin-top:10px">
 <button id="play">▶ Xem thử</button><button id="make">🎬 Xuất video</button><button id="stop" disabled>Dừng</button>
-<label><input type="checkbox" id="voice" checked> Giọng đọc</label><label><input type="checkbox" id="subs" checked> Phụ đề</label><label><input type="checkbox" id="music" checked> Nhạc nền</label>
+<label><input type="checkbox" id="voice" checked> Giọng đọc</label><label><input type="checkbox" id="subs" checked> Phụ đề</label><label><input type="checkbox" id="music" checked> Nhạc nền</label><label>Độ nét <select id="net"><option value="1080">Full HD 1080p</option><option value="720">HD 720p (máy yếu)</option></select></label>
 </div>
 <div id="last" class="box" hidden><strong>Video đang mở</strong> <span id="lastInfo" class="small"></span><video id="lastVideo" controls playsinline preload="metadata" style="width:100%;margin-top:8px;border-radius:8px;background:#000"></video><button id="save" hidden style="display:block;width:100%;margin-top:8px;padding:12px;font-size:1.15em;font-weight:700">Tải video</button><button id="up" hidden style="margin-top:8px">⬆ Đưa video này lên web</button></div>
 <div id="libBox" class="box" hidden><strong>Video đã lưu trên web</strong> <span id="libInfo" class="small"></span><div id="lib"></div></div>
@@ -53,11 +53,19 @@ select{max-width:100%;min-width:0}.box .bar>span{max-width:100%}textarea{max-wid
 <div class="bar" style="margin-top:12px"><button id="addScene">+ Thêm cảnh</button><button id="sample" class="mini">Nạp truyện mẫu</button><button id="clear" class="mini">Xoá hết</button></div>
 <p class="small">Chó và mèo nói được với nhau: cảnh chỉ có thú thì nghe tiếng nói, cảnh có người thì chỉ nghe gâu gâu, meo meo. Tiếng kêu của chó mèo chọn theo tâm trạng: ghi thêm <b>vui, đói, hoảng sợ, buồn, cáu</b>, ví dụ <b>Mèo Mướp (đói)</b>. Muốn đổi thì ghi thêm "tiếng nói" hoặc "tiếng kêu", ví dụ <b>Chó Vện (Hỏi, tiếng nói): Mẹ nấu gì thế?</b></p>
 <p class="small">Kịch bản dán: ghi biểu cảm sau động tác, ví dụ <b>Mẹ (Vẫy tay, Cười híp mắt): Chào con!</b></p>
-<p class="small">Mỗi dòng là một lượt của một nhân vật. Để trống ô lời thì nhân vật chỉ làm động tác (khoảng 2,5 giây). Lần xem đầu web phải đọc từng câu nên hơi lâu; câu không đổi thì lần sau dùng lại. Lúc xuất video, web quay đúng theo thời gian thật, ông giữ nguyên trang này trên màn hình.</p>
+<p class="small">Mỗi dòng là một lượt của một nhân vật. Để trống ô lời thì nhân vật chỉ làm động tác (khoảng 2,5 giây). Lần xem đầu web phải đọc từng câu nên hơi lâu; câu không đổi thì lần sau dùng lại. Lúc xuất video, web dựng từng khung hình nên không phải ngồi chờ hết phim, ông mở tab khác làm việc cũng được, chỉ đừng đóng trang này.</p>
 </main>
+<script src="dung-chung.js?v=1"></script>
+<script src="lib/mp4-muxer.js?v=5"></script>
 <script src="canh.js?v=20261219"></script>
-<script src="phim.js?v=20261223"></script>
+<script src="phim.js?v=20261230"></script>
 <script src="nv.js?v=20261224"></script>
 <script src="mm.js?v=20261225"></script>
 <script src="dung-canh.js?v=20261219"></script>
+<script>
+/* Nhân vật, cảnh tự dựng và kịch bản dùng chung giữa web và tool trên Win (bật ở mục Ghi chú, trong tool thì luôn bật). */
+(()=>{const DS=[{ma:'nhan-vat',khoa:'phim-nhan-vat',mang:true},{ma:'canh-rieng',khoa:'phim-canh-rieng',mang:true},{ma:'kich-ban',khoa:'phim-kich-ban'}];let cham=false;
+for(const e of ['pointerdown','keydown'])addEventListener(e,ev=>{if(ev.isTrusted){cham=true;self.KB_BAN=true}},{once:true,capture:true});
+const chay=async()=>{try{if(await KBChung.khoaNho('phim',DS)&&!cham&&!sessionStorage.getItem('kb-phim-nap')){sessionStorage.setItem('kb-phim-nap','1');location.reload();return}}catch(e){}setTimeout(chay,8000)};chay()})();
+</script>
 </body></html>

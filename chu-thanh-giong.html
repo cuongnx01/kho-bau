@@ -3,19 +3,19 @@
 :root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}
 .box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px}
-label{display:block;margin:14px 0 6px}textarea,select{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+label{display:block;margin:14px 0 6px}textarea,select,input[type=url]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
 textarea{min-height:220px;resize:vertical}input[type=range]{width:100%}
 button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
 audio{width:100%;margin-top:16px}.small{color:#aab6cf;font-size:14px}
-</style><script src="nav.js?v=202612222213" defer></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="nav.js?v=202612222250" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Chữ thành giọng nói</h1>
 <div class="box">
 <p id="engine" class="small" role="status">Đang chuẩn bị bộ đọc…</p>
-<label for="link">Hoặc dán link bài viết trên mạng, bấm "Lấy bài" để lấy chữ về ô dưới, ông sửa xong rồi mới tạo giọng</label>
-<div style="display:flex;gap:.5rem;flex-wrap:wrap"><input id="link" type="url" inputmode="url" placeholder="https://..." style="flex:1 1 14rem;min-width:0"><button id="fetchBtn" type="button">🔗 Lấy bài</button></div>
 <label for="text">Nhập hoặc dán chữ cần đọc</label>
 <textarea id="text" maxlength="20000" placeholder="Ví dụ: Chào cả nhà, hôm nay ông kể một câu chuyện."></textarea>
+<label for="link">Hoặc dán link bài viết trên mạng rồi bấm "Lấy bài", chữ sẽ vào ô trên để ông sửa trước khi tạo giọng</label>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch"><input id="link" type="url" inputmode="url" placeholder="https://..." style="flex:1 1 14rem;min-width:0;width:auto"><button id="fetchBtn" type="button" style="margin:0">🔗 Lấy bài</button></div>
 <label for="file">Hoặc tải file chữ lên (.txt)</label>
 <input id="file" type="file" accept=".txt,text/plain">
 <label for="voice">Chọn giọng</label>
@@ -51,10 +51,10 @@ const b=$('fetchBtn');b.disabled=true;say('Đang lấy bài về…');
 try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
 const r=await fetch('https://r.jina.ai/'+u,{headers:{'x-return-format':'text'},signal:ctl.signal});clearTimeout(tm);
 if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.text();const t=cleanArticle(raw);
-if(t.length<80){say('Không lấy được nội dung bài này (trang chặn hoặc cần đăng nhập). Ông mở bài, chép chữ dán vào ô dưới nhé.');return}
+if(t.length<80){say('Không lấy được nội dung bài này (trang chặn hoặc cần đăng nhập). Ông mở bài, chép chữ dán vào ô trên nhé.');return}
 $('text').value=t.slice(0,20000);$('text').scrollIntoView({block:'center',behavior:'smooth'});
 say('Đã lấy '+t.length.toLocaleString('vi')+' chữ cái'+(t.length>20000?' (dài quá, chỉ giữ 20.000 chữ cái đầu)':'')+'. Ông đọc lại, sửa trong ô rồi bấm Tạo giọng đọc.')}
-catch(e){say('Lấy bài không được ('+(e.name==='AbortError'?'quá lâu':e.message)+'). Ông thử lại hoặc chép chữ dán vào ô dưới.')}
+catch(e){say('Lấy bài không được ('+(e.name==='AbortError'?'quá lâu':e.message)+'). Ông thử lại hoặc chép chữ dán vào ô trên.')}
 finally{b.disabled=false}};
 $('link').addEventListener('keydown',e=>{if(e.key==='Enter')$('fetchBtn').click()});
 // Mẫu nghe thử thu sẵn nên bấm là nghe được ngay.

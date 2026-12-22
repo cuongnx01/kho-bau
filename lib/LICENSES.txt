@@ -16,3 +16,6 @@ ag-psd (MIT) - đọc/ghi PSD;
 7-Zip WASM (7-Zip: LGPL-2.1 kèm quy định unRAR; chỉ dùng để GIẢI NÉN RAR, không bao giờ tạo RAR; xem lib/cd/7z/License.txt);
 LibreDWG qua @mlightcad/libredwg-web (GPL-3.0) - đọc DWG/DXF; vì thế mã trang này phát hành theo GPL-3.0;
 Ghostscript WASM @jspawn/ghostscript-wasm (AGPL-3.0) - đọc EPS/AI cũ; mã nguồn trang này công khai tại https://github.com/cuongnx01/kho-bau , bản Ghostscript gốc tại https://ghostscript.com .
+
+lib/tf/: transformers.js 3.7.6 (Apache-2.0) và ONNX Runtime Web (MIT) - giọng thành chữ, tạo nhạc.
+lib/mp4-muxer.js 5.2.2 (MIT) - ghép video MP4 ở trang Làm phim.

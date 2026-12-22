@@ -151,15 +151,45 @@ let db=null,saveT=0,memOnly=false;
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('kb-bang-trang',1);r.onupgradeneeded=()=>r.result.createObjectStore('boards',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('boards',mode),s=t.objectStore('boards'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
 async function dbAll(){return db?await tx('readonly',s=>s.getAll()):[]}
-async function dbPut(b){if(db)await tx('readwrite',s=>s.put(JSON.parse(JSON.stringify(b))))}
+async function dbPut(b){if(db)await tx('readwrite',s=>s.put(JSON.parse(KC.J(b))))}
 async function dbDel(id){if(db)await tx('readwrite',s=>s.delete(id))}
-function scheduleSave(){try{bkCheck()}catch(e){}$('saved').textContent='Đang lưu…';clearTimeout(saveT);saveT=setTimeout(saveNow,500)}
-async function saveNow(){if(!B)return;B.view=V;B.updated=Date.now();try{await dbPut(B);$('saved').textContent=memOnly?'Chưa lưu được (trình duyệt chặn)':'Đã lưu ✓'}catch(e){$('saved').textContent='Lưu lỗi: '+(e&&e.message||e)}}
-window.addEventListener('beforeunload',()=>{if(B){B.view=V;dbPut(B)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+function scheduleSave(){dirty=true;try{bkCheck()}catch(e){}$('saved').textContent='Đang lưu…';clearTimeout(saveT);saveT=setTimeout(saveNow,500)}
+/* Lưu có ghép: tab khác (hoặc tool) vừa sửa cùng bảng thì ghép từng vật lại, không đè mất của nhau. */
+const KC=window.KBChung,kenh='BroadcastChannel' in window?new BroadcastChannel('kb-bang-trang'):null;let dirty=false,goc='[]',gocTen='';
+const viewKey=b=>'kb-bt-v-'+b.id;
+function saveView(){if(!B)return;B.view=V;try{localStorage.setItem(viewKey(B),JSON.stringify(V))}catch(e){}}
+function dbGhep(id,fn){ // đọc rồi ghi trong cùng một lượt nên hai tab không chen nhau
+  return new Promise((res,rej)=>{const t=db.transaction('boards','readwrite'),st=t.objectStore('boards'),q=st.get(id);let kq;q.onsuccess=()=>{try{kq=fn(q.result||null);if(kq)st.put(kq)}catch(e){t.abort();rej(e)}};t.oncomplete=()=>res(kq);t.onerror=t.onabort=()=>rej(t.error||new Error('không ghi được'))})}
+async function saveNow(){if(!B)return;clearTimeout(saveT);saveView();if(!dirty)return;const b=B;dirty=false;
+  const cua=JSON.parse(KC.J(b.objs)),ten=b.name,g=JSON.parse(goc),gt=gocTen,anh={...b.assets};b.updated=Date.now();
+  if(!db){$('saved').textContent='Chưa lưu được (trình duyệt chặn)';dirty=true;return}
+  try{
+    const r=await dbGhep(b.id,c=>c?{...c,objs:KC.ghep(g,cua,c.objs),name:ten!==gt?ten:c.name,assets:{...c.assets,...anh},updated:Date.now(),rev:(c.rev||0)+1}:{id:b.id,name:ten,objs:cua,assets:anh,view:b.view,updated:Date.now(),rev:1});
+    nhanBan(b,cua,r);if(kenh)kenh.postMessage({id:b.id});$('saved').textContent=dirty?'Đang lưu…':'Đã lưu ✓'+(KC.on&&KC.ok?' · chung với '+(KC.tool?'web':'tool'):'');dongBoSoon()
+  }catch(e){dirty=true;$('saved').textContent='Lưu lỗi: '+(e&&e.message||e)}}
+/* Đưa bản vừa ghép vào bảng đang mở: giữ phần ông đang sửa dở, cập nhật phần bên kia sửa, và để Hoàn tác không xóa mất của bên kia. */
+function nhanBan(b,tu,r){Object.assign(b.assets,r.assets);b.rev=r.rev;
+  if(B!==b){b.objs=r.objs;b.name=r.name;return}
+  const moi=KC.J(r.objs);if(moi!==KC.J(tu)){
+    const ghep=x=>KC.ghep(tu,x,r.objs);b.objs=ghep(b.objs);hist=hist.slice(Math.max(0,hpos-30)).map(h=>KC.J(ghep(JSON.parse(h))));hpos=Math.min(hpos,30);hist=hist.slice(0,hpos+1);if(hist[hpos]!==snap()){hist.push(snap());hpos++}
+    _mL=-1;sel=new Set([...sel].filter(id=>byId(id)));upUndo();renderProps();redraw()}
+  if(b.name===gocTen||b.name===r.name){b.name=r.name;fillBsel()}
+  goc=moi;gocTen=r.name}
+const ban=()=>D||editing||tmp;
+let choT=0;async function docLai(id){ // tab khác hoặc tool vừa ghi bảng này
+  if(!db)return;if(B&&id===B.id&&ban()){clearTimeout(choT);choT=setTimeout(()=>docLai(id),400);return}
+  const r=await tx('readonly',s=>s.get(id)),i=boards.findIndex(b=>b.id===id);
+  if(!r){if(i<0)return;boards.splice(i,1);if(B&&B.id===id){B=null;dirty=false;if(!boards.length){const nb=newBoard('Bảng 1');boards.push(nb);await dbPut(nb)}loadBoard(boards[0]);toast('Bảng này vừa được xóa ở chỗ khác')}else fillBsel();return}
+  if(i<0){boards.push(r);fillBsel();return}
+  if(B&&B.id===id)nhanBan(B,JSON.parse(goc),r);else Object.assign(boards[i],r);if(B)fillBsel()}
+if(kenh)kenh.onmessage=e=>docLai(e.data.id).catch(()=>{});
+function saveKhiDong(){if(!B||!db||!dirty)return;dirty=false; // đang đóng trang: ghi thẳng một lần cho kịp
+  try{const t=db.transaction('boards','readwrite');t.objectStore('boards').put(JSON.parse(KC.J({...B,updated:Date.now(),rev:(B.rev||0)+1})));if(t.commit)t.commit();if(kenh)kenh.postMessage({id:B.id})}catch(e){dirty=true}}
+window.addEventListener('pagehide',()=>{if(editing)commitEdit();saveView();saveKhiDong()});window.addEventListener('beforeunload',()=>{if(editing)commitEdit();saveView();saveKhiDong()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();else dongBoSoon(50)});
 const newBoard=name=>({id:uid(),name:name||'Bảng '+(boards.length+1),objs:[],assets:{},view:{x:0,y:0,z:1,set:false},updated:Date.now()});
 function fillBsel(){const s=$('bsel');s.innerHTML='';[...boards].sort((a,b)=>a.name.localeCompare(b.name,'vi')).forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=b.name;s.appendChild(o)});s.value=B.id}
-function loadBoard(b){if(B&&B!==b){B.view=V;dbPut(B).catch(()=>{})}B=b;V=b.view||(b.view={x:0,y:0,z:1,set:false});if(!V.set){V.x=W/2;V.y=H/2;V.z=1;V.set=true}b.view=V;hist=[snap()];hpos=0;sel.clear();tmp=null;D=null;editing=null;editor.style.display='none';fillBsel();upUndo();renderProps();updHint();localStorage.setItem('kb-bt-last',b.id);redraw()}
+function loadBoard(b){if(B&&B!==b)saveNow();B=b;goc=KC.J(b.objs);gocTen=b.name;dirty=false;try{const v=JSON.parse(localStorage.getItem(viewKey(b))||'null');if(v)b.view=v}catch(e){}V=b.view||(b.view={x:0,y:0,z:1,set:false});if(!V.set){V.x=W/2;V.y=H/2;V.z=1;V.set=true}b.view=V;hist=[snap()];hpos=0;sel.clear();tmp=null;D=null;editing=null;editor.style.display='none';fillBsel();upUndo();renderProps();updHint();localStorage.setItem('kb-bt-last',b.id);redraw()}
 
 /* ---------- soạn chữ ---------- */
 const canText=o=>o&&(o.t==='sticky'||o.t==='shape'||o.t==='text'||o.t==='frame'||o.t==='card'||o.t==='table'||o.t==='arrow');
@@ -292,7 +322,7 @@ function doResize(w,shift){const {o,h,orig}=D,c0={x:orig.x+orig.w/2,y:orig.y+ori
  const F={x:-h.hx*orig.w/2,y:-h.hy*orig.h/2};const C={x:F.x+h.hx*nw/2,y:F.y+h.hy*nh/2};const cw=rot({x:c0.x+C.x,y:c0.y+C.y},c0,a);
  o.w=nw;o.h=o.t==='text'?orig.h:nh;o.x=cw.x-nw/2;o.y=cw.y-o.h/2;if(o.t==='table'&&D.tab){const kx=o.w/orig.w,ky=o.h/orig.h;o.cw=D.tab.cw.map(v=>v*kx);o.rh=D.tab.rh.map(v=>v*ky)}}
 window.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!D)return;const d=D;
- if(d.mode==='pinch'){if(ptrs.size<2){D=null;saveNow()}return}
+ if(d.mode==='pinch'){if(ptrs.size<2){D=null;saveView()}return}
  D=null;const w=toWorld(e.clientX,e.clientY);cv.style.cursor=cursorFor();
  if(d.mode==='pan'){saveSoon();return}
  if(d.mode==='move'){if(d.moved){commit()}renderProps();redraw();return}
@@ -305,7 +335,7 @@ window.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!D)return;co
  if(d.mode==='pen'){let pts=penLive;penLive=null;if(pts&&pts.length>2)pts=rdp(pts,.7/V.z);if(pts&&pts.length>=1){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),y0=Math.min(...ys),w2=Math.max(1,Math.max(...xs)-x0),h2=Math.max(1,Math.max(...ys)-y0);
    add({t:'pen',x:x0,y:y0,w:w2,h:h2,ow:w2,oh:h2,pts:pts.map(p=>[p.x-x0,p.y-y0]),color:penColor,sw:penHL?penW*3:penW,hl:penHL});commit()}redraw();return}});
 window.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(D&&D.mode!=='pan'){D=null;tmp=null;marquee=null;penLive=null;hoverT=null;redraw()}});
-let sT=0;function saveSoon(){clearTimeout(sT);sT=setTimeout(saveNow,600)}
+let sT=0;function saveSoon(){clearTimeout(sT);sT=setTimeout(saveView,600)}
 function hoverCursor(e){if(tool!=='select'||e.target!==cv||pres)return;const r=cv.getBoundingClientRect(),p0={sx:e.clientX-r.left,sy:e.clientY-r.top},h=pickHandle(p0);let c='default';
  if(h){c=h.k==='rot'?'grab':(h.k==='end'||h.k==='dot')?'crosshair':h.k==='label'?'ew-resize':({nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize'}[h.k]||'default')}
  else if(hitObj(toWorld(e.clientX,e.clientY)))c='move';cv.style.cursor=c}
@@ -392,19 +422,19 @@ stage.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/
 $('imgf').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
 
 /* ---------- menu, tệp, xuất ---------- */
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2600)}
+function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),ms||2600)}
 $('mfile').onclick=e=>{e.stopPropagation();$('filemenu').hidden=!$('filemenu').hidden};
 document.addEventListener('click',e=>{if(Date.now()-lpShown<700)return;if(!e.target.closest('.menuwrap'))closeMenus();if(!e.target.closest('.pop')&&!e.target.closest('#tools'))hidePops()});
 $('m-new').onclick=async()=>{closeMenus();const nm=prompt('Tên bảng mới:','Bảng '+(boards.length+1));if(nm===null)return;const b=newBoard(nm.trim()||undefined);boards.push(b);await dbPut(b);loadBoard(b)};
 $('m-ren').onclick=()=>{closeMenus();const nm=prompt('Đổi tên bảng:',B.name);if(nm&&nm.trim()){B.name=nm.trim();fillBsel();scheduleSave()}};
-$('m-dup').onclick=async()=>{closeMenus();saveNow();const b=JSON.parse(JSON.stringify(B));b.id=uid();b.name=B.name+' (bản sao)';boards.push(b);await dbPut(b);loadBoard(b);toast('Đã nhân đôi bảng')};
-$('m-del').onclick=async()=>{closeMenus();if(!confirm('Xóa bảng “'+B.name+'”? Không lấy lại được.'))return;const id=B.id;boards=boards.filter(b=>b.id!==id);await dbDel(id);B=null;if(!boards.length){const nb=newBoard('Bảng 1');boards.push(nb);await dbPut(nb)}loadBoard(boards[0])};
+$('m-dup').onclick=async()=>{closeMenus();saveNow();const b=JSON.parse(KC.J(B));b.id=uid();b.rev=0;b.name=B.name+' (bản sao)';boards.push(b);await dbPut(b);loadBoard(b);toast('Đã nhân đôi bảng')};
+$('m-del').onclick=async()=>{closeMenus();if(!confirm('Xóa bảng “'+B.name+'”? Không lấy lại được.'))return;const id=B.id;boards=boards.filter(b=>b.id!==id);await dbDel(id);if(kenh)kenh.postMessage({id});dongBoSoon();B=null;dirty=false;if(!boards.length){const nb=newBoard('Bảng 1');boards.push(nb);await dbPut(nb)}loadBoard(boards[0])};
 $('m-tpl').onclick=()=>{closeMenus();togglePop('tplpop')};
 $('bsel').onchange=e=>{const b=boards.find(x=>x.id===e.target.value);if(b){saveNow();loadBoard(b)}};
 function saveFile(){closeMenus();B.view=V;const blob=new Blob([JSON.stringify({kind:'kho-bau-bang-trang',v:1,board:B})],{type:'application/json'});dl(blob,(B.name.replace(/[^\p{L}\p{N} _-]/gu,'')||'bang-trang')+'.json')}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('m-save').onclick=saveFile;$('m-open').onclick=()=>{closeMenus();$('openf').click()};
-$('openf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.kind!=='kho-bau-bang-trang'||!j.board||!Array.isArray(j.board.objs))throw 0;const b=j.board;b.id=uid();b.name=(b.name||'Bảng')+' (mở từ file)';b.assets=b.assets||{};b.view={x:0,y:0,z:1,set:false};boards.push(b);await dbPut(b);loadBoard(b);fit();toast('Đã mở “'+f.name+'”')}catch(_){toast('File này không phải bảng của Kho báu')}};
+$('openf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.kind!=='kho-bau-bang-trang'||!j.board||!Array.isArray(j.board.objs))throw 0;const b=j.board;b.id=uid();b.rev=0;b.name=(b.name||'Bảng')+' (mở từ file)';b.assets=b.assets||{};b.view={x:0,y:0,z:1,set:false};boards.push(b);await dbPut(b);loadBoard(b);fit();toast('Đã mở “'+f.name+'”')}catch(_){toast('File này không phải bảng của Kho báu')}};
 function renderPNG(maxSide,box){let x0,y0,x1,y1;if(box){({x0,y0,x1,y1}=box)}else{if(!B.objs.length)return null;const bb=B.objs.map(bbox),pad=48;x0=Math.min(...bb.map(b=>b.x))-pad;y0=Math.min(...bb.map(b=>b.y))-pad;x1=Math.max(...bb.map(b=>b.x+b.w))+pad;y1=Math.max(...bb.map(b=>b.y+b.h))+pad}
  const k=Math.min(2,maxSide/Math.max(x1-x0,y1-y0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((x1-x0)*k));c.height=Math.max(1,Math.round((y1-y0)*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.translate(-x0,-y0);
  for(const o of B.objs)o._edit=false;drawScene(g,B.objs);return c}
@@ -543,7 +573,7 @@ $('m-find').onclick=findOpen;$('findx').onclick=()=>{$('findbar').hidden=true};$
 $('findin').addEventListener('input',findRun);$('findin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();findGo(e.shiftKey?-1:1)}if(e.key==='Escape')$('findbar').hidden=true});
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&!pres){e.preventDefault();findOpen()}},true);
 // ===== backup reminder =====
-function bkCheck(){const t=+localStorage.getItem('kb-bt-file')||0,n=B&&B.objs.length;$('bk').hidden=!(n>=3&&Date.now()-t>3*864e5)}
+function bkCheck(){const t=Math.max(+localStorage.getItem('kb-bt-file')||0,+localStorage.getItem('kb-bt-chung')||0),n=B&&B.objs.length;$('bk').hidden=!(n>=3&&Date.now()-t>3*864e5)}
 $('bk').onclick=()=>{saveFile()};
 const _sf=saveFile;saveFile=function(){_sf();try{localStorage.setItem('kb-bt-file',Date.now())}catch(e){}bkCheck()};
 $('m-save').onclick=saveFile;
@@ -553,8 +583,48 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touchMod
 window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);if(lastTap&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)>30)lastTap=null}},true);
 window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;clearTimeout(lpT);if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)return;const t=Date.now();if(lastTap&&t-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap=null;cv.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true}))}else lastTap={t,x:e.clientX,y:e.clientY}});
 
+// ===== dùng chung giữa web và tool trên Win =====
+let sdb=null;const kho2=()=>sdb?Promise.resolve(sdb):new Promise((res,rej)=>{const r=indexedDB.open('kb-bang-trang-chung',1);r.onupgradeneeded=()=>r.result.createObjectStore('y',{keyPath:'id'});r.onsuccess=()=>res(sdb=r.result);r.onerror=()=>rej(r.error)});
+const yy=async(mode,fn)=>{const d=await kho2();return new Promise((res,rej)=>{const t=d.transaction('y',mode),r=fn(t.objectStore('y'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+const G='ghi-chu';let dbT=0,dangDB=false;
+function dongBoSoon(ms){if(!KC.on)return;clearTimeout(dbT);dbT=setTimeout(dongBo,ms||700)}
+const khoaAnh=objs=>[...new Set(objs.filter(o=>o.t==='image'&&o.img).map(o=>o.img))];
+async function guiAnh(id,L){const can=khoaAnh(L.objs);if(!can.length)return;const co=new Set((await KC.goi(G+'/'+id+'/anh')).keys);for(const k of can)if(!co.has(k)&&L.assets[k])await KC.goi(G+'/'+id+'/anh/'+k,L.assets[k])}
+async function layAnh(id,objs,co){const a={};for(const k of khoaAnh(objs))if(!co[k])try{a[k]=(await KC.goi(G+'/'+id+'/anh/'+k)).data}catch(e){}return a}
+async function day(id,L,rev){await guiAnh(id,L);const r=await KC.goi(G+'/'+id,{base:rev,name:L.name,data:{objs:L.objs}});if(r.ok)await yy('readwrite',s=>s.put({id,rev:r.rev,base:KC.J(L.objs),name:L.name}));return r.ok}
+async function dongBo(){
+  clearTimeout(dbT);if(!KC.on||!db||dangDB)return;dangDB=true;
+  try{await KC.khoa('kb-chung-ghi-chu',async()=>{
+    const {items}=await KC.goi(G),M=new Map(items.map(x=>[x.id,x])),Ls=new Map((await dbAll()).map(b=>[b.id,b])),Ys=new Map((await yy('readonly',s=>s.getAll())).map(y=>[y.id,y]));
+    const bao=async id=>{if(kenh)kenh.postMessage({id});await docLai(id)};
+    for(const id of new Set([...M.keys(),...Ls.keys(),...Ys.keys()])){
+      const L=Ls.get(id),S=M.get(id),Y=Ys.get(id);
+      if(!L){
+        if(!S||S.deleted){if(Y)await yy('readwrite',s=>s.delete(id));continue}
+        if(Y&&S.rev===Y.rev){const r=await KC.goi(G+'/'+id,{base:S.rev,name:S.name,deleted:true});if(r.ok)await yy('readwrite',s=>s.delete(id));continue} // ông đã xóa ở đây
+        const it=(await KC.goi(G+'/'+id)).item;if(!it||!it.data)continue;const objs=it.data.objs||[],assets=await layAnh(id,objs,{});
+        await dbGhep(id,c=>c||{id,name:it.name,objs,assets,view:{x:0,y:0,z:1,set:false},updated:it.updated,rev:1});await yy('readwrite',s=>s.put({id,rev:it.rev,base:KC.J(objs),name:it.name}));await bao(id);continue}
+      if(!S){if(!Y&&!L.objs.length)continue;await day(id,L,0);continue} // bảng trống chưa dùng thì chưa gửi
+      const suaDay=!Y||KC.J(L.objs)!==Y.base||L.name!==Y.name;
+      if(S.deleted){if(Y&&!suaDay){await dbDel(id);await yy('readwrite',s=>s.delete(id));await bao(id)}else await day(id,L,S.rev);continue}
+      if(Y&&S.rev===Y.rev){if(suaDay)await day(id,L,S.rev);continue}
+      const it=(await KC.goi(G+'/'+id)).item;if(!it||!it.data)continue;const kia=it.data.objs||[],moi=await layAnh(id,kia,L.assets),bs=Y?JSON.parse(Y.base):[];
+      const r=await dbGhep(id,c=>c?{...c,objs:KC.ghep(bs,c.objs,kia),name:Y&&c.name===Y.name?it.name:c.name,assets:{...c.assets,...moi},rev:(c.rev||0)+1,updated:Date.now()}:null);
+      if(!r)continue;await yy('readwrite',s=>s.put({id,rev:it.rev,base:KC.J(kia),name:it.name}));await bao(id);
+      if(KC.J(r.objs)!==KC.J(kia)||r.name!==it.name)await day(id,r,it.rev);
+    }
+    // bảng trống tự tạo lúc mới mở thì bỏ đi khi đã có bảng thật từ bên kia
+    const that=boards.filter(b=>b.objs.length||Ys.has(b.id)||M.has(b.id));
+    for(const b of [...boards])if(!b.objs.length&&/^Bảng 1$/.test(b.name)&&!M.has(b.id)&&!Ys.has(b.id)&&that.length&&!dirty&&!ban()){await dbDel(b.id);boards=boards.filter(x=>x!==b);if(B===b){B=null;loadBoard(that[0])}else fillBsel()}
+    localStorage.setItem('kb-bt-chung',Date.now())})}
+  catch(e){}
+  dangDB=false;chungLbl();if(!document.hidden)dbT=setTimeout(dongBo,KC.ok?4000:15000)}
+function chungLbl(){const m=$('m-chung');if(KC.tool){m.hidden=true}else{m.hidden=/iPhone|iPad|Android/i.test(navigator.userAgent);m.textContent=KC.on?'🔗 Dùng chung với tool Win: bật'+(KC.ok?'':' (tool chưa mở)'):'🔗 Dùng chung với tool Win: tắt'}
+  if(!dirty&&/^Đã lưu|^$|chung/.test($('saved').textContent)&&KC.on)$('saved').textContent=KC.ok?'Đã lưu ✓ · chung với '+(KC.tool?'web':'tool'):'Đã lưu ✓';try{bkCheck()}catch(e){}}
+$('m-chung').onclick=async()=>{closeMenus();if(KC.on){KC.tat();chungLbl();return toast('Đã tắt dùng chung. Ghi chú ở đây vẫn còn nguyên.')}
+  toast('Đang tìm tool trên máy này…');try{await KC.bat();toast('Đã nối với tool. Ghi chú trên web và trong tool giờ là một.');dongBo()}catch(e){toast('Chưa thấy tool. Ông mở Kho báu trên Win trước rồi bấm lại; Chrome hỏi quyền truy cập thiết bị thì bấm Cho phép.',7000)}chungLbl()};
 (async()=>{resize();try{db=await idb();boards=await dbAll()}catch(e){memOnly=true;db=null;boards=[]}
  if(!boards.length){const b=newBoard('Bảng 1');boards.push(b);await dbPut(b)}
  const last=localStorage.getItem('kb-bt-last');loadBoard(boards.find(b=>b.id===last)||boards[0]);$('saved').textContent=memOnly?'Trình duyệt không cho lưu: nhớ bấm Tệp → Lưu ra file':'';
- bkCheck();window.__bt={get B(){return B},get V(){return V},get sel(){return sel},byId,setTool,fit,commit,template,boardsRef:()=>boards}})();
+ bkCheck();chungLbl();dongBo();window.__bt={get B(){return B},get V(){return V},get sel(){return sel},byId,setTool,fit,commit,template,boardsRef:()=>boards}})();
 })();

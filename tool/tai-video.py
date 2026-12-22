@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
 """Tải video / âm thanh từ YouTube, Shorts, TikTok, Facebook Reel... về máy.
 Chạy trên máy của ông (127.0.0.1), dùng công cụ yt-dlp. Không gửi dữ liệu đi đâu."""
-import json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request, uuid, webbrowser
+import hashlib, importlib, json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get('KB_PORT') or 8765)
-TOKEN = secrets.token_hex(16)
+TOKEN = os.environ.get('KB_TOKEN') or secrets.token_hex(16)      # khoi dong lai van giu ma cu de trang dang mo khong bi loi
 APPDIR = os.path.dirname(os.path.abspath(__file__))
 ORIGIN = (os.environ.get('KB_ORIGIN') or 'https://cuongnx01.github.io/kho-bau/').rstrip('/') + '/'
 SITE = os.environ.get('KB_SITE') or os.path.join(APPDIR, 'du-lieu-trang')
 DEFAULT_OUT = os.path.join(os.path.expanduser("~"), "Downloads", "Kho-bau-tai-video")
 CFG = os.path.join(os.path.expanduser("~"), ".kho-bau-tai-video.json")
+WEB_ORIGIN = "/".join(ORIGIN.split("/")[:3])                     # trang web Kho bau, trang duy nhat ben ngoai duoc dung chung du lieu
+NOWIN = 0x08000000 if os.name == "nt" else 0                     # khong nhay cua so den
+KHO = os.environ.get("KB_KHO") or os.path.join(APPDIR, "du-lieu-cua-ong")
+MODELS = os.environ.get("KB_MODELS") or os.path.join(APPDIR, "mo-hinh")
 
 def load_out():
     try:
@@ -49,10 +53,74 @@ def pick_dir():
     code = ("import tkinter as tk\nfrom tkinter import filedialog\nr=tk.Tk();r.withdraw();r.attributes('-topmost',True)\n"
             "print(filedialog.askdirectory(initialdir=%r,title='Chọn thư mục lưu video',parent=r) or '')" % OUT)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env)
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env, creationflags=NOWIN)
     return os.path.normpath(r.stdout.strip()) if r.stdout.strip() else ""
 JOBS = {}
 LAST_GET = [0.0]
+
+def new_job(kind, title):
+    jid = uuid.uuid4().hex[:8]
+    for k in [k for k, j in list(JOBS.items()) if j.get("state") != "run" and time.time() - j.get("t", 0) > 6 * 3600]: JOBS.pop(k, None)
+    JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…", "kind": kind, "title": str(title)[:200], "t": time.time()}
+    return jid
+
+def working():
+    """Con viec dang chay (tai, nen, tach nhac, tai du lieu) thi tool khong duoc tu tat hay tu khoi dong lai."""
+    return any(j.get("state") == "run" for j in list(JOBS.values())) or SEP["busy"] > 0 or PIP_LOCK.locked()
+
+def beep():
+    if os.name == "nt":
+        try:
+            import winsound; winsound.MessageBeep()
+        except Exception: pass
+
+# ---------------- thu vien Python: tu cai va tu cap nhat ----------------
+PIP_LOCK = threading.Lock()
+STAMP = os.path.join(APPDIR, ".thu-vien.json")
+DEPS = {"msg": ""}
+def stamp_get():
+    try:
+        with open(STAMP, encoding="utf8") as f: return json.load(f)
+    except Exception: return {}
+def stamp_set(**kw):
+    d = stamp_get(); d.update(kw)
+    try:
+        with open(STAMP + ".tmp", "w", encoding="utf8") as f: json.dump(d, f)
+        os.replace(STAMP + ".tmp", STAMP)
+    except Exception: pass
+def pip_install(*pk):
+    if os.environ.get("KB_NOPIP"): return False, "tat"
+    try:
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "-U"] + list(pk),
+                           capture_output=True, text=True, errors="replace", timeout=1800, creationflags=NOWIN)
+        return r.returncode == 0, (r.stderr or r.stdout or "")[-300:]
+    except Exception as e:
+        return False, str(e)[-300:]
+def forget_ytdlp():
+    for m in [m for m in sys.modules if m.split(".")[0] in ("yt_dlp", "yt_dlp_ejs")]: sys.modules.pop(m, None)
+    importlib.invalidate_caches()
+def update_ytdlp(force=False):
+    """Bo tai video hong la do YouTube, TikTok doi cach chan: moi ngay tu lay ban moi mot lan.
+    Kem Deno (mien phi) de YouTube cho du cac muc net."""
+    if not force and time.time() - stamp_get().get("ytdlp", 0) < 20 * 3600: return True, ""
+    with PIP_LOCK:
+        DEPS["msg"] = "Đang cập nhật bộ tải video…"
+        ok, err = pip_install("yt-dlp[default]", "deno", "imageio-ffmpeg")
+        if not ok: ok, err = pip_install("yt-dlp")
+        if ok:
+            stamp_set(ytdlp=time.time())
+            if not any(j.get("state") == "run" and j.get("kind") == "tai" for j in list(JOBS.values())): forget_ytdlp()
+        DEPS["msg"] = "" if ok else "Chưa cập nhật được bộ tải video (cần mạng)."
+        return ok, err
+def find_deno():
+    import sysconfig
+    ext = ".exe" if os.name == "nt" else ""
+    for sch in (None, "nt_user" if os.name == "nt" else "posix_user"):
+        try: d = sysconfig.get_path("scripts") if sch is None else sysconfig.get_path("scripts", sch)
+        except Exception: continue
+        f = os.path.join(d or "", "deno" + ext)
+        if os.path.isfile(f): return f
+    return shutil.which("deno")
 
 def ffmpeg_path():
     try:
@@ -63,6 +131,8 @@ def ffmpeg_path():
         return shutil.which("ffmpeg")
 
 def yt():
+    if PIP_LOCK.locked():
+        with PIP_LOCK: pass                                     # doi cap nhat xong roi moi tai
     import yt_dlp
     return yt_dlp
 
@@ -75,7 +145,16 @@ def base_opts(outdir=None):
     f = ffmpeg_path()
     if f:
         o["ffmpeg_location"] = f
+    d = find_deno()
+    if d: o["js_runtimes"] = {"deno": {"path": d}}
     return o
+
+def video_opts(quality):
+    """Chon hinh: dung do phan giai ong chon (tinh theo canh ngan, video doc cung dung), uu tien H.264 + AAC de may nao cung mo duoc."""
+    q = str(quality or "1080")
+    if q == "best": sort = ["res", "fps", "vcodec:h264", "acodec:aac"]
+    else: sort = ["res:%d" % int(q), "vcodec:h264", "fps", "acodec:aac"]
+    return {"format": "bv*+ba/b", "format_sort": sort, "merge_output_format": "mp4"}
 
 INFO_CACHE = {}
 
@@ -88,10 +167,19 @@ def get_info(url):
     return {"title": d.get("title"), "thumb": d.get("thumbnail"), "duration": d.get("duration"),
             "uploader": d.get("uploader") or d.get("channel"), "site": d.get("extractor_key")}
 
+TAI_CUNG = threading.Semaphore(2)
 def run_job(jid, url, mode, quality):
+    J = JOBS[jid]; J["msg"] = "Đang chờ tới lượt…"
+    with TAI_CUNG:
+        if J.get("cancel"): J.update(state="error", msg="Đã hủy."); return
+        keep_awake(True)
+        try: tai_mot(jid, url, mode, quality)
+        finally: keep_awake(False)
+def tai_mot(jid, url, mode, quality):
     J = JOBS[jid]
     outdir = OUT
     def hook(h):
+        if J.get("cancel"): raise RuntimeError("Đã hủy theo yêu cầu.")
         if h["status"] == "downloading":
             tot = h.get("total_bytes") or h.get("total_bytes_estimate") or 0
             J["pct"] = round(100 * h.get("downloaded_bytes", 0) / tot, 1) if tot else J.get("pct", 0)
@@ -103,12 +191,9 @@ def run_job(jid, url, mode, quality):
         o["format"] = "bestaudio/best"
         o["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": quality or "192"}]
     else:
-        h = int(quality) if quality and quality != "best" else 4320
-        # uu tien H.264 + AAC de Windows mo duoc ngay (HEVC/AV1/VP9 hay khong mo duoc)
-        o["format"] = ("bv*[vcodec^=avc1][height<=%d]+ba[acodec^=mp4a]/bv*[vcodec^=avc1][height<=%d]+ba/b[vcodec^=avc1][height<=%d]/bv*[height<=%d]+ba/b[height<=%d]/best" % (h, h, h, h, h))
-        o["format_sort"] = ["vcodec:h264", "res", "acodec:aac"]
-        o["merge_output_format"] = "mp4"
+        o.update(video_opts(quality))
     try:
+        if PIP_LOCK.locked(): J["msg"] = "Đang cập nhật bộ tải, xong sẽ tự tải tiếp…"
         with yt().YoutubeDL(o) as y:
             d = None
             c = INFO_CACHE.pop(url, None)
@@ -121,6 +206,7 @@ def run_job(jid, url, mode, quality):
                 d = y.extract_info(url, download=True)
             if d.get("entries"):
                 d = next(iter(d["entries"]))
+            J["title"] = str(d.get("title") or J.get("title") or "")[:200]
             fn = y.prepare_filename(d)
             if mode == "audio":
                 fn = os.path.splitext(fn)[0] + ".mp3"
@@ -129,61 +215,103 @@ def run_job(jid, url, mode, quality):
         note = ""
         if mode != "audio":
             try:
-                note = make_playable(fn, J)
+                note, fn = make_playable(fn, J, jid)
             except Exception as e:
                 note = " (Chưa kiểm tra được định dạng: %s)" % clean_err(e)
-        J.update(state="done", pct=100, file=fn, msg="Xong rồi." + note)
+        wh = ""
+        if mode != "audio":
+            i = probe_info(fn) if os.path.isfile(fn) and ffmpeg_path() else {}
+            if i.get("h"): wh = " Độ nét %dp." % min(i["w"], i["h"])
+        J.update(state="done", pct=100, file=fn, msg="Xong rồi." + wh + note); beep()
     except Exception as e:
-        J.update(state="error", msg=clean_err(e))
+        J.update(state="error", msg="Đã hủy." if J.get("cancel") else clean_err(e))
 
 def probe_streams(path):
     f = ffmpeg_path()
     if not f:
         return None, None
-    r = subprocess.run([f, "-hide_banner", "-i", path], capture_output=True, text=True, errors="replace")
+    r = subprocess.run([f, "-hide_banner", "-i", path], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NOWIN)
     t = r.stderr or ""
     mv = re.search(r"Video: (\w+)", t)
     return (mv.group(1).lower() if mv else None), ("Audio:" in t)
 
-def make_playable(fn, J):
-    """Neu video khong phai H.264 thi doi sang H.264 + AAC de Windows mo duoc. Tra ve ghi chu."""
+HW = {"enc": None}
+def hw_encoder():
+    """Card do hoa co bo nen H.264 thi dung cho nhanh (thu that mot doan ngan, chay duoc moi dung)."""
+    if HW["enc"] is None:
+        HW["enc"] = ""
+        if os.name == "nt":
+            for e in ("h264_nvenc", "h264_qsv", "h264_amf"):
+                try:
+                    r = subprocess.run([ffmpeg_path(), "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=1",
+                                        "-c:v", e, "-pix_fmt", "yuv420p" if e != "h264_qsv" else "nv12", "-f", "null", "-"], capture_output=True, timeout=40, creationflags=NOWIN)
+                    if r.returncode == 0: HW["enc"] = e; break
+                except Exception: pass
+    return HW["enc"]
+def enc_args(e):
+    if e == "h264_nvenc": return ["-c:v", e, "-preset", "p5", "-rc", "vbr", "-cq", "21", "-b:v", "0", "-pix_fmt", "yuv420p"]
+    if e == "h264_qsv": return ["-c:v", e, "-global_quality", "21", "-pix_fmt", "nv12"]
+    if e == "h264_amf": return ["-c:v", e, "-quality", "quality", "-rc", "cqp", "-qp_i", "20", "-qp_p", "22", "-pix_fmt", "yuv420p"]
+    return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
+
+def ff_progress(cmd, J, dur, label, jid=None):
+    """Chay ffmpeg, bao phan tram va thoi gian con lai. Tra ve (ma loi, loi)."""
+    flags = (0x08000000 | 0x00004000) if os.name == "nt" else 0
+    p = subprocess.Popen(cmd[:1] + ["-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats"] + cmd[1:],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", creationflags=flags)
+    if jid: PROCS[jid] = p
+    err = []; th = threading.Thread(target=lambda: err.append(p.stderr.read()), daemon=True); th.start(); t0 = time.time()
+    for line in p.stdout:
+        m = re.match(r"out_time_(?:us|ms)=(\d+)", line)
+        if m and dur > 0:
+            f = min(0.99, int(m.group(1)) / 1e6 / dur); J["pct"] = int(f * 100)
+            J["msg"] = "%s %d%%%s" % (label, J["pct"], " · còn " + fmt_eta((1 - f) * (time.time() - t0) / f) if f > .02 else "")
+    p.wait(); th.join(5)
+    if jid: PROCS.pop(jid, None)
+    return p.returncode, (err[0] if err else "").strip()[-250:]
+
+def make_playable(fn, J, jid=None):
+    """Neu video khong phai H.264 thi doi sang H.264 + AAC de Windows mo duoc. Tra ve (ghi chu, duong dan file)."""
     if not os.path.exists(fn):
-        return ""
+        return "", fn
     vc, has_audio = probe_streams(fn)
     note = ""
     if vc and vc != "h264":
-        J["msg"] = "Đang đổi sang định dạng Windows mở được (H.264)… có thể mất vài phút"; J["pct"] = 99
-        f = ffmpeg_path()
+        dur = probe_info(fn)["dur"]
         tmp = os.path.splitext(fn)[0] + ".h264.tmp.mp4"
-        cmd = [f, "-y", "-hide_banner", "-loglevel", "error", "-i", fn, "-c:v", "libx264", "-preset", "veryfast",
-               "-crf", "24", "-pix_fmt", "yuv420p"]
-        cmd += (["-c:a", "aac", "-b:a", "192k"] if has_audio else ["-an"])
-        cmd += ["-movflags", "+faststart", tmp]
-        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
-        if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 0:
-            os.replace(tmp, fn)
+        ok = False
+        for e in ([hw_encoder()] if hw_encoder() else []) + [""]:
+            J["msg"] = "Đang đổi sang định dạng máy nào cũng mở được…"
+            rc, _ = ff_progress([ffmpeg_path(), "-i", fn] + enc_args(e) + (["-c:a", "aac", "-b:a", "192k"] if has_audio else ["-an"]) +
+                                ["-movflags", "+faststart", tmp], J, dur, "Đang đổi sang định dạng máy nào cũng mở được…", jid)
+            if J.get("cancel"): break
+            if rc == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 0: ok = True; break
+        if ok:
+            new = fn if fn.lower().endswith(".mp4") else unique_path(os.path.splitext(fn)[0] + ".mp4")
+            os.replace(tmp, new)
+            if new != fn: os.remove(fn); fn = new
             note += " Đã đổi từ %s sang H.264 cho dễ mở." % vc.upper()
         else:
             try: os.remove(tmp)
             except Exception: pass
-            note += " (Video dạng %s, chưa đổi được sang H.264.)" % vc.upper()
+            note += " (Giữ nguyên dạng %s.)" % vc.upper()
     if vc and not has_audio:
         note += " Lưu ý: video này nguồn không có tiếng."
-    return note
+    return note, fn
 
 def pick_files():
     code = ("import tkinter as tk\nfrom tkinter import filedialog\nr=tk.Tk();r.withdraw();r.attributes('-topmost',True)\n"
             "for p in filedialog.askopenfilenames(title='Chọn video cần nén',parent=r,"
             "filetypes=[('Video','*.mp4 *.mov *.mkv *.webm *.avi *.m4v *.flv *.wmv *.ts *.mpg'),('Tất cả','*.*')]): print(p)")
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env)
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env, creationflags=NOWIN)
     return [os.path.normpath(x.strip()) for x in r.stdout.splitlines() if x.strip()]
 
 def pick_any_dir(start=""):
     code = ("import tkinter as tk\nfrom tkinter import filedialog\nr=tk.Tk();r.withdraw();r.attributes('-topmost',True)\n"
             "print(filedialog.askdirectory(initialdir=%r,title='Chọn thư mục lưu video đã nén',parent=r) or '')" % (start or os.path.expanduser("~")))
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env)
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env, creationflags=NOWIN)
     return os.path.normpath(r.stdout.strip()) if r.stdout.strip() else ""
 
 def open_folder_of(path):
@@ -216,7 +344,7 @@ def human(n):
 
 def probe_info(path):
     f = ffmpeg_path()
-    r = subprocess.run([f, "-hide_banner", "-i", path], capture_output=True, text=True, errors="replace")
+    r = subprocess.run([f, "-hide_banner", "-i", path], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NOWIN)
     t = r.stderr or ""
     d = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", t)
     dur = (int(d.group(1)) * 3600 + int(d.group(2)) * 60 + float(d.group(3))) if d else 0
@@ -327,10 +455,7 @@ def run_compress(jid, src, pct, level, res, outdir=""):
         os.replace(tmp, out)
         got = round((1 - nsize / size) * 100)
         J.update(state="done", pct=100, file=out, msg="%s → %s (giảm %d%%). Đã lưu: %s" % (human(size), human(nsize), got, out))
-        if os.name == "nt":
-            try:
-                import winsound; winsound.MessageBeep()
-            except Exception: pass
+        beep()
     except Exception as e:
         J.update(state="error", msg=clean_err(e))
     finally:
@@ -362,17 +487,17 @@ progress{width:100%;height:14px}.small{color:#aab6cf;font-size:14px}img{max-widt
 <p id="st" class="small" role="status"></p><progress id="bar" max="100" value="0" hidden></progress><div id="list"></div>
 </div>
 <div class="box"><button id="up" type="button" style="margin-top:0">🔄 Cập nhật công cụ tải</button>
-<p class="small">Khi YouTube đổi cách chặn và công cụ ngừng chạy, ông bấm nút này rồi mở lại chương trình. Ông chọn thư mục lưu ở ô "Lưu vào thư mục" phía trên, chương trình nhớ lựa chọn cho lần sau.</p></div>
+<p class="small">Bộ tải tự cập nhật mỗi ngày. Khi YouTube, TikTok vừa đổi cách chặn mà tải bị lỗi, ông bấm nút này là lấy bản mới nhất ngay. Ông chọn thư mục lưu ở ô "Lưu vào thư mục" phía trên, chương trình nhớ lựa chọn cho lần sau.</p></div>
 <script>
 const T="__TOKEN__",$=i=>document.getElementById(i);
 const api=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:JSON.stringify(b||{})});return r.json()};
-const Q={video:[['best','Cao nhất'],['1080','1080p'],['720','720p'],['480','480p'],['360','360p']],audio:[['192','192 kbps'],['128','128 kbps'],['320','320 kbps']]};
+const Q={video:[['1080','1080p (Full HD, nhanh, nên dùng)'],['best','Cao nhất có (2K, 4K nếu video có, lâu hơn)'],['1440','2K (1440p)'],['720','720p'],['480','480p'],['360','360p']],audio:[['192','192 kbps'],['128','128 kbps'],['320','320 kbps']]};
 const fillQ=()=>{$('q').innerHTML=Q[$('m').value].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')};$('m').onchange=fillQ;fillQ();
 let timer=null;
 const links=()=>[...new Set(($('u').value.match(/https?:\/\/[^\s"'<>]+/g)||[]))];
 const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').slice(0,70);
 $('u').addEventListener('change',async()=>{const L=links();if(!L.length)return;
-  if(L.length>1){$('info').textContent='Có '+L.length+' link. Bấm "Tải về máy" để tải lần lượt, mỗi lần 2 video.';return}
+  if(L.length>1){$('info').textContent='Có '+L.length+' link. Bấm "Tải về máy" để tải lần lượt, mỗi lần 2 video. Đóng cửa sổ thì tool vẫn tải tiếp cho xong.';return}
   $('info').textContent='Đang xem link…';
   const d=await api('/api/info',{url:L[0]});if(d.error){$('info').textContent='Không đọc được link: '+d.error;return}
   const m=d.duration?Math.floor(d.duration/60)+':'+String(d.duration%60).padStart(2,'0'):'';
@@ -380,20 +505,19 @@ $('u').addEventListener('change',async()=>{const L=links();if(!L.length)return;
 let running=false;
 $('go').onclick=async()=>{const L=links();if(!L.length){$('st').textContent='Ông dán link đầy đủ nhé (mỗi dòng một link).';return}
   if(running)return;running=true;$('go').disabled=true;$('bar').hidden=true;$('list').innerHTML='';
-  const mode=$('m').value,quality=$('q').value;let done=0,fail=0,next=0;
-  const rows=L.map(u=>{const d=document.createElement('div');d.className='it';d.innerHTML='<div class="t"></div><progress max="100" value="0"></progress><div class="s small">Đang chờ…</div>';d.querySelector('.t').textContent=short(u);$('list').appendChild(d);return d});
-  const sum=()=>{$('st').textContent='Đã xong '+done+'/'+L.length+(fail?' · lỗi '+fail:'')+'…'};sum();
-  const one=async i=>{const bar=rows[i].querySelector('progress'),s=rows[i].querySelector('.s');
-    try{const d=await api('/api/start',{url:L[i],mode,quality});if(!d.id)throw new Error(d.error||'không bắt đầu được');
-      await new Promise(res=>{const tm=setInterval(async()=>{let p;try{p=await api('/api/progress',{id:d.id})}catch(e){return}
-        bar.value=p.pct||0;s.textContent=p.msg||'';
-        if(p.state==='done'){clearInterval(tm);bar.value=100;s.textContent='✅ '+(p.file||'').split(/[\\/]/).pop()+(p.msg&&p.msg!=='Xong rồi.'?' — '+p.msg.replace('Xong rồi.','').trim():'');done++;sum();res()}
-        else if(p.state==='error'){clearInterval(tm);s.textContent='❌ '+p.msg;fail++;done++;sum();res()}},800)})}
-    catch(e){s.textContent='❌ '+e.message;fail++;done++;sum()}};
-  const worker=async()=>{while(next<L.length){const i=next++;await one(i)}};
-  await Promise.all([worker(),worker()]);
-  running=false;$('go').disabled=false;
-  $('st').textContent='Xong '+(L.length-fail)+'/'+L.length+' video'+(fail?' · lỗi '+fail+' (nếu là YouTube/TikTok vừa đổi thì bấm "Cập nhật công cụ tải")':'')+'.'};
+  const mode=$('m').value,quality=$('q').value;
+  $('st').textContent='Đang gửi '+L.length+' link…';
+  const kq=await Promise.all(L.map(async u=>{const r=row(short(u));try{const d=await api('/api/start',{url:u,mode,quality});if(!d.id)throw new Error(d.error||'không bắt đầu được');return await track(r,d.id)}catch(e){r.querySelector('.s').textContent='❌ '+e.message;return false}}));
+  const fail=kq.filter(x=>!x).length;running=false;$('go').disabled=false;
+  $('st').textContent='Xong '+(L.length-fail)+'/'+L.length+' video'+(fail?' · lỗi '+fail+' (bấm "Cập nhật công cụ tải" rồi thử lại)':'')+'.'};
+function row(t){const d=document.createElement('div');d.className='it';d.innerHTML='<div class="t"></div><progress max="100" value="0"></progress><div class="s small">Đang chờ…</div><button class="d x" type="button">✖ Hủy</button>';d.querySelector('.t').textContent=t;$('list').appendChild(d);return d}
+function track(r,id){const bar=r.querySelector('progress'),s=r.querySelector('.s'),x=r.querySelector('.x');x.onclick=()=>api('/api/cancel',{id});
+  return new Promise(res=>{const tm=setInterval(async()=>{let p;try{p=await api('/api/progress',{id})}catch(e){return}
+    bar.value=p.pct||0;s.textContent=p.msg||'';if(p.title&&!/^https?:/.test(p.title))r.querySelector('.t').textContent=p.title;
+    if(p.state==='run')return;clearInterval(tm);x.remove();
+    if(p.state==='done'){bar.value=100;s.textContent='✅ '+(p.msg||'Xong rồi.')+' '+(p.file||'').split(/[\\/]/).pop();const b=document.createElement('button');b.type='button';b.className='d';b.textContent='📂 Mở chỗ lưu';b.onclick=()=>api('/api/openfolder',{path:p.file});r.appendChild(b)}
+    else s.textContent='❌ '+p.msg;res(p.state==='done')},800)})}
+(async()=>{try{const d=await (await fetch('/__jobs')).json(),L=d.jobs.filter(j=>j.kind==='tai'&&(j.state==='run'||Date.now()/1000-j.t<3600));L.forEach(j=>track(row(j.title),j.id));if(L.some(j=>j.state==='run'))$('st').textContent='Các video bấm tải lúc trước vẫn đang chạy tiếp.'}catch(e){}})();
 $('open').onclick=()=>api('/api/open');
 const showDir=d=>{if(d.dir)$('dir').value=d.dir;if(d.error)$('st').textContent='❌ '+d.error;else if(d.dir)$('st').textContent='📁 Sẽ lưu vào: '+d.dir};
 const setDir=async p=>showDir(await api('/api/setdir',{path:p}));
@@ -437,7 +561,7 @@ def get_site_file(rel):
     if os.path.commonpath([os.path.abspath(dest), os.path.abspath(SITE)]) != os.path.abspath(SITE): return None
     ext = os.path.splitext(rel)[1].lower(); text = ext in TEXT_EXT or ext == ""
     have = os.path.isfile(dest)
-    if have and not text: return dest
+    if have and (not text or rel in load_mani()): return dest      # da dong bo dung ban moi (kiem tra bang ma): dung luon, khong can mang
     if have and time.time() - REFRESHED.get(rel, 0) < 60: return dest
     with FETCH_LOCKS_GUARD: lock = FETCH_LOCKS.setdefault(rel, threading.Lock())
     with lock:
@@ -457,119 +581,172 @@ def get_site_file(rel):
 # ---- tai san toan bo trang ve may (chay nen) ----
 PRE = {"state": "idle", "done": 0, "total": 0, "bytes": 0, "fail": 0, "msg": ""}
 APPMODE = "--app" in sys.argv or os.environ.get("KB_APP") == "1"
-LAST_PING = [0.0]
+LAST_PING = [time.time() + 60]
+WINDOW = {"p": None}
 IDLE_EXIT = float(os.environ.get("KB_IDLE") or 150)
 TOOL_REL = "tool/tai-video.py"
 UPD = {"state": "idle", "pending": 0, "tool_new": False, "msg": ""}
 MANI = os.path.join(SITE, ".manifest.json")
 TOOLSHA = os.path.join(APPDIR, ".tool-sha")
-def list_tree():
-    api = os.environ.get("KB_TREE") or "https://api.github.com/repos/cuongnx01/kho-bau/git/trees/main?recursive=1"
-    req = urllib.request.Request(api, headers={"User-Agent": "KhoBauTrenMay/1", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=30) as r: data = json.load(r)
+REPO_API = os.environ.get("KB_API") or "https://api.github.com/repos/cuongnx01/kho-bau"
+REPO_RAW = os.environ.get("KB_RAW") or "https://raw.githubusercontent.com/cuongnx01/kho-bau"
+CHECK_EVERY = float(os.environ.get("KB_CHECK") or 600)
+ETAG = {"tag": "", "sha": ""}
+def api_get(url, accept, tag=""):
+    h = {"User-Agent": "KhoBauTrenMay/2", "Accept": accept}
+    if tag: h["If-None-Match"] = tag
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30) as r: return r.read(), r.headers.get("ETag") or ""
+def latest_commit():
+    """Ma cua ban moi nhat. Hoi kieu 'co gi moi khong' nen khong ton luot hoi cua GitHub."""
+    try:
+        b, tag = api_get(REPO_API + "/commits/main", "application/vnd.github.sha", ETAG["tag"])
+        ETAG.update(tag=tag, sha=b.decode("ascii", "replace").strip())
+    except urllib.error.HTTPError as e:
+        if e.code != 304 or not ETAG["sha"]: raise
+    return ETAG["sha"]
+def list_tree(commit):
+    data = json.loads(api_get(REPO_API + "/git/trees/%s?recursive=1" % commit, "application/vnd.github+json")[0])
     out = {}
     for t in data.get("tree", []):
         p = t.get("path", "")
         if t.get("type") != "blob" or p.startswith(".") or "/." in p: continue
-        if "/" not in p and p.endswith((".md", ".py", ".bat", ".yml", ".gitignore")): continue
+        if p.startswith("tool/") and p != TOOL_REL: continue
+        if "/" not in p and p.endswith((".md", ".py", ".bat", ".yml", ".gitignore", ".whl")): continue
         out[p] = t.get("sha", "")
     return out
+MANI_MEM = {"d": None}
 def load_mani():
-    try: return json.load(open(MANI, encoding="utf8"))
-    except Exception: return {}
+    if MANI_MEM["d"] is None:
+        try:
+            with open(MANI, encoding="utf8") as f: MANI_MEM["d"] = json.load(f)
+        except Exception: MANI_MEM["d"] = {}
+    return MANI_MEM["d"]
 def save_mani(m):
-    os.makedirs(SITE, exist_ok=True)
-    tmp = MANI + ".tmp"; json.dump(m, open(tmp, "w", encoding="utf8")); os.replace(tmp, MANI)
+    os.makedirs(SITE, exist_ok=True); MANI_MEM["d"] = m
+    tmp = MANI + ".tmp"
+    with open(tmp, "w", encoding="utf8") as f: json.dump(m, f)
+    os.replace(tmp, MANI)
 def read_text(p):
-    try: return open(p, encoding="utf8").read().strip()
+    try:
+        with open(p, encoding="utf8") as f: return f.read().strip()
     except Exception: return ""
+def gsha(fp):
+    h = hashlib.sha1(b"blob %d\0" % os.path.getsize(fp))
+    with open(fp, "rb") as f:
+        for ch in iter(lambda: f.read(1 << 20), b""): h.update(ch)
+    return h.hexdigest()
+def fetch_exact(rel, sha, dest, commit):
+    """Tai dung ban co ma sha. Trang web dang dung do (con ban cu) thi lay thang tu kho GitHub, khong bao gio ghi nham ban cu la ban moi."""
+    q = urllib.parse.quote(rel); err = None
+    for url in (ORIGIN + q + "?v=" + sha[:10], REPO_RAW + "/" + commit + "/" + q):
+        try:
+            fetch_to(url, dest, 600)
+            if gsha(dest) == sha: return True
+            err = "chưa đúng bản mới"
+        except Exception as e: err = e
+    try: os.remove(dest)
+    except Exception: pass
+    raise IOError(err)
+SYNC_LOCK = threading.Lock()
 def sync(apply_changes):
+    if not SYNC_LOCK.acquire(False): return
+    try: _sync(apply_changes)
+    except Exception as e: PRE.update(state="error", msg="Cập nhật gặp lỗi: %s" % clean_err(e))
+    finally: SYNC_LOCK.release()
+def _sync(apply_changes):
     """apply_changes=False: chi dem xem co gi moi. True: tai file moi/sua, xoa file da bi go."""
-    if PRE["state"] == "running": return
-    PRE.update(state="running", done=0, total=0, bytes=0, fail=0, msg="Đang kiểm tra…")
-    try: tree = list_tree()
+    quiet = PRE["state"] in ("done", "idle") and PRE["msg"]
+    if not quiet: PRE.update(state="running", done=0, total=0, bytes=0, fail=0, msg="Đang kiểm tra…")
+    try:
+        commit = latest_commit()
+        mani = dict(load_mani())
+        if commit and mani.get("//commit") == commit and UPD.get("checked"):
+            PRE.update(state="done"); UPD.update(msg="Đã là bản mới nhất.", pending=0, tool_new=False); return
+        tree = list_tree(commit)
     except Exception as e:
-        PRE.update(state="error", msg="Không kiểm tra được (cần có mạng): %s" % e); return
-    mani = load_mani()
+        have = os.path.isfile(os.path.join(SITE, ".day-du"))
+        PRE.update(state="done" if have else "error", msg="Đang dùng bản đã lưu trên máy (không có mạng)." if have else "Không kiểm tra được (cần có mạng): %s" % e); UPD["msg"] = PRE["msg"]; return
     site = {p: h for p, h in tree.items() if p != TOOL_REL and safe_rel(p) == p}
-    import hashlib
-    def gsha(fp):
-        h = hashlib.sha1(b"blob %d\0" % os.path.getsize(fp))
-        with open(fp, "rb") as f:
-            for ch in iter(lambda: f.read(1 << 20), b""): h.update(ch)
-        return h.hexdigest()
-    for p, h in site.items():                      # file da co san (tai tu ban cu): nhan neu dung noi dung
-        fp = os.path.join(SITE, *p.split("/"))
-        if p not in mani and os.path.isfile(fp):
-            try:
-                if gsha(fp) == h: mani[p] = h
-            except Exception: pass
-    todo = [p for p, h in site.items() if mani.get(p) != h or not os.path.isfile(os.path.join(SITE, *p.split("/")))]
-    gone = [p for p in mani if p not in site]
-    tool_sha = tree.get(TOOL_REL, "")
-    tool_new = bool(tool_sha) and read_text(TOOLSHA) != tool_sha
+    P = lambda rel: os.path.join(SITE, *rel.split("/"))
+    first = not UPD.get("checked")
+    for p, h in site.items():                      # file da co san: nhan neu dung noi dung; lan dau mo tool thi soat lai ca file chu
+        fp = P(p)
+        if os.path.isfile(fp) and (p not in mani or (first and os.path.splitext(p)[1].lower() in TEXT_EXT)):
+            try: mani[p] = gsha(fp)
+            except Exception: mani.pop(p, None)
+    todo = [p for p, h in site.items() if mani.get(p) != h or not os.path.isfile(P(p))]
+    gone = [p for p in mani if p not in site and not p.startswith("//")]
+    tool_sha = tree.get(TOOL_REL, ""); me = os.path.abspath(__file__)
+    tool_new = bool(tool_sha) and gsha(me) != tool_sha and not os.environ.get("KB_NOSELF")
     UPD.update(pending=len(todo) + len(gone), tool_new=tool_new)
     if not apply_changes:
-        PRE.update(state="done" if not todo else "idle", total=len(site), done=len(site) - len(todo))
-        if not todo: UPD["msg"] = "Đã là bản mới nhất." if not tool_new else "Có bản tool mới."
-        else: UPD["msg"] = "Có %d file mới hoặc đã sửa." % len(todo)
-        if todo: PRE["state"] = "idle"
+        PRE.update(state="idle" if todo else "done", total=len(site), done=len(site) - len(todo))
+        UPD["msg"] = "Có %d file mới hoặc đã sửa." % len(todo) if todo else ("Có bản tool mới." if tool_new else "Đã là bản mới nhất.")
         return
-    PRE["total"] = len(todo)
+    PRE.update(state="running", total=len(todo), done=0, bytes=0, fail=0, msg="Đang tải bản mới…")
+    TAM = os.path.join(SITE, ".tam"); staged = []
     for rel in todo:
-        dest = os.path.join(SITE, *rel.split("/"))
+        text = os.path.splitext(rel)[1].lower() in TEXT_EXT
+        dest = os.path.join(TAM, *rel.split("/")) if text else P(rel)
         try:
-            fetch_to(ORIGIN + urllib.parse.quote(rel), dest, 600)
-            mani[rel] = site[rel]; PRE["bytes"] += os.path.getsize(dest); REFRESHED[rel] = time.time()
+            if not (text and os.path.isfile(dest) and gsha(dest) == site[rel]): fetch_exact(rel, site[rel], dest if text else dest + ".moi", commit)
+            if text: staged.append(rel)
+            else: os.replace(dest + ".moi", dest); mani[rel] = site[rel]
+            PRE["bytes"] += os.path.getsize(dest)
         except Exception:
             PRE["fail"] += 1
         PRE["done"] += 1
         if PRE["done"] % 25 == 0: save_mani(mani)
-    for rel in gone:
-        try: os.remove(os.path.join(SITE, *rel.split("/")))
-        except Exception: pass
-        mani.pop(rel, None)
-    save_mani(mani)
-    # cap nhat chinh tool
-    if tool_new:
+    if not PRE["fail"] or not os.path.isfile(os.path.join(SITE, ".day-du")):   # cac trang va ma chay doi cung mot luc, khong lan ban cu voi ban moi
+        for rel in staged:
+            try:
+                os.makedirs(os.path.dirname(P(rel)), exist_ok=True); os.replace(os.path.join(TAM, *rel.split("/")), P(rel)); mani[rel] = site[rel]; REFRESHED[rel] = time.time()
+            except Exception: PRE["fail"] += 1
+        for rel in gone:
+            try: os.remove(P(rel))
+            except Exception: pass
+            mani.pop(rel, None)
+        shutil.rmtree(TAM, ignore_errors=True)
+    ok = PRE["fail"] == 0
+    if tool_new:                                   # cap nhat chinh tool
         try:
             newp = os.path.join(APPDIR, "tai-video.py.moi")
-            fetch_to(ORIGIN + urllib.parse.quote(TOOL_REL), newp, 60)
-            src = open(newp, "rb").read()
+            fetch_exact(TOOL_REL, tool_sha, newp, commit)
+            with open(newp, "rb") as f: src = f.read()
             compile(src, "tai-video.py", "exec")           # chi nhan neu file hop le
-            cur = os.path.abspath(__file__)
-            if src != open(cur, "rb").read():
-                shutil.copyfile(cur, cur + ".cu")           # giu ban cu phong khi hong
-                shutil.copyfile(newp, cur)
-                UPD["restart"] = True
-            open(TOOLSHA, "w").write(tool_sha)
-            os.remove(newp)
+            shutil.copyfile(me, me + ".cu")                 # giu ban cu phong khi hong
+            os.replace(newp, me)
+            with open(TOOLSHA, "w") as f: f.write(tool_sha)
+            UPD["restart"] = True
         except Exception as e:
-            PRE["fail"] += 1; UPD["msg"] = "Chưa cập nhật được chính tool: %s" % e
-    ok = PRE["fail"] == 0
+            ok = False; PRE["fail"] += 1; UPD["msg"] = "Chưa cập nhật được chính tool: %s" % e
+    if ok: mani["//commit"] = commit
+    else: mani.pop("//commit", None)
+    save_mani(mani); UPD["checked"] = ok
     if ok:
-        try: open(os.path.join(SITE, ".day-du"), "w").write(str(time.time()))
+        try:
+            with open(os.path.join(SITE, ".day-du"), "w") as f: f.write(str(time.time()))
         except Exception: pass
-    UPD.update(pending=0, tool_new=False)
-    msg = "Đã cập nhật xong (%d file mới/sửa, %d file bỏ)." % (len(todo), len(gone)) if ok else "Còn %d file chưa tải được, bấm cập nhật lại khi có mạng." % PRE["fail"]
-    if UPD.get("restart"): msg += " Tool có bản mới, sẽ tự khởi động lại."
+    UPD.update(pending=PRE["fail"], tool_new=False)
+    msg = ("Đã cập nhật xong (%d file mới/sửa, %d file bỏ)." % (len(todo), len(gone)) if todo or gone else "Đã là bản mới nhất.") if ok else "Còn %d file chưa tải được, tool sẽ tự thử lại." % PRE["fail"]
+    if UPD.get("restart"): msg += " Tool có bản mới, sẽ tự khởi động lại khi rảnh."
     PRE.update(state="done" if ok else "partial", msg=msg); UPD["msg"] = msg
 def prefetch_all(): sync(True)
 def auto_update_loop():
-    """Tu cap nhat: luc mo tool va moi 30 phut, co mang thi tu tai ban moi cua web (va cua chinh tool)."""
-    time.sleep(3)
+    """Tu cap nhat: luc mo tool va moi 10 phut, co mang thi tu tai ban moi cua web (va cua chinh tool)."""
+    time.sleep(2)
     while True:
         try:
-            if PRE["state"] != "running":
-                sync(True)
-                if UPD.get("restart"):
-                    for _ in range(240):                      # cho het viec dang chay (tai/nen) roi moi khoi dong lai
-                        if not any(j.get("state") == "run" for j in JOBS.values()): break
-                        time.sleep(5)
-                    restart_self()
+            sync(True)
+            if UPD.get("restart"):
+                while working(): time.sleep(3)              # cho het viec dang chay roi moi khoi dong lai
+                restart_self()
+            update_ytdlp()
+            prefetch_models()
+            sep_setup()
         except Exception:
             pass
-        time.sleep(1800)
+        time.sleep(CHECK_EVERY if PRE["state"] == "done" else min(CHECK_EVERY, 120))
 def check_updates(): sync(False)
 def find_browser():
     forced = os.environ.get("KB_BROWSER")
@@ -587,55 +764,211 @@ def open_ui(url):
     if b:
         try:
             prof = os.path.join(APPDIR, "cua-so-tool")
-            subprocess.Popen([b, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1280,860", "--no-first-run", "--no-default-browser-check"])
+            WINDOW["p"] = subprocess.Popen([b, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1280,860", "--no-first-run", "--no-default-browser-check"])
             return
         except Exception:
             pass
     webbrowser.open(url)
 def idle_watch():
+    """Dong het cua so thi tool tu tat cho nhe may, nhung chi khi khong con viec nao dang chay."""
     while True:
-        time.sleep(5)
-        if LAST_PING[0] and time.time() - LAST_PING[0] > IDLE_EXIT:
-            os._exit(0)
+        time.sleep(min(5, IDLE_EXIT / 4))
+        if working():
+            LAST_PING[0] = max(LAST_PING[0], time.time()); continue
+        p = WINDOW["p"]; wait = IDLE_EXIT if p is None or p.poll() is not None else IDLE_EXIT * 48   # cua so con mo nhung trinh duyet cho ngu
+        if time.time() - LAST_PING[0] > wait: os._exit(0)
 def restart_self():
     time.sleep(0.8)
-    env = dict(os.environ); env["KB_RESTART"] = "1"
+    env = dict(os.environ); env.update(KB_RESTART="1", KB_TOKEN=TOKEN)
     if APPMODE: env["KB_APP"] = "1"; env["KB_NOWINDOW"] = "1"
-    flags = 0x00000010 if os.name == "nt" else 0       # CREATE_NEW_CONSOLE
+    flags = 0 if os.name != "nt" else (NOWIN if APPMODE else 0x00000010)       # che do phan mem: khong hien cua so den
     subprocess.Popen([sys.executable, os.path.abspath(__file__)], env=env, creationflags=flags, cwd=APPDIR)
     os._exit(0)
 
+# ---------------- mo hinh AI luu tren may: dung khong can mang ----------------
+HF = os.environ.get("KB_HF") or "https://huggingface.co"
+HF_OK = re.compile(r"^(onnx-community/whisper-(?:base|small|large-v3-turbo)|Xenova/musicgen-small|aaatmy/uvr-mdx-net-onnx)/resolve/(main)/([\w][\w./-]*)$")
+UVR = "aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Voc_FT.onnx"
+MODEL_LOCKS = {}
+MOD = {"state": "", "done": 0, "total": 0, "gpu": None}
+def model_path(rel):
+    m = HF_OK.match(rel)
+    if not m or ".." in rel: return None
+    return os.path.join(MODELS, *m.group(1).split("/"), *m.group(3).split("/"))
+def model_lock(rel):
+    with FETCH_LOCKS_GUARD: return MODEL_LOCKS.setdefault(rel, threading.Lock())
+def fetch_model(rel, sink=None, head=None):
+    """Tai mo hinh, mang chap chon thi thu lai (tru khi trang da nhan mot phan hoac file that su khong co)."""
+    st = {"head": False}
+    def h(size): st["head"] = True; head and head(size)
+    for i in range(4):
+        try: return _fetch_model(rel, sink, h)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 or i == 3: raise
+        except Exception:
+            if st["head"] and sink or i == 3: raise
+        time.sleep(1 + 2 * i)
+def _fetch_model(rel, sink, head):
+    """Tai mo hinh ve may; vua tai vua dua cho trang (sink) neu trang dang cho."""
+    dest = model_path(rel); os.makedirs(os.path.dirname(dest), exist_ok=True); tmp = dest + ".part"
+    with urllib.request.urlopen(urllib.request.Request(HF + "/" + rel, headers={"User-Agent": "KhoBauTrenMay/2"}), timeout=60) as r:
+        size = int(r.headers.get("Content-Length") or 0); got = 0
+        if head: head(size)
+        with open(tmp, "wb") as f:
+            while True:
+                ch = r.read(1 << 18)
+                if not ch: break
+                f.write(ch); got += len(ch); MOD["done"] += len(ch)
+                if sink:
+                    try: sink(ch)
+                    except OSError: sink = None        # trang dong giua chung: van tai not de lan sau co san
+    if size and got != size: raise IOError("tải dở dang")
+    os.replace(tmp, dest); return dest
+WH = ["config.json", "generation_config.json", "preprocessor_config.json", "tokenizer.json", "tokenizer_config.json"]
+def model_list():
+    a = "onnx-community/whisper-small/resolve/main/"
+    big = ["onnx/encoder_model_fp16.onnx", "onnx/decoder_model_merged_q4.onnx"] if MOD["gpu"] else ["onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+    return [UVR] + [a + x for x in WH + big]
+def prefetch_models():
+    if os.environ.get("KB_NOMODEL") or MOD["gpu"] is None: return     # doi trang bao may co card do hoa hay khong
+    todo = [r for r in model_list() if not os.path.isfile(model_path(r))]
+    if not todo: MOD.update(state="du"); return
+    os.makedirs(MODELS, exist_ok=True)
+    if shutil.disk_usage(MODELS).free < 3 << 30: MOD.update(state="Ổ đĩa còn dưới 3 GB nên chưa tải gói chạy không cần mạng."); return
+    MOD.update(state="tai", done=0)
+    try:
+        for r in todo:
+            with model_lock(r):
+                if not os.path.isfile(model_path(r)): fetch_model(r)
+        MOD.update(state="du")
+    except Exception: MOD.update(state="Chưa tải xong gói chạy không cần mạng, tool sẽ tự thử lại.")
+
+# ---------------- tach loi va nhac bang chinh may (nhanh hon trong trinh duyet nhieu lan) ----------------
+SEP = {"busy": 0, "ready": False, "label": "", "sess": None, "lock": threading.Lock(), "tried": False}
+NF, HOP, DIMF, DIMT = 7680, 1024, 3072, 256
+CHUNK, TRIM = HOP * (DIMT - 1), NF // 2
+GEN = CHUNK - 2 * TRIM
+def sep_setup():
+    """Cai thu vien chay mo hinh (mot lan), chon card do hoa hay CPU tuy cai nao chay dung va nhanh hon."""
+    if SEP["ready"] or SEP["tried"] or os.environ.get("KB_NOSEP") or not os.path.isfile(model_path(UVR)): return
+    try: import numpy, onnxruntime
+    except Exception:
+        if time.time() - stamp_get().get("ort", 0) < 20 * 3600: return
+        with PIP_LOCK:
+            ok = (os.name == "nt" and pip_install("numpy", "onnxruntime-directml")[0]) or pip_install("numpy", "onnxruntime")[0]
+        stamp_set(ort=time.time()); importlib.invalidate_caches()
+        if not ok: return
+    SEP["tried"] = True
+    try:
+        import numpy as np, onnxruntime as ort
+        x = np.random.default_rng(1).normal(0, 5, (1, 4, DIMF, DIMT)).astype("float32"); best = None; ref = None
+        for prov, label in (("CPUExecutionProvider", "bộ xử lý của máy"), ("DmlExecutionProvider", "card đồ họa của máy")):
+            if prov not in ort.get_available_providers(): continue
+            try:
+                so = ort.SessionOptions(); so.log_severity_level = 3
+                if prov[0] == "D": so.enable_mem_pattern = False; so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+                ss = ort.InferenceSession(model_path(UVR), so, providers=[prov]); nm = ss.get_inputs()[0].name
+                y = ss.run(None, {nm: x})[0]; t = time.time(); y = ss.run(None, {nm: x})[0]; t = time.time() - t
+                if not np.isfinite(y).all(): continue
+                if ref is None: ref = y
+                elif np.abs(y - ref).mean() > 0.02 * (np.abs(ref).mean() + 1e-6): continue     # card tinh sai thi khong dung
+                if best is None or t < best[0]: best = (t, ss, nm, label)
+            except Exception: continue
+        if best: SEP.update(sess=best[1], name=best[2], label=best[3], ready=True)
+    except Exception: pass
+def sep_run(L, R, base, n, a, b):
+    """Tach loi cho cac buoc a..b. L, R bat dau o mau thu `base` cua bai dai n mau."""
+    import numpy as np
+    win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(NF) / NF); idx = np.arange(DIMT)[:, None] * HOP + np.arange(NF)
+    env = np.zeros(CHUNK + NF); np.add.at(env, idx, np.broadcast_to(win * win, (DIMT, NF))); env = np.maximum(env[TRIM:TRIM + CHUNK], 1e-8)
+    out = []
+    for s in range(a, b):
+        st = s * GEN - TRIM; seg = np.zeros((2, CHUNK))
+        lo, hi = max(st, base, 0), min(st + CHUNK, base + len(L), n)
+        if hi > lo: seg[0, lo - st:hi - st] = L[lo - base:hi - base]; seg[1, lo - st:hi - st] = R[lo - base:hi - base]
+        sp = np.fft.rfft(np.pad(seg, ((0, 0), (TRIM, TRIM)), mode="reflect")[:, idx] * win, axis=-1)[:, :, :DIMF].transpose(0, 2, 1)
+        x = np.stack([sp[0].real, sp[0].imag, sp[1].real, sp[1].imag]).astype("float32"); x[:, :3] = 0
+        with SEP["lock"]: y = SEP["sess"].run(None, {SEP["name"]: x[None]})[0][0]
+        full = np.zeros((2, DIMT, NF // 2 + 1), "complex128"); full[:, :, :DIMF] = np.stack([y[0] + 1j * y[1], y[2] + 1j * y[3]]).transpose(0, 2, 1)
+        fr = np.fft.irfft(full, NF, axis=-1) * win; o = np.zeros((2, CHUNK + NF))
+        for c in (0, 1): np.add.at(o[c], idx, fr[c])
+        out.append((o[:, TRIM:TRIM + CHUNK] / env)[:, TRIM:TRIM + GEN])
+    v = np.concatenate(out, 1)[:, :max(0, min(b * GEN, n) - a * GEN)].astype("float32")
+    return v.tobytes()
+
+# ---------------- kho du lieu dung chung: web va tool cung doc, cung ghi ----------------
+KHO_LOCK = threading.Lock()
+KHO_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+def kho_file(col, i): return os.path.join(KHO, col, i + ".json")
+def kho_read(col, i):
+    try:
+        with open(kho_file(col, i), encoding="utf8") as f: return json.load(f)
+    except Exception: return None
+def kho_list(col):
+    out = []
+    try: names = os.listdir(os.path.join(KHO, col))
+    except Exception: names = []
+    for n in names:
+        if n.endswith(".json"):
+            d = kho_read(col, n[:-5])
+            if d: out.append({k: d.get(k) for k in ("id", "rev", "updated", "deleted", "name")})
+    return out
+def kho_write(col, i, body):
+    """Ghi co kiem tra: ben kia vua sua thi tra ve ban moi de trang ghep lai, khong de len nhau. Giu 20 ban cu."""
+    with KHO_LOCK:
+        cur = kho_read(col, i); rev = cur["rev"] if cur else 0
+        if int(body.get("base") or 0) != rev: return {"conflict": True, "item": cur or {"id": i, "rev": 0}}
+        os.makedirs(os.path.join(KHO, col), exist_ok=True)
+        if cur and not cur.get("deleted"):
+            old = os.path.join(KHO, col, "ban-cu", i); os.makedirs(old, exist_ok=True); L = sorted(os.listdir(old))
+            if body.get("deleted") or not L or time.time() - os.path.getmtime(os.path.join(old, L[-1])) > 300:
+                shutil.copyfile(kho_file(col, i), os.path.join(old, time.strftime("%Y-%m-%d_%H-%M-%S") + ".json"))
+                for x in L[:-19]: os.remove(os.path.join(old, x))
+        d = {"id": i, "rev": rev + 1, "updated": int(time.time() * 1000), "deleted": bool(body.get("deleted")), "name": str(body.get("name") or "")[:200],
+             "data": None if body.get("deleted") else body.get("data")}
+        tmp = kho_file(col, i) + ".tmp"
+        with open(tmp, "w", encoding="utf8") as f: json.dump(d, f, ensure_ascii=False)
+        os.replace(tmp, kho_file(col, i))
+        return {"ok": True, "rev": d["rev"]}
+
+CSIZE = [0.0, 0]
 def cache_size():
+    if time.time() - CSIZE[0] < 60: return CSIZE[1]
     n = 0
     for r, _, fs in os.walk(SITE):
         for f in fs:
             try: n += os.path.getsize(os.path.join(r, f))
             except Exception: pass
+    CSIZE[:] = [time.time(), n]
     return n
 
-BADGE = ('<div id="kbbadge" style="position:fixed;right:10px;bottom:10px;z-index:3000;background:#14232e;border:1px solid #7ee0c3;color:#e8f1f5;border-radius:999px;'
-         'padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer">💻 Tool trên Win</div>'
-         '<div id="kbpanel" hidden style="position:fixed;right:10px;bottom:52px;z-index:3001;width:300px;background:#101c26;border:1px solid #7ee0c3;color:#e8f1f5;border-radius:14px;padding:14px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #0008">'
-         '<b>💻 Tool trên Win</b><div id="kbinfo" style="margin:8px 0;color:#b9cbd6"></div>'
-         '<button id="kbup" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #7ee0c3;background:#1f4a47;color:inherit;cursor:pointer">⬆️ Cập nhật</button> '
-         '<button id="kbrs" hidden style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #ffd27e;background:#4a3a1f;color:inherit;cursor:pointer">🔄 Khởi động lại</button> '
-         '<button id="kbquit" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #d77;background:#4a1f1f;color:inherit;cursor:pointer">⏻ Tắt tool</button> '
-         '<button id="kbclr" style="font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #46587d;background:#202d47;color:inherit;cursor:pointer">🧹 Xóa bộ nhớ</button></div>'
-         '<script>(function(){var $=function(i){return document.getElementById(i)},H={"X-KB":"1"},busy=false;'
-         'function post(p){return fetch(p,{method:"POST",headers:H})}'
-         'async function st(){try{var s=await (await fetch("/__status")).json(),p=s.pre,u=s.upd,t="";'
-         'if(p.state==="running"){t="Đang làm: "+p.done+"/"+p.total+" file ("+Math.round(p.bytes/1048576)+" MB)";$("kbbadge").textContent="💻 Đang cập nhật "+p.done+"/"+p.total;busy=true}'
-         'else{busy=false;t=(u.msg||p.msg||"")+" · Bộ nhớ: "+s.cache;$("kbbadge").textContent=(u.pending>0||u.tool_new)?"💻 Có bản mới":(u.restart?"💻 Cần khởi động lại":"💻 Tool trên Win")}'
-         '$("kbinfo").textContent=t;$("kbrs").hidden=!u.restart;$("kbup").disabled=busy;return busy}catch(e){$("kbinfo").textContent="Mất kết nối tool.";return false}}'
-         'async function loop(){var b=await st();if(b)setTimeout(loop,1500)}'
-         '$("kbbadge").onclick=function(){$("kbpanel").hidden=!$("kbpanel").hidden;st()};'
-         '$("kbup").onclick=async function(){await post("/__update");setTimeout(loop,400)};'
-         '$("kbrs").onclick=async function(){await post("/__restart");$("kbinfo").textContent="Đang khởi động lại… cửa sổ đen mới sẽ hiện, đợi vài giây rồi tải lại trang (F5).";setTimeout(function(){location.reload()},6000)};'
-         '$("kbquit").onclick=async function(){if(confirm("Tắt tool? Lần sau bấm biểu tượng để mở lại.")){await post("/__quit");document.body.innerHTML="<p style=\'font:18px system-ui;padding:30px;color:#eee;background:#111\'>Đã tắt tool. Ông đóng cửa sổ này.</p>"}};'
-         'setInterval(function(){fetch("/__ping").catch(function(){})},15000);fetch("/__ping").catch(function(){});'
-         '$("kbclr").onclick=async function(){if(confirm("Xóa bộ nhớ các file đã tải? Sau đó bấm Cập nhật để tải lại (cần mạng).")){await post("/__clear");st()}};'
-         'setTimeout(async function(){var s=await (await fetch("/__status")).json();if(s.pre.state==="running")loop();else{await post("/__check");setTimeout(st,2500)}},1200);'
-         '})()</script>')
+BADGE = r'''<style>#kbbadge{position:fixed;right:10px;bottom:10px;z-index:3000;background:#14232e;border:1px solid #7ee0c3;color:#e8f1f5;border-radius:999px;padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#kbpanel{position:fixed;right:10px;bottom:52px;z-index:3001;width:320px;max-width:calc(100vw - 20px);max-height:70vh;overflow:auto;box-sizing:border-box;background:#101c26;border:1px solid #7ee0c3;color:#e8f1f5;border-radius:14px;padding:14px;font:14px/1.5 system-ui,sans-serif}
+#kbpanel[hidden]{display:none}#kbpanel button{font:inherit;padding:7px 11px;border-radius:9px;border:1px solid #46587d;background:#202d47;color:inherit;cursor:pointer;margin:6px 6px 0 0}#kbpanel progress{width:100%;height:10px}
+#kbpanel .j{border-top:1px solid #2a4252;margin-top:8px;padding-top:6px;word-break:break-word}.present #kbbadge,.present #kbpanel{display:none}body.kbghichu #kbbadge{right:232px;bottom:18px}body.kbghichu #kbpanel{bottom:62px}@media(max-width:760px){body.kbghichu #kbbadge{right:10px;bottom:118px}}</style>
+<div id="kbbadge">💻 Tool trên Win</div><div id="kbpanel" hidden><b>💻 Tool trên Win</b><div id="kbinfo" style="margin:6px 0;color:#b9cbd6"></div><div id="kbjobs"></div>
+<button id="kbup" type="button">⬆️ Cập nhật ngay</button><button id="kbrs" type="button" hidden>🔄 Khởi động lại</button><button id="kbclr" type="button">🧹 Xóa bộ nhớ web</button><button id="kbquit" type="button">⏻ Tắt tool</button></div>
+<script>(function(){var $=function(i){return document.getElementById(i)},H={"X-KB":"1"},t=0;
+if(/bang-trang\.html$/.test(location.pathname))document.body.classList.add("kbghichu");
+function post(p){return fetch(p,{method:"POST",headers:H}).then(function(r){return r.json()})}
+function txt(tag,s,c){var e=document.createElement(tag);e.textContent=s;if(c)e.className=c;return e}
+async function st(){clearTimeout(t);var next=15000;try{var s=await (await fetch("/__status")).json(),p=s.pre,u=s.upd,L=[];
+if(p.state==="running"&&p.total){L.push("Đang tải bản mới: "+p.done+"/"+p.total+" file ("+Math.round(p.bytes/1048576)+" MB)");next=1500}else L.push(u.msg||p.msg||"");
+if(s.deps)L.push(s.deps);var m=s.mod.state;if(m==="tai"){L.push("Đang tải gói chạy không cần mạng: "+Math.round(s.mod.done/1048576)+" MB");next=3000}else if(m==="du")L.push("Gói chạy không cần mạng: đã đủ.");else if(m)L.push(m);
+if(s.sep)L.push("Tách nhạc bằng "+s.sep+".");L.push("Bộ nhớ: "+s.cache);L.push("Dữ liệu của ông: "+s.kho);
+$("kbinfo").replaceChildren.apply($("kbinfo"),L.filter(Boolean).map(function(x){return txt("div",x)}));$("kbrs").hidden=!u.restart;$("kbup").disabled=p.state==="running";
+$("kbbadge").textContent=s.run?"💻 "+s.run+" việc đang chạy":p.state==="running"&&p.total?"💻 Đang cập nhật "+p.done+"/"+p.total:"💻 Tool trên Win";if(s.run)next=2000;
+if(!$("kbpanel").hidden){var d=await (await fetch("/__jobs")).json(),J=d.jobs.sort(function(a,b){return b.t-a.t}).slice(0,8);$("kbjobs").replaceChildren.apply($("kbjobs"),J.map(function(j){var e=document.createElement("div");e.className="j";e.appendChild(txt("div",(j.kind==="nen"?"🗜️ ":"⬇️ ")+j.title));
+if(j.state==="run"){var g=document.createElement("progress");g.max=100;g.value=j.pct;e.appendChild(g)}e.appendChild(txt("div",(j.state==="done"?"✅ ":j.state==="error"?"❌ ":"")+j.msg));if(j.state==="run"){var b=txt("button","✖ Hủy");b.onclick=function(){post("/kb/huy?id="+j.id).then(st)};e.appendChild(b)}return e}))}
+}catch(e){$("kbinfo").textContent="Mất kết nối với tool. Ông bấm lại biểu tượng Kho báu để mở.";$("kbbadge").textContent="💻 Tool đã tắt"}t=setTimeout(st,next)}
+$("kbbadge").onclick=function(){$("kbpanel").hidden=!$("kbpanel").hidden;st()};
+$("kbup").onclick=function(){post("/__update").then(function(){setTimeout(st,300)})};
+$("kbrs").onclick=function(){post("/__restart").then(function(d){$("kbinfo").textContent=d.error||"Đang khởi động lại, vài giây nữa tải lại trang này."})};
+$("kbquit").onclick=async function(){var s=await (await fetch("/__status")).json();if(confirm(s.run?"Đang có "+s.run+" việc chạy dở, tắt là dừng luôn. Vẫn tắt?":"Tắt tool? Lần sau bấm biểu tượng để mở lại.")){await post("/__quit");document.body.innerHTML="<p style='font:18px system-ui;padding:40px'>Đã tắt tool. Ông đóng cửa sổ này được rồi.</p>"}};
+$("kbclr").onclick=function(){if(confirm("Xóa các file web đã lưu rồi tải lại từ đầu (cần mạng)? Ghi chú và dữ liệu của ông không bị đụng tới."))post("/__clear").then(function(){return post("/__update")}).then(st)};
+setInterval(function(){fetch("/__ping").catch(function(){})},15000);fetch("/__ping").catch(function(){});st();
+(async function(){var g=0;try{g=navigator.gpu&&await navigator.gpu.requestAdapter()?1:0}catch(e){}post("/kb/may?gpu="+g).catch(function(){})})();
+})()</script>'''
 
 NEN_STYLE = ('<style>#nenbox{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin:16px 0;color:#eef2fb}'
  '#nenbox label{display:block;margin:12px 0 6px}#nenbox select,#nenbox input[type=text]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}'
@@ -697,109 +1030,103 @@ def inject_html(text, rel):
         if i >= 0:
             text = text[:i] + NEN_STYLE + NEN_HTML + text[i:]
             j = text.rfind("</body>"); text = (text[:j] + js + text[j:]) if j >= 0 else text + js
-    if rel == "chinh-sua-video.html":
-        js = '<script>window.__KB={token:"%s"};(function(){var r=document.getElementById("localrow"),b=document.getElementById("localbtn");if(r){r.hidden=false;var c=document.getElementById("uselocal");if(c)c.checked=true}if(b)b.hidden=true})();</script>' % TOKEN
-        j = text.rfind("</body>"); text = (text[:j] + js + text[j:]) if j >= 0 else text + js
+    text = text.replace("<head>", "<head><script>window.KB_TOOL=1</script>", 1)
     j = text.rfind("</body>")
     return (text[:j] + BADGE + text[j:]) if j >= 0 else text + BADGE
-
-# ---- Trinh dung video: xuat bang ffmpeg tren may ----
-import tempfile
-EDIT_ROOT = os.path.join(tempfile.gettempdir(), "kho-bau-dung-video")
-SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
-
-def edit_dir(job, create=False):
-    if not SAFE_NAME.match(job or ""): raise RuntimeError("Mã công việc không hợp lệ.")
-    d = os.path.join(EDIT_ROOT, job)
-    if create: os.makedirs(d, exist_ok=True)
-    return d
-
-def edit_cleanup_old():
-    try:
-        now = time.time()
-        for n in os.listdir(EDIT_ROOT):
-            p = os.path.join(EDIT_ROOT, n)
-            if now - os.path.getmtime(p) > 6 * 3600: shutil.rmtree(p, ignore_errors=True)
-    except Exception: pass
-
-def edit_probe_audio(job, name):
-    f = ffmpeg_path()
-    if not f: raise RuntimeError("Chưa có ffmpeg.")
-    if not SAFE_NAME.match(name or ""): raise RuntimeError("Tên tệp không hợp lệ.")
-    p = os.path.join(edit_dir(job), name)
-    r = subprocess.run([f, "-hide_banner", "-i", p], capture_output=True, text=True, errors="replace",
-                       creationflags=0x08000000 if os.name == "nt" else 0)
-    return bool(re.search(r"Stream #\d+:\d+.*Audio:", r.stderr or ""))
-
-def run_edit_render(jid, args, total, name):
-    J = JOBS[jid]
-    keep_awake(True)
-    try:
-        f = ffmpeg_path()
-        if not f: raise RuntimeError("Chưa có ffmpeg. Ông đóng chương trình rồi mở lại để nó tự cài.")
-        d = edit_dir(jid)
-        args = [str(a) for a in args]
-        # chi cho phep tep nam trong thu muc cong viec (khong duong dan tuyet doi)
-        for i, a in enumerate(args):
-            if a == "-i" and (i + 1 >= len(args) or not SAFE_NAME.match(args[i + 1])):
-                raise RuntimeError("Tham số xuất không hợp lệ.")
-        if not args or args[-1] != "out.mp4": raise RuntimeError("Tham số xuất không hợp lệ.")
-        cmd = [f, "-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats"] + args
-        flags = (0x08000000 | 0x00004000) if os.name == "nt" else 0
-        J["msg"] = "bắt đầu…"
-        p = subprocess.Popen(cmd, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", creationflags=flags)
-        PROCS[jid] = p
-        errbuf = []
-        threading.Thread(target=lambda: errbuf.append(p.stderr.read()), daemon=True).start()
-        win = []
-        for line in p.stdout:
-            m = re.match(r"out_time_(?:us|ms)=(\d+)", line)
-            if m and total > 0:
-                frac = min(0.99, int(m.group(1)) / 1e6 / total); now = time.time()
-                if win and now - win[-1][0] > 5: win.clear()
-                win.append((now, frac)); win = win[-25:]
-                J["pct"] = int(frac * 100); eta = ""
-                if len(win) > 5 and frac > win[0][1] and now > win[0][0]:
-                    eta = " · còn " + fmt_eta((1 - frac) * (now - win[0][0]) / (frac - win[0][1]))
-                J["msg"] = "%d%%%s" % (J["pct"], eta)
-        p.wait()
-        PROCS.pop(jid, None)
-        if J.get("cancel"):
-            J.update(state="error", msg="Đã hủy xuất."); return
-        out = os.path.join(d, "out.mp4")
-        if p.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) == 0:
-            raise RuntimeError("ffmpeg báo lỗi: " + (errbuf[0].strip()[-300:] if errbuf else "không rõ"))
-        os.makedirs(OUT, exist_ok=True)
-        base = re.sub(r"[^A-Za-z0-9._-]", "_", name or "video-kho-bau.mp4")
-        if not base.lower().endswith(".mp4"): base += ".mp4"
-        dest = unique_path(os.path.join(OUT, base))
-        shutil.move(out, dest)
-        J.update(state="done", pct=100, file=dest, size=os.path.getsize(dest), msg="Đã lưu: " + dest)
-        if os.name == "nt":
-            try:
-                import winsound; winsound.MessageBeep()
-            except Exception: pass
-    except Exception as e:
-        J.update(state="error", msg=clean_err(e))
-    finally:
-        keep_awake(False)
-        try:
-            for fn in os.listdir(edit_dir(jid)):
-                if fn != "out.mp4": os.remove(os.path.join(edit_dir(jid), fn))
-        except Exception: pass
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send_json(self, d, code=200):
         b = json.dumps(d, ensure_ascii=False).encode("utf8")
         self.send_response(code); self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_header("Content-Length", str(len(b))); self.cors(); self.end_headers(); self.wfile.write(b)
     def host_ok(self):
-        return self.headers.get("Host", "").startswith(("127.0.0.1", "localhost"))
+        """Dung dung ten may nay: chan trang la gia ten mien tro ve may (DNS rebinding)."""
+        return self.headers.get("Host", "").lower() in ("127.0.0.1:%d" % PORT, "localhost:%d" % PORT)
+    def origin_ok(self, web=False):
+        """Lenh chi nhan tu chinh trang cua tool; rieng kho du lieu dung chung thi nhan them trang web Kho bau."""
+        o = self.headers.get("Origin")
+        return o is None or o in ("http://127.0.0.1:%d" % PORT, "http://localhost:%d" % PORT) or (web and o == WEB_ORIGIN)
+    def cors(self):
+        if self.path.split("?")[0].startswith("/kb/kho/") and self.headers.get("Origin") == WEB_ORIGIN:
+            self.send_header("Access-Control-Allow-Origin", WEB_ORIGIN); self.send_header("Vary", "Origin")
+        elif self.path == "/__recent": self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
+        self.send_header("Cache-Control", "no-store")
+    def iso(self):
+        """Cho trang chay nhieu nhan CPU va khong cho trang khac nhung vao."""
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin"); self.send_header("Cross-Origin-Embedder-Policy", "credentialless")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin"); self.send_header("X-Frame-Options", "SAMEORIGIN")
+    def cancel(self, jid):
+        j = JOBS.get(jid)
+        if j is None: return
+        j["cancel"] = True; pr = PROCS.get(jid)
+        if pr is not None:
+            if j.get("paused"): suspend(pr, False)
+            try: pr.kill()
+            except Exception: pass
+    def do_OPTIONS(self):
+        ok = self.host_ok() and self.path.startswith("/kb/kho/") and self.headers.get("Origin") == WEB_ORIGIN
+        self.send_response(204 if ok else 403)
+        if ok:
+            for k, v in (("Access-Control-Allow-Origin", WEB_ORIGIN), ("Access-Control-Allow-Methods", "GET, POST"), ("Access-Control-Allow-Headers", "Content-Type"),
+                         ("Access-Control-Allow-Private-Network", "true"), ("Access-Control-Max-Age", "600"), ("Vary", "Origin")): self.send_header(k, v)
+        self.send_header("Content-Length", "0"); self.end_headers()
+    def read_body(self, limit=1 << 28):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > limit: raise RuntimeError("dữ liệu quá lớn")
+        buf = bytearray()
+        while len(buf) < n:
+            ch = self.rfile.read(min(1 << 20, n - len(buf)))
+            if not ch: break
+            buf += ch
+        return bytes(buf)
+    def kho(self, post):
+        """/kb/kho/<nhom>[/<ma>[/anh/<ma anh>]]"""
+        if not self.host_ok() or not self.origin_ok(True): return self.send_json({"error": "forbidden"}, 403)
+        a = [x for x in self.path.split("?")[0].split("/") if x][2:]
+        if not a or a[0] not in ("ghi-chu", "phim") or any(not KHO_ID.match(x) for x in a[1:]): return self.send_json({"error": "sai đường dẫn"}, 400)
+        try:
+            if len(a) == 1 and not post: return self.send_json({"items": kho_list(a[0])})
+            if len(a) == 2:
+                if post: return self.send_json(kho_write(a[0], a[1], json.loads(self.read_body())))
+                return self.send_json({"item": kho_read(a[0], a[1])})
+            if len(a) == 3 and a[2] == "anh" and not post:
+                d = os.path.join(KHO, a[0], a[1] + ".anh"); return self.send_json({"keys": [x[:-4] for x in os.listdir(d) if x.endswith(".txt")] if os.path.isdir(d) else []})
+            if len(a) == 4 and a[2] == "anh":
+                d = os.path.join(KHO, a[0], a[1] + ".anh"); f = os.path.join(d, a[3] + ".txt")
+                if post:
+                    b = self.read_body()
+                    if not b.startswith(b"data:image/"): return self.send_json({"error": "không phải ảnh"}, 400)
+                    os.makedirs(d, exist_ok=True)
+                    with open(f + ".tmp", "wb") as h: h.write(b)
+                    os.replace(f + ".tmp", f); return self.send_json({"ok": True})
+                if not os.path.isfile(f): return self.send_json({"error": "chưa có ảnh"}, 404)
+                with open(f, encoding="utf8") as h: return self.send_json({"data": h.read()})
+        except Exception as e: return self.send_json({"error": clean_err(e)}, 500)
+        self.send_json({"error": "sai đường dẫn"}, 400)
+    def hf(self, rel):
+        f = model_path(rel)
+        if not f: return self.send_msg(404, "không có")
+        if not os.path.isfile(f):
+            with model_lock(rel):
+                if not os.path.isfile(f):
+                    def head(size):
+                        self.send_response(200); self.send_header("Content-Type", "application/octet-stream")
+                        if size: self.send_header("Content-Length", str(size))
+                        self.iso(); self.end_headers(); self.wrote = True
+                    self.wrote = False
+                    SEP["busy"] += 1
+                    try: fetch_model(rel, self.wfile.write, head)
+                    except Exception:
+                        if not self.wrote: return self.send_msg(404, "Chưa có mô hình này trên máy và không tải được (cần mạng cho lần đầu).")
+                        self.close_connection = True
+                    finally: SEP["busy"] -= 1
+                    return
+        return self.send_file_range(f, "application/json" if f.endswith(".json") else "application/octet-stream")
     def send_page(self, text):
         b = text.encode("utf8")
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Cache-Control", "no-cache")
-        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_header("Content-Length", str(len(b))); self.iso(); self.end_headers(); self.wfile.write(b)
     def send_file_range(self, p, ctype):
         size = os.path.getsize(p); start, end, code = 0, size - 1, 200
         m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
@@ -813,7 +1140,7 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(416); self.send_header("Content-Range", "bytes */%d" % size); self.end_headers(); return
             code = 206
         self.send_response(code); self.send_header("Content-Type", ctype)
-        self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(end - start + 1)); self.send_header("Cache-Control", "no-store")
+        self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(end - start + 1)); self.send_header("Cache-Control", "no-store"); self.iso()
         if code == 206: self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
         self.end_headers()
         try:
@@ -831,26 +1158,20 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok(): return self.send_msg(403, "forbidden")
         path = self.path.split("?")[0]
+        if path.startswith("/kb/kho/"): return self.kho(False)
+        if path.startswith("/__hf/"): return self.hf(urllib.parse.unquote(path[6:]))
+        if path == "/__jobs":
+            return self.send_json({"jobs": [dict(id=k, **{x: j.get(x) for x in ("state", "pct", "msg", "kind", "title", "file", "t")}) for k, j in list(JOBS.items())]})
         if path == "/__recent":
             return self.send_json({"recent": time.time() - LAST_GET[0] < 10})
         if path == "/__status":
-            return self.send_json({"cache": human(cache_size()), "origin": ORIGIN, "dir": SITE, "pre": PRE, "upd": UPD})
+            return self.send_json({"cache": human(cache_size()), "origin": ORIGIN, "dir": SITE, "pre": PRE, "upd": UPD, "deps": DEPS["msg"],
+                                   "mod": MOD, "sep": SEP["label"], "run": sum(1 for j in list(JOBS.values()) if j.get("state") == "run"), "kho": KHO})
         if path == "/__ping":
             LAST_PING[0] = time.time(); return self.send_json({"ok": True})
-        if path == "/api/vget":
-            q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
-            if (q.get("t") or [""])[0] != TOKEN: return self.send_msg(403, "forbidden")
-            job = (q.get("job") or [""])[0]
-            try: fp = os.path.join(edit_dir(job), "out.mp4")
-            except Exception: return self.send_msg(400, "bad job")
-            if not os.path.isfile(fp):
-                j = JOBS.get(job) or {}
-                fp = j.get("file") or ""
-                if not fp or not os.path.isfile(fp): return self.send_msg(404, "Chưa có file.")
-            return self.send_file_range(fp, "video/mp4")
         if path == "/tai-video.html":
             LAST_GET[0] = time.time()
-            return self.send_page(PAGE.replace("__TOKEN__", TOKEN))
+            return self.send_page(inject_html(PAGE.replace("__TOKEN__", TOKEN), "tai-video.html"))
         rel = safe_rel(path)
         if rel is None: return self.send_msg(400, "Đường dẫn không hợp lệ.")
         if rel.endswith("/") or "." not in rel.split("/")[-1]: rel = rel.rstrip("/") + "/index.html" if rel != "index.html" else rel
@@ -878,7 +1199,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(end - start + 1))
         self.send_header("Cache-Control", "no-cache" if ext in TEXT_EXT else "public, max-age=86400")
         if code == 206: self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
-        self.end_headers()
+        self.iso(); self.end_headers()
         try:
             with open(p, "rb") as f:
                 f.seek(start); left = end - start + 1
@@ -889,35 +1210,38 @@ class H(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
     def do_POST(self):
+        if self.path.startswith("/kb/kho/"): return self.kho(True)
+        if not self.host_ok() or not self.origin_ok(): return self.send_json({"error": "forbidden"}, 403)
+        if self.path.startswith("/kb/") and self.headers.get("X-KB") == "1":
+            q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else ""); pth = self.path.split("?")[0]
+            try:
+                if pth == "/kb/may":                          # trang bao may co card do hoa (WebGPU) hay khong
+                    MOD["gpu"] = (q.get("gpu") or ["0"])[0] == "1"; return self.send_json({"ok": True})
+                if pth == "/kb/huy":
+                    self.cancel((q.get("id") or [""])[0]); return self.send_json({"ok": True})
+                if pth == "/kb/tach/co": return self.send_json({"ready": SEP["ready"], "label": SEP["label"]})
+                if pth == "/kb/tach":
+                    import numpy as np
+                    g = {k: int(q[k][0]) for k in ("base", "n", "a", "b")}; raw = np.frombuffer(self.read_body(), "<f4"); h = len(raw) // 2
+                    if not SEP["ready"] or not 0 <= g["a"] < g["b"] <= g["a"] + 64: return self.send_json({"error": "chưa sẵn sàng"}, 400)
+                    SEP["busy"] += 1
+                    try: out = sep_run(raw[:h], raw[h:], **g)
+                    finally: SEP["busy"] -= 1
+                    self.send_response(200); self.send_header("Content-Type", "application/octet-stream"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
+            except Exception as e: return self.send_json({"error": clean_err(e)}, 500)
         if self.path == "/__quit" and self.headers.get("X-KB") == "1" and self.host_ok():
             self.send_json({"ok": True}); threading.Timer(0.5, lambda: os._exit(0)).start(); return
         if self.path in ("/__update", "/__check", "/__restart") and self.headers.get("X-KB") == "1" and self.host_ok():
             if self.path == "/__restart":
+                if working(): return self.send_json({"error": "Đang có việc chạy, xong tool sẽ tự khởi động lại."})
                 threading.Thread(target=restart_self, daemon=True).start(); return self.send_json({"ok": True})
             threading.Thread(target=(prefetch_all if self.path == "/__update" else check_updates), daemon=True).start()
             return self.send_json({"ok": True})
         if self.path == "/__clear" and self.headers.get("X-KB") == "1" and self.host_ok():
-            shutil.rmtree(SITE, ignore_errors=True); REFRESHED.clear(); PRE.update(state="idle", done=0, total=0, bytes=0, fail=0); UPD.update(pending=0, tool_new=False, msg="")
+            shutil.rmtree(SITE, ignore_errors=True); REFRESHED.clear(); MANI_MEM["d"] = {}; UPD["checked"] = False; PRE.update(state="idle", done=0, total=0, bytes=0, fail=0); UPD.update(pending=0, tool_new=False, msg="")
             return self.send_json({"ok": True})
         if self.headers.get("X-Token") != TOKEN or not (self.headers.get("Host", "").startswith(("127.0.0.1", "localhost"))):
             return self.send_json({"error": "forbidden"}, 403)
-        if self.path.startswith("/api/vput"):
-            try:
-                q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
-                job = (q.get("job") or [""])[0]; name = (q.get("name") or [""])[0]
-                if not SAFE_NAME.match(name): raise RuntimeError("Tên tệp không hợp lệ.")
-                edit_cleanup_old()
-                d = edit_dir(job, True); n = int(self.headers.get("Content-Length") or 0)
-                if shutil.disk_usage(d).free < n * 1.2 + 200 * 1048576: raise RuntimeError("Ổ đĩa tạm không đủ chỗ trống.")
-                with open(os.path.join(d, name), "wb") as f:
-                    left = n
-                    while left > 0:
-                        chunk = self.rfile.read(min(1 << 20, left))
-                        if not chunk: break
-                        f.write(chunk); left -= len(chunk)
-                return self.send_json({"ok": True})
-            except Exception as e:
-                return self.send_json({"error": clean_err(e)})
         n = int(self.headers.get("Content-Length") or 0)
         try: body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: body = {}
@@ -926,7 +1250,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/info":
                 return self.send_json(get_info(body["url"]))
             if p == "/api/start":
-                jid = uuid.uuid4().hex[:8]; JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…"}
+                jid = new_job("tai", body["url"])
                 threading.Thread(target=run_job, args=(jid, body["url"], body.get("mode", "video"), body.get("quality")), daemon=True).start()
                 return self.send_json({"id": jid})
             if p == "/api/getdir":
@@ -948,17 +1272,9 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/pickfiles":
                 return self.send_json({"files": pick_files()})
             if p == "/api/compress":
-                jid = uuid.uuid4().hex[:8]; JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…"}
+                jid = new_job("nen", os.path.basename(str(body.get("path", ""))))
                 threading.Thread(target=run_compress, args=(jid, str(body.get("path", "")), int(body.get("pct") or 0), body.get("level", "bal"), body.get("res", "keep"), str(body.get("outdir") or "")), daemon=True).start()
                 return self.send_json({"id": jid})
-            if p == "/api/vprobe":
-                return self.send_json({"audio": edit_probe_audio(str(body.get("job", "")), str(body.get("name", "")))})
-            if p == "/api/vrender":
-                jid = str(body.get("job", "")); edit_dir(jid)
-                if not isinstance(body.get("args"), list): return self.send_json({"error": "Thiếu tham số xuất."})
-                JOBS[jid] = {"state": "run", "pct": 0, "msg": "Bắt đầu…"}
-                threading.Thread(target=run_edit_render, args=(jid, body["args"], float(body.get("total") or 0), str(body.get("name") or "")), daemon=True).start()
-                return self.send_json({"ok": True})
             if p == "/api/pause":
                 j = JOBS.get(body.get("id")); pr = PROCS.get(body.get("id")); on = bool(body.get("on"))
                 if j is None or pr is None or not suspend(pr, on):
@@ -967,15 +1283,7 @@ class H(BaseHTTPRequestHandler):
                 if on: j["msg"] = "⏸ Đã tạm dừng ở %d%%. Bấm Làm tiếp để chạy tiếp." % j.get("pct", 0)
                 return self.send_json({"ok": True})
             if p == "/api/cancel":
-                j = JOBS.get(body.get("id"))
-                if j is not None:
-                    j["cancel"] = True
-                    pr = PROCS.get(body.get("id"))
-                    if pr is not None:
-                        if j.get("paused"): suspend(pr, False)
-                        try: pr.kill()
-                        except Exception: pass
-                return self.send_json({"ok": True})
+                self.cancel(body.get("id")); return self.send_json({"ok": True})
             if p == "/api/progress":
                 return self.send_json(JOBS.get(body.get("id"), {"state": "error", "msg": "không thấy tác vụ"}))
             if p == "/api/open":
@@ -984,8 +1292,8 @@ class H(BaseHTTPRequestHandler):
                 else: subprocess.Popen(["xdg-open", OUT])
                 return self.send_json({"ok": True})
             if p == "/api/update":
-                r = subprocess.run([sys.executable, "-m", "pip", "install", "-U", "yt-dlp"], capture_output=True, text=True)
-                return self.send_json({"msg": "Đã cập nhật xong, ông đóng cửa sổ đen rồi mở lại chương trình." if r.returncode == 0 else "Cập nhật chưa được: " + (r.stderr or r.stdout)[-200:]})
+                ok, err = update_ytdlp(True)
+                return self.send_json({"msg": "Đã cập nhật xong bộ tải, dùng được ngay." if ok else "Cập nhật chưa được: " + err})
         except Exception as e:
             return self.send_json({"error": clean_err(e)})
         self.send_json({"error": "không rõ yêu cầu"}, 404)
@@ -996,7 +1304,8 @@ def main():
         try: srv = ThreadingHTTPServer(("127.0.0.1", PORT), H); break
         except OSError: time.sleep(0.5)
     if srv is None and APPMODE:
-        open_ui("http://127.0.0.1:%d/" % PORT); sys.exit(0)
+        if not os.environ.get("KB_NOWINDOW"): open_ui("http://127.0.0.1:%d/" % PORT)
+        sys.exit(0)
     if srv is None:
         print("Chương trình đang mở sẵn rồi, ông xem trình duyệt hoặc đóng cửa sổ cũ.")
         time.sleep(3)

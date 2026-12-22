@@ -65,7 +65,7 @@ button,select,input{font:inherit;color:inherit}
 .present #top,.present #tools,.present #props,.present #hint,.present #zoomc,.present #mini,.present .pop,.present #ctx{display:none!important}
 .present #stage{position:fixed;inset:0;z-index:2500;background:#fafafc}
 @media (max-width:760px){#mini{display:none}}
-</style><script src="nav.js?v=202612222213" defer></script></head><body>
+</style><script src="nav.js?v=202612222250" defer></script></head><body>
 <div id="top">
  <span class="ti">🗒️ Ghi chú</span>
  <select id="bsel" aria-label="Chọn bảng"></select>
@@ -82,7 +82,8 @@ button,select,input{font:inherit;color:inherit}
    <button id="m-pdf" type="button">📄 Xuất PDF</button>
    <button id="m-svg" type="button">📐 Xuất SVG (vector)</button><hr>
    <button id="m-find" type="button">🔎 Tìm chữ trong bảng (Ctrl+F)</button>
-   <button id="m-grid" type="button">▦ Hít vào lưới: tắt</button><hr>
+   <button id="m-grid" type="button">▦ Hít vào lưới: tắt</button>
+   <button id="m-chung" type="button">🔗 Dùng chung với tool Win: tắt</button><hr>
    <button id="m-help" type="button">⌨️ Phím tắt và hướng dẫn</button>
   </div></div>
  <button class="btn" id="undo" type="button" title="Hoàn tác (Ctrl+Z)">↶</button><button class="btn" id="redo" type="button" title="Làm lại (Ctrl+Y)">↷</button>
@@ -148,6 +149,7 @@ button,select,input{font:inherit;color:inherit}
 <tr><td>Khung</td><td>Dời khung thì đồ trong khung đi theo. Chọn khung rồi dùng ◀ Chiếu sớm / Chiếu muộn ▶ để đổi thứ tự trình chiếu.</td></tr>
 <tr><td>Dán từ Excel</td><td>Copy các ô trong Excel rồi bấm <kbd>Ctrl</kbd>+<kbd>V</kbd> trên bảng: thành bảng có sẵn.</td></tr>
 <tr><td>Tệp → Hít vào lưới</td><td>Bật thì khi dời đồ vật sẽ canh theo lưới 20 ô. Tệp → Xuất SVG để lấy ảnh vector.</td></tr>
+<tr><td>Tệp → Dùng chung với tool Win</td><td>Bật một lần trên máy có cài tool: ghi chú làm trên web và trong tool là một, sửa bên nào bên kia cũng thấy. Tool giữ bản chính trên ổ cứng và 20 bản cũ gần nhất.</td></tr>
 <tr><td>Điện thoại, máy tính bảng</td><td>Hai ngón để kéo và phóng; chạm hai lần để sửa chữ; giữ một ngón khoảng nửa giây để mở menu.</td></tr>
 <tr><td><kbd>Tab</kbd> (đang chọn ghi chú hoặc hình)</td><td>Thêm ý con bên phải và nối sẵn, gõ chữ, <kbd>Tab</kbd> tiếp để thêm tiếp. Cũng kéo chấm xanh ở cạnh hình ra chỗ trống để sinh hình mới</td></tr>
 <tr><td>Bấm đúp lên mũi tên</td><td>Gõ chữ lên mũi tên</td></tr>
@@ -155,5 +157,5 @@ button,select,input{font:inherit;color:inherit}
 <tr><td>Chuột phải</td><td>Menu: sao chép, nhóm, khóa, xuất ảnh khung…</td></tr>
 <tr><td>▶ Trình chiếu</td><td>Mỗi khung là một trang, bấm hoặc phím mũi tên để chuyển, <kbd>Esc</kbd> để thoát</td></tr>
 </table><p style="text-align:right"><button class="btn" id="hclose" type="button">Đóng</button></p></div></div>
-<script src="bang-trang.js?v=5"></script>
+<script src="dung-chung.js?v=1"></script><script src="bang-trang.js?v=6"></script>
 </body></html>

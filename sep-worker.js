@@ -1,7 +1,7 @@
 // Tách lời và nhạc nền bằng mô hình UVR MDX-Net (Voc_FT) chạy trong trình duyệt.
 importScripts('sep-ort/ort.webgpu.min.js');
 ort.env.wasm.wasmPaths=new URL('sep-ort/',self.location.href).href;
-ort.env.wasm.numThreads=1;
+ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(8,Math.max(2,Math.ceil((navigator.hardwareConcurrency||4)*.6))):1;
 const NF=7680,HOP=1024,DIMF=3072,DIMT=256,H=NF/2+1;
 const CHUNK=HOP*(DIMT-1),TRIM=NF/2,GEN=CHUNK-2*TRIM;
 // ---- FFT (Bluestein cho N=7680, bên trong là FFT cơ số 2 cỡ 16384)
@@ -78,13 +78,28 @@ function istft(spec,oL,oR){
   }
   for(let i=0;i<CHUNK;i++){const e=ENV[TRIM+i]||1e-8;oL[i]=tl[TRIM+i]/e;oR[i]=tr[TRIM+i]/e}
 }
-let sess=null;
+let sess=null,may=false;
 const cl=new Float64Array(CHUNK),cr=new Float64Array(CHUNK),ol=new Float64Array(CHUNK),or_=new Float64Array(CHUNK);
 function zeroLow(buf){for(let c=0;c<4;c++)buf.fill(0,c*DIMF*DIMT,(c*DIMF+3)*DIMT)}
 onmessage=async e=>{
   const m=e.data;
   try{
-    if(m.t==='init'){
+    if(m.t==='init'&&m.ep==='may'){
+      const d=await (await fetch('/kb/tach/co',{method:'POST',headers:{'X-KB':'1'}})).json();if(!d.ready)throw new Error('tool chưa sẵn sàng');
+      postMessage({t:'ready',ep:'may',label:d.label});may=true;
+    }else if(m.t==='run'&&may){
+      // tool trên Win tính bằng chính máy, mỗi lần 3 bước để còn báo tiến độ
+      const n=m.n,out=m.a*GEN,cnt=Math.max(0,Math.min(m.b*GEN,n)-out),vL=new Float32Array(cnt),vR=new Float32Array(cnt);
+      for(let s=m.a;s<m.b;s+=3){
+        const e=Math.min(m.b,s+3),f=Math.max(0,s*GEN-TRIM-m.base),t=Math.min(m.L.length,e*GEN+TRIM+HOP-m.base),k=t-f,buf=new Float32Array(2*k);
+        buf.set(m.L.subarray(f,t));buf.set(m.R.subarray(f,t),k);
+        const r=await fetch('/kb/tach?base='+(m.base+f)+'&n='+n+'&a='+s+'&b='+e,{method:'POST',headers:{'X-KB':'1'},body:buf});
+        if(!r.ok)throw new Error('tool báo lỗi '+r.status);
+        const v=new Float32Array(await r.arrayBuffer()),h=v.length/2;vL.set(v.subarray(0,h),s*GEN-out);vR.set(v.subarray(h),s*GEN-out);
+        postMessage({t:'prog',done:e-m.a});
+      }
+      postMessage({t:'done',start:out,vL,vR},[vL.buffer,vR.buffer]);
+    }else if(m.t==='init'){
       sess=await ort.InferenceSession.create(m.model,{executionProviders:[m.ep],graphOptimizationLevel:'all'});
       // chạy thử một lần để lộ lỗi card đồ họa ngay từ đầu
       const z=new Float32Array(4*DIMF*DIMT);

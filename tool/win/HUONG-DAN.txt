@@ -1,0 +1,22 @@
+KHO BÁU CỦA CƯỜNG - TOOL TRÊN WIN
+Chạy trên máy ông, miễn phí, không gửi gì đi đâu. Có đủ mọi mục như bản web, thêm tải video và nén video lớn.
+
+CÀI MỘT LẦN
+1. Chuột phải vào file zip, chọn Extract All để giải nén ra một thư mục (nên để ở ổ còn trống từ 5 GB). Đừng chạy ngay trong cửa sổ zip.
+2. Bấm đúp file  CAI-DAT.bat  rồi làm theo chữ trên màn hình. Máy chưa có Python thì nó cài giúp.
+   Windows hiện bảng xanh "Windows protected your PC" thì bấm More info, rồi Run anyway.
+3. Xong sẽ có biểu tượng "Kho bau cua Cuong" ngoài màn hình.
+
+DÙNG
+- Bấm đúp biểu tượng là mở, không hiện cửa sổ đen. Đóng cửa sổ là tắt; đang tải hoặc nén dở thì tool chạy nốt cho xong rồi mới tự tắt.
+- Lần đầu tool tự tải toàn bộ Kho báu và gói AI về máy (khoảng 1 GB), xong là dùng được khi không có mạng.
+- Tool tự cập nhật theo web và tự lấy bản mới của bộ tải video, ông không cần cài lại.
+- Ghi chú nằm trong thư mục  du-lieu-cua-ong. Chép thư mục đó là sao lưu.
+
+LỖI
+- Tải video bị lỗi: bấm "Cập nhật công cụ tải" trong trang Tải video rồi thử lại.
+- Vẫn lỗi thì chụp dòng chữ báo lỗi gửi cho cháu.
+- Di chuyển thư mục thì chạy lại CAI-DAT.bat. Muốn gỡ thì bấm GO-CAI-DAT.bat.
+
+MAC
+Cài Python từ python.org, bấm đúp Mo-Tai-Video.command (lần đầu: chuột phải, Open).
