@@ -1,8 +1,7 @@
-Thư viện dùng cho trang Soạn văn bản và Bảng tính (đều chạy ngay trên máy người dùng):
+Thư viện dùng cho trang Chuyển đổi tệp (đều chạy ngay trên máy người dùng):
 - JSZip (MIT hoặc GPL-3.0) - đọc/ghi file zip
 - mammoth.js (BSD-2-Clause) - đọc file .docx
 - SheetJS Community Edition xlsx (Apache-2.0) - đọc file .xlsx/.csv
-- HyperFormula 3.x (GPL-3.0) - tính công thức bảng tính. Vì dùng thư viện GPL-3.0, mã nguồn của trang Bảng tính phát hành theo GPL-3.0.
 
 --- lib/cd/ (trang Chuyển đổi tệp) ---
 heic2any 0.0.4 (MIT), ImageTracer.js 1.2.6 (Unlicense), gifenc 1.0.3 (MIT), UTIF.js 3.1.0 (MIT),
