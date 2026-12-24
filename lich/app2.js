@@ -12,11 +12,19 @@ function veLuan(){
   ['bai','Lá bài hôm nay','Mỗi ngày một lá, 5 chủ đề','M7 4h10v16H7zM12 9l2 3-2 3-2-3z'],
   ['tv','Lá số tử vi','12 cung, các sao và đại hạn','M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16'],
   ['pt','Phong thủy','Cung phi, hướng hợp, màu hợp mệnh','M12 3l8 5v8l-8 5-8-5V8zM12 8v8M8 12h8'],
-  ['ky','Ngày giỗ','Nhập một lần, tự đổi ra ngày dương mỗi năm','M12 3c2 3 2 4 0 6-2-2-2-3 0-6zM10 11h4v9h-4zM6 20h12']].map(([k,t,m,d])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);s.append(p);return tao('button',{class:'mucl',onclick:()=>moLuan(k)},s,tao('div',{},tao('b',{},t),tao('span',{class:'nhat'},m)))})),ghiChu('Nội dung theo sách và phong tục cổ truyền, để tham khảo và giải trí. Việc lớn hãy dựa vào hoàn cảnh thật và người có chuyên môn.'));
+  ['ky','Ngày giỗ','Nhập một lần, tự đổi ra ngày dương mỗi năm','M12 3c2 3 2 4 0 6-2-2-2-3 0-6zM10 11h4v9h-4zM6 20h12']].map(([k,t,m,d])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);s.append(p);return tao('button',{class:'mucl',onclick:()=>moLuan(k)},s,tao('div',{},tao('b',{},t),tao('span',{class:'nhat'},m)))})),ghiChu('Nội dung theo sách và phong tục cổ truyền, để tham khảo và giải trí. Việc lớn hãy dựa vào hoàn cảnh thật và người có chuyên môn.'),nutNguon());
  const t={ngay:['Chọn ngày tốt',veNgayTot],bai:['Lá bài hôm nay',veBai],tv:['Lá số tử vi',veTuVi],pt:['Phong thủy',vePhongThuy],ky:['Ngày giỗ',veKy]}[lgMuc];
  g.replaceChildren(tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>moLuan('')},'‹'),tao('h1',{},t[0])),...t[1]().flat().filter(Boolean));
 }
 function moLuan(k){lgMuc=k;veLuan();$('main').scrollTop=0;giuLui()}
+
+/* ---- Nguồn ---- */
+const NGUON=[['Lịch âm, Can Chi, tiết khí','Tính theo quy tắc lịch Việt Nam hiện hành, đối chiếu thuật toán của Hồ Ngọc Đức và thư viện thiên văn.'],
+ ['Trực, việc nên và tránh','Hai trang dẫn Hiệp Kỷ Biện Phương Thư và Ngọc Hạp Thông Thư: docungtamlinh.com.vn, lichamduong.net. Chỗ hai trang nói khác nhau thì xếp là bình thường.'],
+ ['Sát chủ, Thọ tử','Bảng 12 tháng trên kientructamlinh.org.'],['Tám hướng bát trạch','hocphongthuy.com.'],
+ ['Tử vi: an sao','Theo Nam phái, vị trí chính tinh đối chiếu bằng phần mềm an sao độc lập.'],['Tử vi: sao sáng, hãm','Bảng Nam phái trên amlichvietnam.vn, hocvienlyso.org.'],
+ ['Tử vi: cung Quan Lộc, Tài Bạch, Điền Trạch','tracuutuvi.com. Riêng bài Quan Lộc có dẫn Tử Vi Đẩu Số Tân Biên và Tử Vi Hàm Số.'],['Tử vi: cung Phụ Mẫu','tuvi.cohoc.net.'],['Chưa đối chiếu xong','Tám cung tử vi còn lại, phụ tinh, đại hạn, tính cách theo cung phi, màu theo mệnh và lá bài hiện là lời tổng hợp chung.']];
+const nutNguon=()=>tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>mo(tao('h1',{},'Nguồn tham khảo'),NGUON.map(([a,b])=>tao('p',{style:'margin:0 0 11px'},tao('b',{style:'display:block;font-weight:600'},a),b)),tao('button',{class:'nut phu',onclick:dong},'Đóng'))},'Nguồn tham khảo');
 
 /* ---- Khối trong trang Hôm nay ---- */
 function khoiNgay(j){
@@ -59,15 +67,15 @@ function veTuVi(){
  const gi=gioCua(p);if(gi===null)return [doiNguoi(),tao('div',{class:'khoi'},tao('p',{style:'margin:0 0 14px'},`Hồ sơ ${p.ten} chưa có giờ sinh nên chưa lập được lá số. Chỉ cần nhớ khoảng 2 tiếng là đủ.`),tao('button',{class:'nut',onclick:()=>{sang('ho');sua(p)}},'Thêm giờ sinh'))];
  const s=TUVI.lap(p,gi);if(!s)return [tao('div',{class:'khoi'},'Ngày sinh ngoài phạm vi hỗ trợ.')];
  const tuoi=L.am(L.bayGio().j).y-s.nam+1,VT=[[4,3],[4,2],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4]],dh=s.o.find(c=>tuoi>=c.han[0]&&tuoi<=c.han[1]);
- const g=tao('div',{class:'laso'},s.o.map((c,i)=>tao('button',{class:'cung'+(c.ten==='Mệnh'?' menh':''),style:`grid-area:${VT[i][0]}/${VT[i][1]}`,onclick:()=>moCung(s,c)},tao('span',{class:'tc'},c.ten+(c.than?' (Thân)':'')),c.sao.length?c.sao.map(t=>tao('b',{},t)):tao('em',{},'Vô chính diệu'),tao('span',{class:'dc'},L.CHI[i]+' · '+c.han[0]))),
+ const g=tao('div',{class:'laso'},s.o.map((c,i)=>tao('button',{class:'cung'+(c.ten==='Mệnh'?' menh':''),style:`grid-area:${VT[i][0]}/${VT[i][1]}`,onclick:()=>moCung(s,c)},tao('span',{class:'tc'},c.ten+(c.than?' (Thân)':'')),c.sao.length?c.sao.map(t=>{const k=TUVI.doSang(t,i);return tao('b',{class:k==='h'?'ham':''},t)}):tao('em',{},'Vô chính diệu'),tao('span',{class:'dc'},L.CHI[i]+' · '+c.han[0]))),
   tao('div',{class:'giua'},tao('b',{},p.ten),tao('span',{},`${s.am.d}/${s.am.m}${s.am.nhuan?'n':''} ${L.cc(L.canNam(s.nam),L.chiNam(s.nam))}`),tao('span',{},'Giờ '+L.CHI[s.h]),tao('span',{},(s.duong?'Dương ':'Âm ')+(p.gt==='nam'?'nam':'nữ')),tao('span',{},'Mệnh '+s.napam.hanh),tao('span',{},s.hanh+' cục '+s.cuc)));
  const gc=[];if(!p.gio.includes(':'))gc.push('Giờ sinh theo khung 2 tiếng, kết quả có thể lệch nếu sinh sát giờ đổi khung.');if(s.am.nhuan)gc.push('Sinh tháng nhuận: nửa đầu tháng tính theo tháng đó, nửa sau tính sang tháng kế.');if(gi===23)gc.push('Sinh từ 23h tính sang ngày hôm sau.');
- return [doiNguoi(),tao('div',{style:'margin-top:12px'},g),ghiChu('Chạm vào từng cung để đọc. Số nhỏ là tuổi bắt đầu đại hạn 10 năm.'),gc.length?tao('div',{class:'khoi'},gc.map(t=>tao('p',{style:'margin:0 0 6px'},t))):null,
+ return [doiNguoi(),tao('div',{style:'margin-top:12px'},g),ghiChu('Chạm vào từng cung để đọc. Số nhỏ là tuổi bắt đầu đại hạn 10 năm. Tên sao màu nhạt là sao ở thế hãm.'),gc.length?tao('div',{class:'khoi'},gc.map(t=>tao('p',{style:'margin:0 0 6px'},t))):null,
   dh?tao('div',{class:'khoi'},tao('h2',{},`Đang ở đại hạn ${dh.han[0]}–${dh.han[1]} tuổi`),tao('p',{style:'margin:0'},`Mười năm này đi qua cung ${dh.ten}, nên chuyện ${ND_TV.cung[dh.ten]} được nhắc tới nhiều hơn. `+(dh.sao.length?`Sao chính là ${dh.sao.join(', ')}: ${dh.sao.map(t=>ND_TV.sao[t][0].replace(/\.$/,'').replace(/^./,x=>x.toLowerCase())).join('; ')}.`:ND_TV.vo))):null,
   tao('div',{class:'khoi'},tao('h2',{},'Luận từng cung'),TUVI.TEN.map((t,i)=>{const c=s.o.find(c=>c.ten===t);return tao('details',{open:i===0},tao('summary',{},tao('b',{},t),tao('span',{class:'nhat'},c.sao.join(', ')||'Vô chính diệu')),noiCung(s,c))})),
-  ghiChu('An sao theo lối Việt Nam, gồm 14 chính tinh và các phụ tinh thường dùng. Chưa xét độ sáng của sao.')]}
+  ghiChu('An sao theo lối Việt Nam, gồm 14 chính tinh và các phụ tinh thường dùng. Mỗi sách có thể khác nhau vài chỗ.'),nutNguon()]}
 function noiCung(s,c){const i=TUVI.TEN.indexOf(c.ten),dd=s.o[(c.chi+6)%12],kq=[tao('p',{class:'nhat',style:'margin:0 0 8px'},'Nói về '+ND_TV.cung[c.ten]+'.')];
- if(c.sao.length)TUVI.luan(c,i).forEach(([t,v])=>kq.push(tao('p',{},tao('b',{},t+'. '),v)));else{kq.push(tao('p',{},ND_TV.vo));if(dd.sao.length)TUVI.luan(dd,i).forEach(([t,v])=>kq.push(tao('p',{},tao('b',{},'Mượn '+t+'. '),v)))}
+ if(c.sao.length)TUVI.luan(c,i).forEach(([t,v,k])=>kq.push(tao('p',{},tao('b',{},`${t} (${ND_TV.tenSang[k]}). `),v+(ND_TV.rieng[c.ten]?'':' '+ND_TV.ySang[k]))));else{kq.push(tao('p',{},ND_TV.vo));if(dd.sao.length)TUVI.luan(dd,i).forEach(([t,v])=>kq.push(tao('p',{},tao('b',{},'Mượn '+t+'. '),v)))}
  const ph=[...c.hoa.map(([a,b])=>[a,`${a} đi với ${b}`]),...c.phu.map(t=>[t,t]),...(c.tuan?[['Tuần','Tuần']]:[]),...(c.triet?[['Triệt','Triệt']]:[])];
  if(ph.length)kq.push(tao('ul',{class:'phu'},ph.map(([k,t])=>tao('li',{},tao('b',{},t),': '+ND_TV.phu[k]+'.'))));if(c.than)kq.push(tao('p',{},'Cung Thân cũng nằm ở đây, nên từ khoảng 30 tuổi trở đi chuyện này càng rõ.'));return tao('div',{class:'noi'},kq)}
 function moCung(s,c){mo(tao('h1',{},'Cung '+c.ten),tao('p',{class:'nhat',style:'margin:-8px 0 12px'},`${L.cc(c.can,c.chi)}, đại hạn ${c.han[0]}–${c.han[1]} tuổi, ${c.ts}`),noiCung(s,c),tao('button',{class:'nut phu',style:'margin-top:14px',onclick:dong},'Đóng'))}

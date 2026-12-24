@@ -79,3 +79,4 @@ section>select,#lg>select{margin-top:8px;font-weight:600}
 
 textarea{resize:none;font-size:13px!important;word-break:break-all;display:block;margin-bottom:12px}.o small{white-space:nowrap}
 @media(max-width:380px){.o small{font-size:11px}.cung b{font-size:13px}}
+.cung b.ham{color:var(--nhat);font-weight:400}

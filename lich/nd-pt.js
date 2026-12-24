@@ -3,15 +3,15 @@
 const ND_PT={
  cung:{Càn:['Kim','Tây tứ mệnh','Trời. Tính cứng cỏi, thích tự quyết, hợp không gian sáng và cao thoáng.'],Đoài:['Kim','Tây tứ mệnh','Đầm. Vui vẻ, khéo ăn nói, hợp nơi có góc trò chuyện ấm cúng.'],Ly:['Hỏa','Đông tứ mệnh','Lửa. Nhanh nhạy, trọng thể diện, hợp nhà nhiều ánh sáng nhưng tránh nắng gắt.'],Chấn:['Mộc','Đông tứ mệnh','Sấm. Năng động, dám làm, hợp nơi thoáng, có cây xanh.'],Tốn:['Mộc','Đông tứ mệnh','Gió. Mềm mỏng, biết xoay xở, hợp nhà thông gió tốt.'],Khảm:['Thủy','Đông tứ mệnh','Nước. Sâu sắc, chịu khó, hợp nơi yên tĩnh.'],Cấn:['Thổ','Tây tứ mệnh','Núi. Chắc chắn, chậm mà bền, hợp nhà vững, ít xê dịch.'],Khôn:['Thổ','Tây tứ mệnh','Đất. Bao dung, thực tế, hợp nhà ấm, gần gia đình.']},
  sao:{
-  'Sinh khí':[1,4,'Hướng tốt nhất trong bốn hướng tốt, tượng trưng cho sức sống và phát triển.','Ưu tiên đặt cửa chính, bàn làm việc, phòng khách.'],
-  'Thiên y':[1,3,'Hướng của sự nâng đỡ, thư thả, có người giúp.','Hợp đặt đầu giường, bếp nhìn về, phòng người lớn tuổi.'],
-  'Diên niên':[1,3,'Hướng của hòa thuận và gắn bó lâu dài.','Hợp phòng ngủ vợ chồng, phòng ăn, phòng họp.'],
-  'Phục vị':[1,2,'Hướng của sự yên ổn, vững tâm.','Hợp bàn thờ, bàn học, chỗ ngồi thiền hoặc đọc sách.'],
-  'Họa hại':[0,1,'Hướng xấu nhẹ, dễ sinh chuyện lặt vặt, lời qua tiếng lại.','Nên để kho, nhà tắm. Lỡ là cửa chính thì giữ lối vào sáng và gọn.'],
-  'Lục sát':[0,2,'Hướng dễ xao nhãng, tình cảm lộn xộn.','Nên để nhà vệ sinh, chỗ để đồ. Tránh đặt giường ngủ nếu còn chỗ khác.'],
-  'Ngũ quỷ':[0,3,'Hướng dễ nóng nảy, bất đồng.','Nên để kho, chỗ giặt phơi. Bàn làm việc nên xoay sang hướng tốt.'],
-  'Tuyệt mệnh':[0,4,'Theo sách là hướng kém nhất trong tám hướng.','Tránh cửa chính và đầu giường nếu được. Dùng làm kho, nhà vệ sinh.']},
- giai:'Hướng không hợp không có nghĩa là phải đập nhà. Cách dân gian hay làm là xoay bàn, xoay giường sang hướng hợp, thêm bình phong hoặc rèm trước cửa, giữ lối vào sáng sủa, sạch sẽ.',
+  'Sinh khí':[1,4,'Hướng tốt nhất trong bốn hướng tốt, tượng trưng cho sức sống và phát triển.','Hợp cửa chính, phòng khách, bàn làm việc.'],
+  'Thiên y':[1,3,'Hướng gắn với sức khỏe, bình an.','Hợp quay đầu giường, phòng người lớn tuổi.'],
+  'Diên niên':[1,3,'Hướng của hòa thuận và gắn bó lâu dài.','Hợp phòng ngủ vợ chồng, phòng ăn.'],
+  'Phục vị':[1,2,'Hướng của sự yên ổn, vững tâm.','Hợp phòng thờ, bàn học, chỗ ngồi tĩnh.'],
+  'Họa hại':[0,1,'Hướng xấu nhẹ, dễ sinh chuyện lặt vặt, lời qua tiếng lại.','Nên để nhà vệ sinh, kho, cầu thang.'],
+  'Lục sát':[0,2,'Hướng dễ xao nhãng, tình cảm lộn xộn.','Nên để nhà vệ sinh, kho, chỗ giặt.'],
+  'Ngũ quỷ':[0,3,'Hướng dễ nóng nảy, bất đồng.','Nên để kho, nhà vệ sinh. Tránh cửa chính, phòng ngủ.'],
+  'Tuyệt mệnh':[0,4,'Theo sách là hướng kém nhất trong tám hướng.','Tránh cửa chính và đầu giường nếu được. Nên để kho, nhà vệ sinh.']},
+ giai:'Hướng không hợp không có nghĩa là phải đập nhà. Cách dân gian hay làm là xoay bàn, xoay giường sang hướng hợp, thêm bình phong hoặc rèm trước cửa, giữ lối vào sáng sủa, sạch sẽ. Riêng bếp, sách bát trạch chủ trương đặt ở phương xấu mà quay mặt về hướng tốt.',
  mau:{Kim:['trắng, bạc, vàng nhạt, nâu đất','đỏ, hồng, tím đậm'],Mộc:['xanh lá, xanh nước biển, đen','trắng, bạc'],Thủy:['xanh dương, đen, trắng, bạc','vàng đất, nâu'],Hỏa:['đỏ, hồng, tím, xanh lá','xanh dương đậm, đen'],Thổ:['vàng, nâu, đỏ, cam','xanh lá đậm']},
  sinh:{Kim:['Thổ','Thủy','Mộc','Hỏa'],Mộc:['Thủy','Hỏa','Thổ','Kim'],Thủy:['Kim','Mộc','Hỏa','Thổ'],Hỏa:['Mộc','Thổ','Kim','Thủy'],Thổ:['Hỏa','Kim','Thủy','Mộc']}   // [sinh ra mình, mình sinh, mình khắc, khắc mình]
 };
