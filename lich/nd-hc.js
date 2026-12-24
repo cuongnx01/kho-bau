@@ -20,7 +20,7 @@ const ND_HC={
   nh:'Giữ nếp dậy sớm, vận động nhẹ và gặp gỡ bạn bè. Tiền tiết kiệm nên để chỗ chắc chắn, có người nhà cùng biết.'},
  // chèn cuối phần luận của cung
  cung:{
-  'Phu Thê':{kethon:'Đang có gia đình: đọc phần này như cách hai vợ chồng sống với nhau.',yeu:'Đang yêu: phần này nói về cách gắn bó, chưa phải chuyện cưới hay không.',timhieu:'Đang tìm hiểu: phần này nói về kiểu người dễ hợp và cách mình yêu.',docthan:'Đang độc thân: phần này nói về cách mình yêu, không có nghĩa là sớm hay muộn.',lyhon:'Đã ly hôn: đọc để hiểu mình hơn, không phải để trách ai.',goa:'Đọc như một cách nhớ lại, phần nào hợp thì giữ.'},
+  'Phu Thê':{kethon:'Đang có gia đình: đọc phần này như cách hai vợ chồng sống với nhau.',yeu:'Đang yêu: phần này nói về cách gắn bó, chưa phải chuyện cưới hay không.',timhieu:'Đang tìm hiểu: phần này nói về kiểu người dễ hợp và cách mình yêu.',docthan:'Đang độc thân: phần này nói về cách mình yêu, không có nghĩa là sớm hay muộn.',lyhon:'Đang độc lập: đọc để biết từ nay mình hợp với người thế nào.',goa:'Đọc để biết từ nay mình cần gì ở người bên cạnh, phần nào hợp thì giữ.'},
   'Quan Lộc':{lam:'',kd:'Đang tự làm chủ: phần này hợp để xem mình mạnh ở khâu nào.',tn:'Đang tìm việc: ưu tiên nơi hợp với những điểm vừa nêu.',hs:'Đang đi học: đọc như gợi ý chọn môn, chọn ngành.',sv:'Đang là sinh viên: đọc như gợi ý chọn hướng thực tập.',nt:'Đang lo việc nhà: phần này cũng đúng với cách thu xếp trong nhà.',nh:'Đã nghỉ hưu: phần này nói về sở trường, dùng cho việc mình thích.'}}
 };
 if(typeof module!=='undefined')module.exports={ND_HC};

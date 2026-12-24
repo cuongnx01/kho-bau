@@ -1,7 +1,7 @@
 'use strict';
 /* Tử vi bản Việt: an sao, độ sáng của sao. Lời luận ở nd-ls1.js, nd-ls2.js */
 const ND_TV={
- cung:{Mệnh:'tính cách, khí chất, cách đi qua cuộc đời','Phụ Mẫu':'cha mẹ, người trên, nề nếp được dạy','Phúc Đức':'gốc gác, đời sống tinh thần, sự thanh thản','Điền Trạch':'nhà cửa, đất đai, nếp ở','Quan Lộc':'công việc, sự nghiệp, trách nhiệm','Nô Bộc':'bạn bè, cộng sự, người dưới quyền','Thiên Di':'khi ra ngoài, đi xa, người đời nhìn mình','Tật Ách':'thể trạng, cách mình chịu áp lực','Tài Bạch':'cách kiếm, giữ và tiêu tiền','Tử Tức':'con cái, người trẻ, thứ mình tạo ra','Phu Thê':'vợ chồng, cách yêu và gắn bó','Huynh Đệ':'anh chị em, bạn đồng trang lứa'},
+ cung:{Mệnh:'tính cách, khí chất, cách đi qua cuộc đời','Phụ Mẫu':'cha mẹ, thầy cô, người trên','Phúc Đức':'họ hàng, đời sống tinh thần, sự thanh thản','Điền Trạch':'nhà cửa, đất đai, nếp ở','Quan Lộc':'công việc, sự nghiệp, trách nhiệm','Nô Bộc':'bạn bè, cộng sự, người dưới quyền','Thiên Di':'khi ra ngoài, đi xa, người đời nhìn mình','Tật Ách':'thể trạng, cách mình chịu áp lực','Tài Bạch':'cách kiếm, giữ và tiêu tiền','Tử Tức':'con cái, người trẻ, thứ mình tạo ra','Phu Thê':'vợ chồng, cách yêu và gắn bó','Huynh Đệ':'anh chị em, bạn đồng trang lứa'},
  // thứ tự 12 cung: Mệnh, Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch, Tử Tức, Phu Thê, Huynh Đệ
  sao:{
   'Tử Vi':['Đế tinh, chủ sự tự trọng và khả năng đứng đầu.'],
