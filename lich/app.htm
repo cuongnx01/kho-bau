@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lịch Việt</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline'"><link rel="stylesheet" href="style.css?v=202612242052"></head><body>
+<main>
+<section id="s-nay" class="co"><div id="nay"></div></section>
+<section id="s-thang"><div class="khoi" style="margin-top:0" id="thang"></div><div class="khoi" id="le"></div><button class="nut phu" style="margin-top:14px" id="doingay">Đổi ngày dương – âm</button></section>
+<section id="s-luan"><div id="lg"></div></section>
+<section id="s-ban"><h1>La bàn</h1><div class="khoi lb"><div class="doc" id="lbdo">– –</div><div class="huong" id="lbh">Đang chờ cảm biến</div>
+<div class="mat"><div class="kim"></div><svg viewBox="-170 -170 340 340" aria-hidden="true"><g id="dia"></g></svg></div>
+<div class="nhat" id="lbson"></div><div class="bao" id="lbbao" hidden></div>
+<div class="hang" style="margin-top:14px"><button class="nut phu" id="lbgiu">Giữ số</button><button class="nut" id="lbghi">Ghi hướng này</button></div></div>
+<div class="khoi"><h2>Hướng đã ghi</h2><div id="lbds" class="ds"></div></div>
+<div class="khoi"><h2>Chỉnh lệch</h2><p class="nhat" style="margin:0 0 10px">So với một la bàn khác mà thấy lệch thì cộng trừ ở đây.</p><div class="hang"><button class="nut phu" id="lt" aria-label="Bớt 1 độ">− 1°</button><div class="nut phu" id="lv" style="display:grid;place-items:center">0°</div><button class="nut phu" id="lc" aria-label="Thêm 1 độ">+ 1°</button></div></div></section>
+<section id="s-ho"><div id="ho"></div></section>
+</main>
+<nav aria-label="Mục chính">
+<button data-t="nay" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4h14v13l-4 4H5zM5 8h14M19 17h-4v4M8 4V2M16 4V2"/></svg>Hôm nay</button>
+<button data-t="thang"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 10v10M15 10v10M4 15h16"/></svg>Tháng</button>
+<button data-t="luan"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>Luận giải</button>
+<button data-t="ban"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>La bàn</button>
+<button data-t="ho"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.600-7 8-7s7.400 2.500 8 7"/></svg>Hồ sơ</button></nav>
+<dialog id="hop"></dialog><div id="tin" role="status"></div>
+<script src="bang.js?v=202612242052"></script><script src="lich.js?v=202612242052"></script><script src="nd-ngay.js?v=202612242052"></script><script src="nd-bai.js?v=202612242052"></script><script src="nd-pt.js?v=202612242052"></script><script src="nd-tv.js?v=202612242052"></script><script src="app2.js?v=202612242052"></script><script src="app.js?v=202612242052"></script></body></html>
