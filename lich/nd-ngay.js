@@ -28,7 +28,7 @@ const ND_NGAY={
   {id:'cuutai',ten:'Cầu phúc, cúng lễ',d:[1,2,2,1,2,0,-2,1,1,0,1,0],kieng:['thotu','satchu']},
   {id:'nhanviec',ten:'Nhận việc mới',d:[2,0,1,1,1,1,-2,-1,2,1,2,-2],kieng:['satchu','thotu','nguyetky']},
   {id:'antang',ten:'An táng, sửa mộ',d:[-1,1,-2,1,0,0,-2,-1,1,-2,-2,2],kieng:['satchu','thotu','trungtang']}],
- kieng:{tamnuong:['Tam nương','Dân gian kiêng khởi sự việc lớn vào các ngày 3, 7, 13, 18, 22, 27 âm.'],nguyetky:['Nguyệt kỵ','Mùng 5, 14, 23 âm. Tục cũ kiêng đi xa và khởi sự.'],satchu:['Sát chủ','Kiêng khởi công, cưới hỏi, nhận nhà.'],thotu:['Thọ tử','Lịch xưa coi là ngày xấu cho hầu hết việc lớn.'],duongcong:['Dương công kỵ nhật','Mười ba ngày trong năm mà người xưa tránh dựng nhà, cưới hỏi.'],trungtang:['Trùng tang','Theo tục lệ, kiêng an táng.']},
+ kieng:{tamnuong:['Tam nương','Dân gian kiêng khởi sự việc lớn vào các ngày 3, 7, 13, 18, 22, 27 âm.'],nguyetky:['Nguyệt kỵ','Mùng 5, 14, 23 âm. Tục cũ kiêng đi xa và khởi sự.'],satchu:['Sát chủ','Kiêng khởi công, cưới hỏi, nhận nhà.'],thotu:['Thọ tử','Lịch xưa coi là ngày xấu cho hầu hết việc lớn.'],duongcong:['Dương công kỵ nhật','Mười ba ngày trong năm mà người xưa tránh dựng nhà, cưới hỏi.'],trungtang:['Trùng tang','Tính theo can của ngày, tục lệ kiêng an táng. Cách tính theo tuổi và giờ của người mất là cách khác, gia đình có việc nên hỏi người am hiểu.']},
  sao:{'Thiên đức':'Cát tinh, giảm nhẹ điều không thuận','Nguyệt đức':'Cát tinh, hợp cầu phúc và khởi sự','Thiên đức hợp':'Cát tinh phụ trợ','Nguyệt đức hợp':'Cát tinh phụ trợ, kiêng kiện tụng'},
  than:['Thanh Long','Minh Đường','Thiên Hình','Chu Tước','Kim Quỹ','Kim Đường','Bạch Hổ','Ngọc Đường','Thiên Lao','Huyền Vũ','Tư Mệnh','Câu Trận'],
  tu:['Giác','Cang','Đê','Phòng','Tâm','Vĩ','Cơ','Đẩu','Ngưu','Nữ','Hư','Nguy','Thất','Bích','Khuê','Lâu','Vị','Mão','Tất','Chủy','Sâm','Tỉnh','Quỷ','Liễu','Tinh','Trương','Dực','Chẩn'],
@@ -48,6 +48,11 @@ const NGAYTOT=(()=>{const L=LICH,md=(a,n)=>((a%n)+n)%n,N=ND_NGAY;
   const t=TD[ti];if(t[0]==='c'?c===t[1]:h===t[1])s.push('Thiên đức');if(c===ND[ti%4])s.push('Nguyệt đức');if(t[0]==='c'&&c===md(t[1]+5,10))s.push('Thiên đức hợp');if(c===md(ND[ti%4]+5,10))s.push('Nguyệt đức hợp');
   const tu=md(j+11,28);
   return {n,can:c,chi:h,hoang,than:N.than[th],kieng:k,sao:s,tu:N.tu[tu],tuTot:N.tuTot.includes(tu),hy:HUONG[HYT[c%5]],tai:HUONG[TAI[c]],xungTuoi:L.CHI[md(h+6,12)]}}
+ // bỏ việc lớn khỏi lời khuyên khi ngày phạm điều kiêng
+ const LON=/cưới hỏi|khai trương|động thổ|nhập trạch|xuất hành|ký hợp đồng|ký nhận|xây sửa|xây tường|sửa nhà|an táng|tuyển người|dỡ nhà cũ|mua sắm|nhập kho/i;
+ const phamLon=x=>x.kieng.filter(k=>k!=='trungtang');
+ function nen(x){const t=N.truc[x.n.truc][1];if(!phamLon(x).length)return t;const r=t.split(', ').filter(v=>!LON.test(v)).join(', ');return r?r[0].toUpperCase()+r.slice(1):'Việc thường ngày, dọn dẹp, chuẩn bị'}
+ const tranh=x=>phamLon(x).length?'Khởi sự việc lớn (ngày '+phamLon(x).map(k=>N.kieng[k][0]).join(', ')+')':N.truc[x.n.truc][2];
  function tuoi(x,p){if(!p)return null;const a=L.chiNam(p);return XUNG(x.chi,a)?-1:TAMHOP(x.chi,a)?2:LUCHOP(x.chi,a)?1:0}
  function cham(j,v,ps=[]){const x=xem(j),i=L.TRUC.indexOf(x.n.truc),d=v.d[i],ly=[],xau=[];let s=d*2;
   if(d>0)ly.push('Trực '+x.n.truc+(d>1?' rất hợp việc này':' hợp việc này'));else if(d<0)xau.push('Trực '+x.n.truc+' không hợp việc này');
@@ -60,5 +65,5 @@ const NGAYTOT=(()=>{const L=LICH,md=(a,n)=>((a%n)+n)%n,N=ND_NGAY;
   return {x,s,muc,ly,xau}}
  // xem tuổi làm nhà, cưới theo tục Việt (tuổi mụ)
  function namTuoi(namSinh,nam){const t=nam-namSinh+1,r=[];if(t<1)return r;const kl=t%9;if([1,3,6,8].includes(kl))r.push(['Kim lâu',t]);const o=(Math.floor(t/10)-1+t%10)%6;if(t>=10&&[2,4,5].includes(o))r.push(['Hoang ốc',t]);const c=L.chiNam(namSinh),g={0:[2,3,4],1:[11,0,1],2:[8,9,10],3:[5,6,7]}[c%4];if(g.includes(L.chiNam(nam)))r.push(['Tam tai',t]);return r}
- return {xem,cham,tuoi,namTuoi,HUONG,xung:XUNG,tamhop:TAMHOP,luchop:LUCHOP}})();
+ return {xem,nen,tranh,phamLon,cham,tuoi,namTuoi,HUONG,xung:XUNG,tamhop:TAMHOP,luchop:LUCHOP}})();
 if(typeof module!=='undefined')module.exports={ND_NGAY,NGAYTOT};

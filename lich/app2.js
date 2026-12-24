@@ -16,14 +16,14 @@ function veLuan(){
  const t={ngay:['Chọn ngày tốt',veNgayTot],bai:['Lá bài hôm nay',veBai],tv:['Lá số tử vi',veTuVi],pt:['Phong thủy',vePhongThuy],ky:['Ngày giỗ',veKy]}[lgMuc];
  g.replaceChildren(tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>moLuan('')},'‹'),tao('h1',{},t[0])),...t[1]().flat().filter(Boolean));
 }
-function moLuan(k){lgMuc=k;veLuan();$('main').scrollTop=0}
+function moLuan(k){lgMuc=k;veLuan();$('main').scrollTop=0;giuLui()}
 
 /* ---- Khối trong trang Hôm nay ---- */
 function khoiNgay(j){
  const x=NGAYTOT.xem(j),t=ND_NGAY.truc[x.n.truc],p=nguoi(),tt=NGAYTOT.tuoi(x,p&&p.nam),ky=gioTrong(j);
  return [ky.length?tao('div',{class:'khoi'},tao('b',{},'Hôm nay giỗ '+ky.map(k=>k.ten).join(', '))):null,
   tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},x.hoang?'Ngày hoàng đạo':'Ngày hắc đạo'),tao('span',{class:'the '+(x.hoang?'tot':'xau')},x.than)),
-   tao('p',{style:'margin:0 0 12px'},t[0]),tao('p',{class:'nen'},tao('b',{},'Nên: '),t[1]),tao('p',{class:'nen'},tao('b',{class:'do'},'Tránh: '),t[2]),
+   tao('p',{style:'margin:0 0 12px'},t[0]),tao('p',{class:'nen'},tao('b',{},'Nên: '),NGAYTOT.nen(x)),tao('p',{class:'nen'},tao('b',{class:'do'},'Tránh: '),NGAYTOT.tranh(x)),
    x.kieng.map(k=>tao('div',{class:'bao'},tao('b',{},ND_NGAY.kieng[k][0]+'. '),ND_NGAY.kieng[k][1])),
    p?tao('div',{class:'bao'},tao('b',{},p.ten+': '),tt<0?`tuổi ${L.CHI[L.chiNam(p.nam)]} xung với ngày này, việc lớn nên lùi lại.`:tt===2?'ngày tam hợp với tuổi, thuận gặp gỡ và khởi sự.':tt===1?'ngày lục hợp với tuổi, hợp hòa giải và hợp tác.':'ngày không xung cũng không hợp tuổi, làm việc như thường.'):null),
   tao('div',{class:'khoi'},tao('div',{class:'hai'},[['Xuất hành đón hỷ thần',x.hy],['Xuất hành đón tài thần',x.tai],['Tuổi xung với ngày',x.xungTuoi],['Sao 28 tú',x.tu+(x.tuTot?' (tốt)':' (xấu)')],...(x.sao.length?[['Cát tinh',x.sao.join(', ')]]:[])].flatMap(([a,b])=>[tao('span',{},a),tao('b',{},b)])))].filter(Boolean)}
@@ -96,4 +96,13 @@ function themKy(){
  const tinh=()=>{loi.textContent='';y.style.display=kieu==='d'?'':'none';const a=doc(d),b=doc(m),c=doc(y);r=null;if(kieu==='a'){if(a>=1&&a<=30&&b>=1&&b<=12)r={d:a,m:b}}else if(L.hopLe(a,b,c)){const x=L.am(L.jd(a,b,c));if(x)r={d:x.d,m:x.m}}kq.textContent=r&&kieu==='d'?`Âm lịch: ${r.d}/${r.m}`:''};
  const rd=(v,t)=>tao('label',{},tao('input',{type:'radio',name:'kk',checked:v==='a',onchange:()=>{kieu=v;tinh()}}),tao('span',{},t));[d,m,y].forEach(e=>e.oninput=tinh);
  mo(tao('h1',{},'Thêm ngày giỗ'),tao('label',{class:'o1'},tao('span',{},'Giỗ ai?'),ten),tao('div',{class:'nhom',style:'margin-bottom:14px'},rd('a','Ngày âm'),rd('d','Ngày dương')),tao('div',{class:'ba',style:'margin-bottom:10px'},d,m,y),kq,loi,tao('button',{class:'nut',style:'margin-top:12px',onclick:()=>{const t=ten.value.trim();if(!t)return loi.textContent='Nhập tên người mất.';if(!r)return loi.textContent=kieu==='a'?'Ngày âm từ 1 đến 30, tháng từ 1 đến 12.':`Ngày chưa đúng, hoặc trước năm ${L.NAM_DAU}.`;D.ky=D.ky||[];D.ky.push({id:Date.now().toString(36),ten:t,...r});luu();capNhac();dong();veLuan();bao('Đã lưu.')}},'Lưu'),tao('button',{class:'nut phu',onclick:dong},'Hủy'));tinh()}
+/* ---- Chuyển dữ liệu giữa các máy ---- */
+const goiMa=()=>'LICHVIET1:'+btoa(unescape(encodeURIComponent(JSON.stringify({hoso:D.hoso,huong:D.huong,ky:D.ky,dang:D.dang,lech:D.lech}))));
+function moMa(t){const m=/LICHVIET1:([A-Za-z0-9+/=\s]+)/.exec(t);if(!m)return null;try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s/g,''))))),so_=(...a)=>a.every(Number.isInteger),chu=x=>typeof x==='string'&&x.length>0&&x.length<=40;
+ const hoso=(d.hoso||[]).filter(h=>chu(h.id)&&chu(h.ten)&&so_(h.d,h.m,h.y)&&L.hopLe(h.d,h.m,h.y)&&L.trong(L.jd(h.d,h.m,h.y))&&['nam','nu'].includes(h.gt)&&(KHUNG.some(k=>k[0]===h.gio&&k[0]!=='gio')||/^([01]\d|2[0-3]):[0-5]\d$/.test(h.gio))).map(({id,ten,d,m,y,gt,gio})=>({id,ten,d,m,y,gt,gio}));
+ return {hoso,huong:(d.huong||[]).filter(h=>chu(h.id)&&chu(h.ten)&&so_(h.do)&&h.do>=0&&h.do<360).map(({id,ten,do:o,hs:s,j})=>({id,ten,do:o,hs:hoso.some(h=>h.id===s)?s:'',j})),ky:(d.ky||[]).filter(k=>chu(k.id)&&chu(k.ten)&&so_(k.d,k.m)&&k.d>0&&k.d<31&&k.m>0&&k.m<13).map(({id,ten,d,m})=>({id,ten,d,m}))}}catch(e){return null}}
+function xuatMa(){const o=tao('textarea',{readonly:true,rows:5,'aria-label':'Mã dữ liệu'});o.value=goiMa();const xong=()=>bao('Đã chép mã. Dán sang máy kia.');
+ mo(tao('h1',{},'Mang dữ liệu sang máy khác'),tao('p',{},'Chép mã này, gửi cho chính mình (Zalo, ghi chú). Ở máy kia vào Hồ sơ, bấm "Nhập từ máy khác" rồi dán vào.'),o,tao('p',{class:'nhat'},'Trong mã có tên và ngày sinh, đừng gửi cho người lạ.'),tao('button',{class:'nut',onclick:()=>{const cu=()=>{o.focus();o.select();o.setSelectionRange(0,1e6);if(document.execCommand('copy'))xong();else bao('Nhấn giữ vào mã rồi chọn Sao chép.')};navigator.clipboard?navigator.clipboard.writeText(o.value).then(xong,cu):cu()}},'Chép mã'),tao('button',{class:'nut phu',onclick:dong},'Đóng'))}
+function nhapMa(){const o=tao('textarea',{rows:5,'aria-label':'Dán mã vào đây',placeholder:'Dán mã bắt đầu bằng LICHVIET1:'}),loi=tao('p',{class:'loi',role:'alert'});o.oninput=()=>loi.textContent='';
+ mo(tao('h1',{},'Nhập từ máy khác'),tao('p',{},'Dán mã đã chép ở máy kia. Dữ liệu đang có ở đây vẫn giữ, chỉ thêm phần chưa có.'),o,loi,tao('button',{class:'nut',onclick:()=>{const d=moMa(o.value);if(!d||!(d.hoso.length+d.huong.length+d.ky.length))return loi.textContent='Mã chưa đúng hoặc bị thiếu. Chép lại cả đoạn rồi dán.';let n=0;for(const k of ['hoso','huong','ky'])for(const x of d[k])if(!D[k].some(y=>y.id===x.id)){D[k].push(x);n++}if(!hs()&&D.hoso.length)D.dang=D.hoso[0].id;luu();capNhac();dong();veHo();bao(n?`Đã thêm ${n} mục.`:'Máy này đã có đủ rồi.')}},'Nhập'),tao('button',{class:'nut phu',onclick:dong},'Hủy'))}
 const capNhac=()=>{if(D.nhac&&MAY)datNhac(true)};
