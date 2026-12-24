@@ -80,3 +80,5 @@ section>select,#lg>select{margin-top:8px;font-weight:600}
 textarea{resize:none;font-size:13px!important;word-break:break-all;display:block;margin-bottom:12px}.o small{white-space:nowrap}
 @media(max-width:380px){.o small{font-size:11px}.cung b{font-size:13px}}
 .cung b.ham{color:var(--nhat);font-weight:400}
+.tiendo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 2px 0}.tiendo i{height:6px;border-radius:3px;background:var(--vach)}.tiendo i.roi{background:var(--xanh)}
+.dau2 .x{min-width:48px;min-height:44px;color:var(--xanh);font-weight:600}.nguoi{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;background:var(--diu);border-radius:11px;padding:10px}.nguoi .mat_{display:flex;align-items:center;gap:9px;min-height:44px}.nguoi .mat_ input{width:22px;height:22px;accent-color:var(--xanh);margin:0}.nguoi .x{min-height:44px;color:var(--do);font-weight:600;text-align:right;padding-right:6px}
