@@ -1,0 +1,25 @@
+name: Thu giọng văn khấn
+on: {push: {branches: [thu-giong]}}
+permissions: {contents: write}
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        giong: ["Đức Trí|ductri","Minh Đức|minhduc","Ngọc Linh|ngoclinh","Kim Thanh|kimthanh","Hải Đăng|haidang","Đoan Trang|doantrang","Xuân Vĩnh|xuanvinh","Quỳnh Anh|quynhanh","Phạm Tuyên|phamtuyen","Trúc Ly|trucly","Thanh Bình|thanhbinh","Quốc Tuấn|quoctuan","Adam|adam","Adam bựa|adambua"]
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, sparse-checkout: tts/v3, path: kho}
+      - uses: actions/checkout@v4
+        with: {path: may}
+      - run: |
+          (sudo apt-get update && sudo apt-get install -y ffmpeg) >/dev/null
+          cd may/thu-giong; export T3=$GITHUB_WORKSPACE/kho/tts/v3/ MM=$PWD/m/ BR=32k
+          python3 chuan.py; npm i onnxruntime-node@1.31.1 >/dev/null
+          IFS='|' read -r ten slug <<< "${{ matrix.giong }}"
+          p=(); for i in 0 1 2 3; do PHAN=$i node tao.js "$ten" $slug & p+=($!); done; for x in "${p[@]}"; do wait $x; done
+          test $(ls ra/$slug/*.mp3 | wc -l) = 303
+          cd ra; git init -q; git config user.name Claude; git config user.email noreply@anthropic.com; git checkout -q -b giong-$slug; git add $slug; git commit -qm $slug
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" giong-$slug
