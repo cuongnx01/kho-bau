@@ -75,7 +75,7 @@ function buocLam(){
  veDuoi();return [canh,loi,nghe,duoi]}
 
 function veHoLe(){
- const g=$('#cungho');if(muc==='cungho')capTren();if(!D.khan)D.khan={ten:'',ho:'',cho:''};if(CH.b&&!dHo())CH.b=0;
+ const g=$('#cungho');if(muc==='cungho')capTren();if(!D.khan)D.khan={ten:'',ho:'',cho:''};if(CH.b&&!dHo())CH.b=0;if(!coMang())return g.replaceChildren(thieuMang());
  if(CH.sua)return g.replaceChildren(...trangViet(CH.sua,tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:luiHo},'‹'),tao('h1',{},'Văn khấn mới')),id=>{CH.sua=null;CH.bai='r-'+id;veHoLe();dauTrang()}));
  g.replaceChildren(...[dauHo(),...[buocLe,buocNoi,buocSam,buocBai,buocLam][CH.b]()].flat().filter(Boolean))}
 
@@ -83,7 +83,7 @@ function veHoLe(){
 async function veAnhLe(o,vuong){
  try{await Promise.all(['400 40px BV','600 40px BV','800 40px BV'].map(x=>document.fonts.load(x,'Ăắ12')))}catch(e){/* dùng chữ của máy */}
  const W=1080,H=vuong?1080:1920,S=vuong?756:1380,M=MAUANH(),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle=M.nen;g.fillRect(0,0,W,H);
- await new Promise(ok=>{const i=new Image();i.onload=()=>{g.drawImage(i,0,0,W,S);ok()};i.onerror=()=>ok();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(o.canh.replace(/^<svg [^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${S}" viewBox="${vuong?'0 84 360 252':'0 0 360 460'}">`))});
+ await new Promise(ok=>{const i=new Image();i.onload=()=>{g.drawImage(i,0,0,W,S);ok()};i.onerror=()=>ok();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(o.canh.replace(/^<svg [^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${S}" viewBox="${vuong?o.cat||'0 84 360 252':'0 0 360 460'}">`))});
  g.fillStyle=M.vien;g.fillRect(0,S,W,8);g.textAlign='center';const chu=(t,y,co,dam,m)=>{g.font=`${dam} ${co}px BV,system-ui,sans-serif`;while(g.measureText(t).width>W-110&&co>24){co-=2;g.font=`${dam} ${co}px BV,system-ui,sans-serif`}g.fillStyle=m;g.fillText(t,W/2,y)},k=vuong?.72:1,dt=L.duong(o.j),a=L.am(o.j);
  chu(o.ten,S+118*k,76*k,800,M.nhan);chu(o.noi,S+190*k,46*k,600,M.chu);chu(`${ngayChu(dt)}, ${a.d}/${a.m}${a.nhuan?' nhuận':''} âm lịch`,S+252*k,40*k,400,M.chu);if(o.gc)chu('Gia chủ: '+o.gc,S+314*k,42*k,600,M.chu);
  chu(TENAPP(),H-(vuong?26:86),(vuong?34:54),800,M.nhan);if(!vuong)chu('Để tham khảo và giải trí',H-40,28,400,M.nhat);return c.toDataURL('image/png')}

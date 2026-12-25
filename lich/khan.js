@@ -34,7 +34,7 @@ function baiKhan(d,ai,a,q={},sao=''){
  o.push({t:rieng?C.moi:ai==='to'?C.moito:C.moithan});d.xin.forEach(t=>o.push({t}));o.push({t:C.cuoi},{t:C.nammo});return o}
 /* Mọi câu có sẵn giọng: dùng khi tạo giọng trước */
 function cauCoDinh(){const s=new Set(Object.values(ND_CUNG.CAU));s.delete(ND_CUNG.CAU.sam);for(const d of ND_CUNG.ds){(d.kinh||[]).concat(d.kinh2||[],d.xin,cauDip(d)).forEach(t=>s.add(t))}Object.keys(ND_CUNG.SAO).forEach(k=>s.add(cauSao(k)));
- for(let i=1;i<=30;i++)s.add(`Hôm nay là ngày ${SONGAY[i]},`);for(let m=1;m<=12;m++)s.add(`tháng ${L.THANG[m]},`).add(`tháng ${L.THANG[m]} nhuận,`);for(let y=1984;y<2044;y++)s.add(`năm ${L.cc(L.canNam(y),L.chiNam(y))}.`);ND_HO.cau().forEach(t=>s.add(t));return [...s]}
+ for(let i=1;i<=30;i++)s.add(`Hôm nay là ngày ${SONGAY[i]},`);for(let m=1;m<=12;m++)s.add(`tháng ${L.THANG[m]},`).add(`tháng ${L.THANG[m]} nhuận,`);for(let y=1984;y<2044;y++)s.add(`năm ${L.cc(L.canNam(y),L.chiNam(y))}.`);ND_HO.cau().concat(ND_LAM.cau()).forEach(t=>s.add(t));return [...s]}
 
 /* ---- Hình mâm cúng ---- */
 const VEMON=(()=>{const c=(x,y,r,m)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m}"/>`,p=(d,m,s)=>`<path d="${d}" fill="${s?'none':m}"${s?` stroke="${m}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"`:''}/>`,dia='<ellipse cx="24" cy="37" rx="19" ry="5" fill="#fff" stroke="#c9a15a"/>',bat=p('M7 25h34c0 9-7 15-17 15S7 34 7 25z','#fff')+p('M7 25h34c0 9-7 15-17 15S7 34 7 25z','#3f78b5',1.6);
