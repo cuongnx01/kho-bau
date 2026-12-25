@@ -10,12 +10,17 @@ const tranh=(h,co=64)=>HV.dom(HV.muc(h,co));
 const dau=(ten,h,lui)=>tao('div',{class:'dt'},nenDai(),lui?tao('button',{class:'lui','aria-label':'Quay lại',onclick:()=>nutLui()},'‹'):null,tao('h1',{},ten),h?tranh(h):null);
 const chiCua=p=>L.chiNam(namAm(p));
 
+/* Điện thoại phóng chữ bao nhiêu lần. Chỗ chật dùng --g để chữ không lớn quá ô */
+let coChu_=1;const coChu=()=>coChu_;function doCo(){const e=tao('span',{style:'position:absolute;visibility:hidden;font-size:100px'},'0');document.body.append(e);coChu_=Math.max(.7,parseFloat(getComputedStyle(e).fontSize)/100||1);e.remove();document.documentElement.style.setProperty('--g',(Math.min(coChu_,1.080)/coChu_).toFixed(4))}
+addEventListener('resize',()=>{if(muc==='nay')veNay()});
 /* Cảnh lớn của trang Lịch */
 function canhNgay(n){
  const w=Math.max(300,$('main').clientWidth||390),mua=(n.am.m===1&&n.am.d<=20)||(n.am.m===12&&n.am.d>=15)?'dao':n.am.m===8||(n.am.m===7&&n.am.d>14)?'thu':'sen';
- return tao('div',{class:'canh'+(n.w===0||n.nghi?' hong':'')},HV.dom(`<svg viewBox="0 0 ${w} 372" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HV.canh(w,372,w/2,188,102,laToi(),mua)}</svg>`),
-  tao('button',{class:'mui','aria-label':'Ngày trước',onclick:()=>doi(-1)},'‹'),tao('div',{class:'dia'},tao('span',{class:'th'},`Tháng ${n.m}, ${n.y}`),tao('div',{class:'so'},String(n.d)),tao('div',{class:'thu'},n.thu),tao('div',{class:'am2'},`${n.am.d}/${n.am.m}${n.am.nhuan?' nhuận':''} ${n.ccNam}`)),tao('button',{class:'mui p','aria-label':'Ngày sau',onclick:()=>doi(1)},'›'),
-  n.le.length?tao('div',{class:'le'},n.le.join(', ')):null)}
+ /* đĩa lớn theo cỡ chữ của máy, chữ trong đĩa luôn vừa đĩa */
+ const z=coChu(),s=Math.max(1,Math.min(z,(w-112)/204)),R=102*s,cy=86+R,k=x=>`font-size:${(x*s/z).toFixed(2)}px`,le=n.le.join(', '),tuLe=cy+R+7,dongLe=le?Math.ceil(le.length*7.900*z/(w*.86-30)):0,H=Math.max(tuLe+(le?12+dongLe*19.500*z:0)+44,cy+R+82),am=`${n.am.d}/${n.am.m}${n.am.nhuan?' nhuận':''} ${n.ccNam}`,th=`Tháng ${n.m}, ${n.y}`;
+ return tao('div',{class:'canh'+(n.w===0||n.nghi?' hong':''),style:`height:${Math.round(H)}px`},HV.dom(`<svg viewBox="0 0 ${w} ${Math.round(H)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HV.canh(w,Math.round(H),w/2,cy,R,laToi(),mua)}</svg>`),
+  tao('button',{class:'mui',style:`top:${Math.round(cy-28)}px;font-size:${(40/z).toFixed(1)}px`,'aria-label':'Ngày trước',onclick:()=>doi(-1)},'‹'),tao('div',{class:'dia',style:`top:${Math.round(cy)}px;width:${Math.round(1.9*R)}px`},tao('span',{class:'th',style:k(14)},th),tao('div',{class:'so',style:k(92)},String(n.d)),tao('div',{class:'thu',style:k(18)},n.thu),tao('div',{class:'am2',style:k(am.length>17?13:am.length>14?14.500:16)},am)),tao('button',{class:'mui p',style:`top:${Math.round(cy-28)}px;font-size:${(40/z).toFixed(1)}px`,'aria-label':'Ngày sau',onclick:()=>doi(1)},'›'),
+  le?tao('div',{class:'le',style:`top:${Math.round(tuLe)}px`},le):null)}
 
 const tenMat=k=>k==='gd'?'Gia đình':ND_MOI.mat[k][0];
 /* Hàng vòng tròn nhỏ, chạm vào thì hiện một câu */
@@ -112,14 +117,22 @@ const H9=['Tây Bắc','Bắc','Đông Bắc','Tây','','Đông','Tây Nam','Nam
 const veLoai=()=>$('#ptloai').replaceChildren(tao('div',{class:'loai',role:'group','aria-label':'Xem hướng gì'},Object.keys(ND_HUONG.loai).map(k=>tao('button',{'aria-pressed':String(k===ptLoai),onclick:()=>{ptLoai=k;ptO='';giuCuon(vePt)}},tranh(k,46),tao('span',{},ND_HUONG.loai[k][0])))));
 /* Ô tám hướng: xanh là hợp. mau(h) trả về 1 hợp, -1 tránh, 0 thường */
 const o8=(mau,chu,chon,f,giua)=>tao('div',{class:'o8'},H9.map(h=>h?tao('button',{class:['xau','','tot'][mau(h)+1],'aria-pressed':String(h===chon),onclick:()=>giuCuon(()=>f(h))},tao('b',{},h),tao('span',{},chu(h))):tao('div',{class:'g'},tranh(giua,64))));
+/* Cách khắc phục cho một hướng chưa hợp */
+function khacPhuc(loai,s,p,huong){
+ const K=ND_KP.loai[loai],m=mienNay(),x=s?ND_KP.sao[s]:null,h=p?L.napAm(namAm(p)).hanh:'',c=p?cungPhi(p):null,bu=x&&c?H8.find(z=>BATTRACH.sao(c,z)===x[2]):'',ho={b:K.b,t:K.tr,n:K.n}[m],buoc=(n,t,ds)=>tao('div',{class:'kpb'},tao('i',{},String(n)),tao('div',{},tao('b',{},t),tao('ul',{class:'phu'},ds.filter(Boolean).map(z=>tao('li',{},z)))));
+ return tao('div',{class:'khoi kp'},tao('div',{class:'dau2'},tao('h2',{},`Cách khắc phục: ${ND_HUONG.loai[loai][0].toLowerCase()} hướng ${huong}`),x?tao('span',{class:'the '+(x[0]==='Nhẹ'?'vua':'xau')},x[0]):null),x?tao('p',{style:'margin:0 0 12px'},x[1]):null,chonMien(vePt),
+  buoc(1,'Làm ngay, không tốn tiền',[...K.l,bu&&!['mo'].includes(loai)?`Dùng hướng ${bu} (${x[2]}) để cân lại: quay ${loai==='bep'?'đầu giường':loai==='giuong'?'bàn làm việc':'đầu giường hoặc mặt bếp'} về phía này`:'']),
+  buoc(2,'Sắp xếp thêm',K.s.map(z=>h&&/màu[^,]*hợp mệnh/.test(z)?`${z} ${h}: ${ND_KP.tham[h]}`:z)),buoc(3,'Cách làm quen thuộc ở '+mienT(m),ho),buoc(4,'Mua thêm nếu thích',K.m),tao('p',{class:'bao'},tao('b',{},'Tránh. '),K.t),tao('p',{class:'nhat',style:'margin:10px 0 0'},ND_KP.ghi))}
 function theHuong(p){
  const c=cungPhi(p),k=ptLoai==='chungcu'?'nha':ptLoai,sao=h=>BATTRACH.sao(c,h),tot=h=>ND_PT.sao[sao(h)][0],nhat=HOPNHAT[ptLoai]||'Sinh khí';if(!ptO)ptO=H9.find(h=>h&&sao(h)===nhat);const s=sao(ptO),i=BONTOT.indexOf(s),[ten,cach]=ND_HUONG.loai[ptLoai],khi=['nha','chungcu','bancong','cua'].includes(ptLoai);
- return tao('div',{class:'khoi'},tao('h2',{},`Hướng ${ten.toLowerCase()} hợp với ${p.goi}`),tao('p',{class:'nhat',style:'margin:-4px 0 12px'},cach),o8(h=>tot(h)?1:-1,h=>sao(h),ptO,h=>{ptO=h;vePt()},ptLoai),
-  tao('div',{class:'bao'},tao('p',{style:'margin:0'},tao('b',{},`${ptO}, ${s}. `),i>=0?ND_HUONG.tot[k][i]+' ':ND_PT.sao[s][2]+' ',i>=0?ND_PT.sao[s][2]:ND_HUONG.xau[ptLoai]),khi?tao('p',{style:'margin:8px 0 0'},tao('b',{},'Nắng gió: '),ND_HUONG.khi[ptO]):null,ptLoai==='bep'?tao('p',{style:'margin:8px 0 0'},tao('b',{},'Chỗ đặt bếp: '),`nên nằm ở phía ${H9.filter(h=>h&&!tot(h)).join(', ')} của nhà, mặt bếp quay về một hướng xanh.`):null))}
+ const the=tao('div',{class:'khoi'},tao('h2',{},`Hướng ${ten.toLowerCase()} hợp với ${p.goi}`),tao('p',{class:'nhat',style:'margin:-4px 0 12px'},cach),o8(h=>tot(h)?1:-1,h=>sao(h),ptO,h=>{ptO=h;vePt()},ptLoai),
+  tao('div',{class:'bao'},tao('p',{style:'margin:0'},tao('b',{},`${ptO}, ${s}. `),i>=0?ND_HUONG.tot[k][i]+' ':ND_PT.sao[s][2]+' ',i>=0?ND_PT.sao[s][2]:ND_HUONG.xau[ptLoai]),khi?tao('p',{style:'margin:8px 0 0'},tao('b',{},'Nắng gió: '),ND_HUONG.khi[ptO]):null,ptLoai==='bep'?tao('p',{style:'margin:8px 0 0'},tao('b',{},'Chỗ đặt bếp: '),`nên nằm ở phía ${H9.filter(h=>h&&!tot(h)).join(', ')} của nhà, mặt bếp quay về một hướng xanh.`):null));
+ return i<0?tao('div',{},the,khacPhuc(ptLoai,s,p,ptO)):the}
 function theChungCu(p){
  const c=cungPhi(p),ch=(k,t)=>tao('label',{class:'o1'},tao('span',{},t),tao('select',{'aria-label':t,onchange:e=>{ptCc[k]=e.target.value;giuCuon(vePt)}},tao('option',{value:''},'Chưa biết'),H8.map(h=>tao('option',{value:h,selected:ptCc[k]===h},h)))),d=h=>h?(q=>ND_PT.sao[q][0]?ND_PT.sao[q][1]:-ND_PT.sao[q][1])(BATTRACH.sao(c,h)):null,a=d(ptCc.cua),b=d(ptCc.bc),n=x=>`${x} (${BATTRACH.sao(c,x)})`;
  const kq=a===null&&b===null?'Chọn một hoặc cả hai hướng để xem.':a===null?`Ban công ${n(ptCc.bc)} ${b>0?'hợp tuổi.':'chưa hợp tuổi.'} Đo thêm hướng cửa để xem đủ.`:b===null?`Cửa căn hộ ${n(ptCc.cua)} ${a>0?'hợp tuổi.':'chưa hợp tuổi.'} Chọn thêm hướng ban công để xem đủ.`:a>0&&b>0?`Cả cửa ${n(ptCc.cua)} và ban công ${n(ptCc.bc)} đều hợp. Căn này rất được.`:a<0&&b<0?`Cửa ${n(ptCc.cua)} và ban công ${n(ptCc.bc)} đều chưa hợp. Vẫn ở được: ưu tiên xoay giường, bếp, bàn làm việc về hướng hợp. Nếu chưa mua thì xem thêm căn khác.`:b>0?`Ban công ${n(ptCc.bc)} hợp, cửa ${n(ptCc.cua)} chưa hợp. Căn có ban công rộng, đón gió sáng chính thì lấy ban công làm trọng, vậy là ổn. Trước cửa đặt thảm, giữ sáng.`:`Cửa ${n(ptCc.cua)} hợp, ban công ${n(ptCc.bc)} chưa hợp. Cửa là lối đi lại hằng ngày nên vẫn ổn. Ban công thì thêm rèm và cây.`;
- return tao('div',{class:'khoi'},tao('h2',{},'Cửa căn hộ hay ban công?'),ch('cua','Cửa căn hộ nhìn ra hướng'),ch('bc','Ban công nhìn ra hướng'),tao('div',{class:'bao',style:'margin:0'},kq),ptCc.bc?tao('p',{class:'nhat',style:'margin:10px 0 0'},`Ban công ${ptCc.bc}: `+ND_HUONG.khi[ptCc.bc]):null)}
+ const xau=[[ptCc.cua,a,'chungcu'],[ptCc.bc,b,'bancong']].filter(z=>z[1]!==null&&z[1]<0),the=tao('div',{class:'khoi'},tao('h2',{},'Cửa căn hộ hay ban công?'),ch('cua','Cửa căn hộ nhìn ra hướng'),ch('bc','Ban công nhìn ra hướng'),tao('div',{class:'bao',style:'margin:0'},kq),ptCc.bc?tao('p',{class:'nhat',style:'margin:10px 0 0'},`Ban công ${ptCc.bc}: `+ND_HUONG.khi[ptCc.bc]):null);
+ return tao('div',{},the,xau.map(([h,,l])=>khacPhuc(l,BATTRACH.sao(c,h),p,h)))}
 /* Mộ: gộp hai cách tính. Cách 1 theo nhóm ba tuổi, cách 2 theo cung mệnh của người mất */
 const MOTUOI=[[['Đông','Tây'],'Nam'],[['Nam','Bắc'],'Đông'],[['Đông','Tây'],'Bắc'],[['Nam','Bắc'],'Tây']];   // theo số dư khi chia 4 của chi: Tý Thìn Thân, Sửu Tỵ Dậu, Dần Ngọ Tuất, Mão Mùi Hợi
 function huongMo(y,gt){const [t,tr]=MOTUOI[L.chiNam(y)%4],c=BATTRACH.cung(y,gt),cm=H8.filter(h=>ND_PT.sao[BATTRACH.sao(c,h)][0]),m={};for(const h of H8)m[h]=h===tr?-1:t.includes(h)&&cm.includes(h)?2:t.includes(h)||cm.includes(h)?1:0;return {t,tr,c,cm,m,hai:H8.filter(h=>m[h]===2)}}
@@ -133,4 +146,4 @@ function theMo(){
    tao('div',{class:'bao'},tao('b',{},ptO+'. '),m===2?'Hợp cả theo tuổi lẫn theo cung mệnh. Nên ưu tiên.':m===1?(r.t.includes(ptO)?'Hợp theo tuổi, chưa hợp theo cung mệnh. Dùng được.':'Hợp theo cung mệnh, chưa thuộc hướng tốt của tuổi. Dùng được.'):m<0?`Tuổi ${L.CHI[L.chiNam(y)]} được khuyên tránh hướng này.`:'Không thuộc hướng hợp, cũng không phải hướng kiêng.'),
    tao('p',{style:'margin:12px 0 0'},r.hai.length?`Nên chọn: ${r.hai.join(', ')}. Tránh: ${r.tr}.`:`Hai cách xem không trùng hướng nào. Theo tuổi: ${r.t.join(', ')}. Theo cung mệnh: ${r.cm.filter(h=>h!==r.tr).join(', ')}. Tránh: ${r.tr}. Trường hợp này càng nên hỏi người am hiểu.`),
    q?tao('p',{style:'margin:8px 0 0'},`Có nơi xem theo năm mất (${ccN(mat)}): hợp ${q[0].join(', ')}, tránh ${q[1]}.`):null),
-  tao('div',{class:'khoi noi'},lietKe('Cần để ý khi chọn chỗ',ND_HUONG.mo.luuy)),tao('div',{class:'khoi'},tao('p',{style:'margin:0'},ND_HUONG.mo.ghi))]}
+  m<=0?khacPhuc('mo','',null,ptO):null,tao('div',{class:'khoi noi'},lietKe('Cần để ý khi chọn chỗ',ND_HUONG.mo.luuy)),tao('div',{class:'khoi'},tao('p',{style:'margin:0'},ND_HUONG.mo.ghi))]}

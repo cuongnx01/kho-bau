@@ -60,7 +60,6 @@ const loiTat=()=>{const p=hs();return tao('div',{class:'tat'},(p?TATNHOM[nhomTuo
 
 /* ---- Sắp tới ---- */
 const conNgay=n=>n===0?'hôm nay':n===1?'ngày mai':`còn ${n} ngày`;
-function dipToi(){const j=L.bayGio().j,r=[];for(let i=0;i<400&&L.trong(j+i);i++){const a=L.am(j+i);if((a.d===1||a.d===15)&&!r.some(x=>x[0]===(a.d===1?'mung1':'ram')))r.push([a.d===1?'mung1':'ram',j+i]);if(!a.nhuan){const k={'23-12':'tao','1-1':'mung1tet','3-1':'hoavang','15-1':'ramgieng','15-7':'vulan'}[a.d+'-'+a.m];if(k&&!r.some(x=>x[0]===k)){r.push([k,j+i])}if(k==='mung1tet'&&i>0&&!r.some(x=>x[0]==='giaothua'))r.push(['tatnien',j+i-1],['giaothua',j+i-1])}}return r.sort((a,b)=>a[1]-b[1])}
 function sapToi(){
  const j=L.bayGio().j,ds=dipToi(),r=[],hang=(n,t,m,f)=>r.push([n,tao('button',{class:'muc',onclick:f},tao('div',{class:'lichnho'},tao('b',{},String(L.duong(n).d)),tao('span',{},'Th '+L.duong(n).m)),tao('div',{},tao('b',{},t),tao('span',{class:'nhat'},m)),tao('span',{class:'the vua'},T1(conNgay(n-j))))]);
  const c=ds.find(x=>['mung1','ram'].includes(x[0]));if(c){const a=L.am(c[1]);hang(c[1],c[0]==='ram'?`Rằm tháng ${L.THANG[a.m]}`:`Mùng 1 tháng ${L.THANG[a.m]}`,'Sắm lễ, văn khấn',()=>{khanMuc=c[0];sang('khan')})}
@@ -68,28 +67,6 @@ function sapToi(){
  const t=ds.find(x=>x[0]==='mung1tet');if(t&&t[1]-j<=120&&t[1]>j){const y=L.am(t[1]).y;hang(t[1],`Tết ${L.cc(L.canNam(y),L.chiNam(y))}`,`Vận năm ${y} đã xem được`,()=>vaoLuan('nam'))}
  const p=hs();if(p&&nhomTuoi(p)==='trung'){const v=ND_NGAY.viec.find(x=>x.id==='kyket');for(let i=1;i<=40&&L.trong(j+i);i++)if(NGAYTOT.cham(j+i,v,[{ten:'',nam:namAm(p)}]).muc===3){hang(j+i,'Ngày đẹp cho việc lớn','Ký kết, giao dịch, hợp tuổi',()=>{J=j+i;sang('nay')});break}}
  return tao('div',{class:'khoi'},tao('h2',{},'Sắp tới'),tao('div',{class:'ds'},r.sort((a,b)=>a[0]-b[0]).map(x=>x[1])))}
-
-/* ---- Cúng lễ ---- */
-let khanMuc='',khanAi='than';
-function vanKhan(k,ai,a){const c=ND_MOI.cung[k],q=D.khan||{},ng=a?`Hôm nay là ngày ${a.d} tháng ${L.THANG[a.m]}${a.nhuan?' nhuận':''} năm ${L.cc(L.canNam(a.y),L.chiNam(a.y))}`:'Hôm nay là ngày …… tháng …… năm ……';
- return ['Nam mô A Di Đà Phật! (3 lần)','Con lạy chín phương Trời, mười phương chư Phật, chư Phật mười phương.',
-  ai==='than'?'Con kính lạy ngài Hoàng Thiên Hậu Thổ, chư vị Tôn thần. Con kính lạy ngài Bản cảnh Thành Hoàng, ngài Bản gia Thổ Địa, ngài Bản gia Táo Quân cùng chư vị thần linh cai quản nơi này.':`Con kính lạy tổ tiên nội ngoại họ ${q.ho||'……'}, các cụ, ông bà, chú bác, cô dì, anh chị em đã khuất.`,
-  `Tín chủ con là ${q.ten||'……'}, ngụ tại ${q.cho||'……'}.`,`${ng}, ${c.dip}. Tín chủ con thành tâm sắm hương hoa, lễ vật, thắp nén tâm hương dâng lên trước án.`,
-  ai==='than'?(c.than?c.xin:'Chúng con kính mời chư vị Tôn thần thương xót tín chủ, giáng lâm trước án, chứng giám lòng thành. '+c.xin):'Chúng con kính mời các cụ, ông bà và hương linh nội ngoại cúi xin thương xót con cháu, về chứng giám lòng thành, thụ hưởng lễ vật. '+c.xin,
-  'Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.','Nam mô A Di Đà Phật! (3 lần)']}
-function veKhan(){
- const j=L.bayGio().j,toi=dipToi(),ngay=k=>{const x=toi.find(z=>z[0]===k);return x?x[1]:null};if(!khanMuc)khanMuc=toi.find(x=>['mung1','ram'].includes(x[0]))?.[0]||'ram';
- const c=ND_MOI.cung[khanMuc],n=ngay(khanMuc),a=n?L.am(n):null,thu=[...toi.map(x=>x[0]),'gio','nhamoi'];if(c.than&&khanAi!=='than')khanAi='than';
- const q=D.khan||(D.khan={ten:'',ho:'',cho:''}),bai=tao('div',{class:'bai'+(D.chuto?' to_':'')}),ve=()=>bai.replaceChildren(...vanKhan(khanMuc,khanAi,a).map(t=>tao('p',{},t)));ve();
- const o=(k,t,ph)=>{const e=so(ph,q[k],80);e.inputMode='text';e.oninput=()=>{q[k]=e.value.trim();luu();ve()};return tao('label',{class:'o1'},tao('span',{},t),e)};
- $('#khan').replaceChildren(tao('label',{class:'o1',style:'margin-top:14px'},tao('span',{},'Cúng dịp nào'),tao('select',{'aria-label':'Cúng dịp nào',onchange:e=>{khanMuc=e.target.value;veKhan()}},thu.map(k=>tao('option',{value:k,selected:k===khanMuc},ND_MOI.cung[k].ten+(ngay(k)?`, ${ngayChu(L.duong(ngay(k)))}`:''))))),
-  n?tao('div',{class:'khoi'},tao('div',{class:'dau2',style:'margin:0'},tao('div',{},tao('h2',{},`${L.ngay(n).thu}, ${ngayChu(L.duong(n))}`),tao('span',{class:'nhat'},`${a.d}/${a.m}${a.nhuan?' nhuận':''} âm lịch`)),tao('span',{class:'the '+(n-j<=1?'tot':'vua')},T1(conNgay(n-j))))):'',
-  tao('div',{class:'khoi noi'},tao('h2',{},'Cần sắm'),tao('ul',{class:'phu'},c.sam.map(t=>tao('li',{},t))),tao('p',{class:'nhat',style:'margin-top:8px'},'Có gì sắm nấy, cốt ở lòng thành. Mỗi vùng, mỗi nhà một khác.')),
-  tao('div',{class:'khoi noi'},tao('h2',{},'Giờ và thứ tự'),tao('p',{},c.gio),n&&n>=j?tao('p',{},tao('b',{},'Giờ hoàng đạo: '),L.gioTot(n).filter(g=>g>=3&&g<=10).map(g=>`${L.khungGio(g)} (${L.CHI[g]})`).join(', ')+'.'):null,tao('ol',{class:'phu'},ND_MOI.thuTu.map(t=>tao('li',{},t)))),
-  tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},'Văn khấn'),tao('button',{class:'x',onclick:()=>{D.chuto=!D.chuto;luu();const y=$('main').scrollTop;veKhan();$('main').scrollTop=y}},D.chuto?'Chữ vừa':'Chữ to')),
-   c.than?null:tao('div',{class:'tabs',style:'background:var(--diu);margin:0 0 12px'},[['than','Thần linh'],['to','Gia tiên']].map(([k,t])=>tao('button',{'aria-pressed':String(k===khanAi),onclick:()=>{khanAi=k;const y=$('main').scrollTop;veKhan();$('main').scrollTop=y}},t))),bai,
-   tao('details',{style:'margin-top:10px',open:!q.ten},tao('summary',{},tao('b',{},'Điền tên để đọc cho liền')),o('ten','Họ và tên người khấn','Nguyễn Văn A'),o('ho','Họ của nhà mình','Nguyễn'),o('cho','Địa chỉ nhà','Số nhà, phường, tỉnh'))),
-  ghiChu('Thông tin điền ở đây chỉ nằm trong máy. Nhà theo đạo khác thì thay câu niệm cho hợp.'))}
 
 /* ---- Hợp nhau ---- */
 const HANCU={Khảm:'Bắc',Cấn:'Đông Bắc',Chấn:'Đông',Tốn:'Đông Nam',Ly:'Nam',Khôn:'Tây Nam',Đoài:'Tây',Càn:'Tây Bắc'};
@@ -150,9 +127,9 @@ function loiThang(r,t){
  if(t.dep.length)o.push(tao('p',{},tao('b',{},r.nho?'Ngày hợp việc học: ':'Ngày đẹp nhất: '),t.dep.map(j=>{const d=L.duong(j);return `${d.d}/${d.m}`}).join(', ')+' (dương lịch).'));return o}
 /* ---- Lưu và chia sẻ tệp ảnh (hình vẽ nằm ở app6.js) ---- */
 const tepAnh=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/png'})};
-function luuAnh(u,ten){if(MAY&&MAY.luuAnh){MAY.luuAnh(u.split(',')[1],ten+'.png');return}const a=tao('a',{href:URL.createObjectURL(tepAnh(u)),download:ten+'.png'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);bao('Đã lưu ảnh vào mục Tải xuống.')}
+function luuAnh(u,ten){if(MAY&&MAY.luuAnh){MAY.luuAnh(u.split(',')[1],ten+'.png');return}const a=tao('a',{href:URL.createObjectURL(tepAnh(u)),download:ten+'.png'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);daLuuAnh(true,'mục Tải xuống')}
 async function guiAnh(u,ten,loi){if(MAY&&MAY.chiaSe)return MAY.chiaSe(u.split(',')[1],loi);const f=new File([tepAnh(u)],ten+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:loi})}catch(e){if(e.name==='AbortError')return}luuAnh(u,ten)}
-window.daLuuAnh=ok=>bao(ok?'Đã lưu vào thư viện ảnh.':'Máy không lưu được ảnh. Thử nút Chia sẻ.');
+window.daLuuAnh=(ok,noi)=>{bao(ok?'Đã lưu ảnh ✓':'Máy không lưu được ảnh. Thử nút Chia sẻ.');const n=document.querySelector('#hop [data-luu]'),t=document.querySelector('#hop .daluu');if(n){n.textContent=ok?'Đã lưu ✓':'Lưu ảnh';n.disabled=false;n.classList.toggle('roi',!!ok)}if(t){t.hidden=!ok;if(ok)setTimeout(()=>t.scrollIntoView({block:'nearest'}),0);if(ok)t.textContent=`Đã lưu ảnh. Mở ${noi||'Thư viện ảnh, thư mục '+TENAPP()} để xem.`}};
 
 /* ---- Thông báo sáng và ô lịch ngoài màn hình ---- */
 const nhacLe=j=>{const a=L.am(j),b=L.trong(j+1)?L.am(j+1):null;return a.d===1?'Hôm nay mùng 1.':a.d===15?'Hôm nay Rằm.':b&&b.d===1?'Mai là mùng 1, chiều nay sắm lễ được.':b&&b.d===15?'Mai là Rằm, chiều nay sắm lễ được.':''};
