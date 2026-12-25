@@ -17,6 +17,7 @@ const ND_NGAY={
  // điểm từng trực theo việc: 2 rất hợp, 1 hợp, 0 bình thường, -1 kém, -2 kỵ. Thứ tự: Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế
  viec:[
   {id:'cuoi',ten:'Cưới hỏi',d:[1,-2,0,0,2,0,-2,-1,2,0,2,-2],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
+  {id:'anhoi',ten:'Dạm ngõ, ăn hỏi',d:[1,-2,1,0,2,0,-2,-1,2,0,2,-2],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
   {id:'khaitruong',ten:'Khai trương',d:[1,-2,0,0,1,-1,-2,-1,2,0,2,-2],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
   {id:'nhatrach',ten:'Về nhà mới',d:[0,0,1,1,2,-2,-2,-1,2,-1,2,-2],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
   {id:'dongtho',ten:'Động thổ, xây sửa',d:[-2,0,-2,1,1,1,-2,-1,2,-1,2,-1],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
@@ -26,6 +27,7 @@ const ND_NGAY={
   {id:'nhaphoc',ten:'Nhập học, thi cử',d:[2,0,0,1,2,0,-2,-1,2,0,2,-1],kieng:['satchu','thotu']},
   {id:'cattoc',ten:'Cắt tóc',d:[-1,2,1,1,1,0,-1,0,1,0,1,-1],kieng:['thotu']},
   {id:'cuutai',ten:'Cầu phúc, cúng lễ',d:[1,2,2,1,2,0,-2,1,1,0,1,0],kieng:['thotu','satchu']},
+  {id:'bantho',ten:'Lập, dời bàn thờ',d:[0,1,1,1,2,0,-2,-1,2,-1,2,-1],kieng:['tamnuong','nguyetky','satchu','thotu','duongcong']},
   {id:'nhanviec',ten:'Nhận việc mới',d:[2,0,1,1,1,1,-2,-1,2,1,2,-2],kieng:['satchu','thotu','nguyetky']},
   {id:'antang',ten:'An táng, sửa mộ',d:[-2,0,-2,0,1,0,-2,-1,0,-2,-2,1],kieng:['satchu','thotu','trungtang']}],
  kieng:{tamnuong:['Tam nương','Dân gian kiêng khởi sự việc lớn vào các ngày 3, 7, 13, 18, 22, 27 âm.'],nguyetky:['Nguyệt kỵ','Mùng 5, 14, 23 âm. Tục cũ kiêng đi xa và khởi sự.'],satchu:['Sát chủ','Kiêng khởi công, cưới hỏi, nhận nhà.'],thotu:['Thọ tử','Lịch xưa coi là ngày xấu cho hầu hết việc lớn.'],duongcong:['Dương công kỵ nhật','Mười ba ngày trong năm mà người xưa tránh dựng nhà, cưới hỏi.'],trungtang:['Trùng tang','Tính theo can của ngày, tục lệ kiêng an táng. Cách tính theo tuổi và giờ của người mất là cách khác, gia đình có việc nên hỏi người am hiểu.']},

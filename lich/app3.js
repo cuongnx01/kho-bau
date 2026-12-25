@@ -1,7 +1,7 @@
 'use strict';
 /* Tử vi theo ngày và cung hoàng đạo. Chỉ luận từ hôm nay trở đi */
 /* Bỏ câu không hợp với người dưới 18 tuổi */
-const locTre=t=>t.split(/(?<=[.!?])\s+/).filter(c=>!/hẹn hò|ghen|nợ|lương|vợ chồng|người yêu|kết hôn|tình yêu|rượu|cờ bạc|đánh cược|nhậu|vay|vốn|bảo hiểm|thu nhập|quỹ|cấp trên|thương lượng|chốt giá|sự nghiệp|ký kết|khách|đối tác|bỏ người|người thương|làm chung|hợp đồng|bán hàng|nhận việc|đòi |thu tiền|khai trương|giao dịch|sức hút|để ý mình|rung động|lãng mạn|đừng vội ký|làm ăn|giấy tờ chung|tài chính/i.test(c)).join(' ');
+const locTre=t=>t.split(/(?<=[.!?])\s+/).filter(c=>!/cưới|hẹn hò|ghen|nợ|lương|vợ chồng|người yêu|kết hôn|tình yêu|rượu|cờ bạc|đánh cược|nhậu|vay|vốn|bảo hiểm|thu nhập|quỹ|cấp trên|thương lượng|chốt giá|sự nghiệp|ký kết|khách|đối tác|bỏ người|người thương|làm chung|hợp đồng|bán hàng|nhận việc|đòi |thu tiền|khai trương|giao dịch|sức hút|để ý mình|rung động|lãng mạn|đừng vội ký|làm ăn|giấy tờ chung|tài chính/i.test(c)).join(' ');
 /* Từ tiểu hạn của năm đếm ra tháng, rồi ra ngày */
 const cungNgay=(s,gt,j)=>{const a=L.am(j);return o12(tieuHan(s,gt,a.y)-(s.thang-1)+s.h+(a.m-1)+(a.d-1))};
 const MUCNGAY={2:'Nhìn chung là ngày thuận, việc gì đang chờ thì nên làm.',1:'Nhìn chung là ngày khá, cứ làm đều tay là có kết quả.',0:'Nhìn chung là ngày bình thường, giữ nhịp là đủ.','-1':'Nhìn chung là ngày nên chậm lại, việc lớn dời sang hôm khác sẽ hơn.'};
@@ -11,8 +11,10 @@ const dauNgay=(j,m)=>{const n=L.ngay(j);return tao('div',{class:'dau2',style:'ma
 function gioTrongNgay(j,ct,hd){const ds=gioCon(j,[3,4,5,6,7,8,9,10,11]);if(!ds.length)return null;
  return tao('div',{class:'khoi noi'},tao('h2',{},j===L.bayGio().j?'Từng khung giờ còn lại':'Từng khung giờ'),tao('div',{class:'kgio'},ds.map(g=>{const d=o12(g-ct),x=d===6,t=hd.includes(g),h=NGAYTOT.tamhop(g,ct)||NGAYTOT.luchop(g,ct),[n,k]=x?['Xung tuổi','xau']:t&&h?['Rất tốt','tot']:t?['Tốt','vua']:h?['Hợp tuổi','vua']:['Thường',''];
   return tao('div',{},tao('b',{},L.khungGio(g)),tao('span',{},GIOVIEC[g]+(x?' Việc quan trọng nên để giờ khác.':t&&h?' Việc quan trọng nên đặt vào giờ này.':'')),tao('span',{class:'the '+k},n))})))}
+/* Mức chung của ngày theo lá số, dùng cho cả thẻ Hôm nay của bạn */
+const diemNgay=(s,gt,j,x,tt,lon)=>{const c=s.o[cungNgay(s,gt,j)],lay=i=>s.o[o12(c.chi+i)];return diemCung(s,c)*.5+diemCung(s,lay(4))*.25+diemCung(s,lay(8))*.25+(tt===2?.5:tt===1?.4:tt<0?-1:0)+(x.hoang?.2:-.2)-(lon?.2:0)};
 function tuViNgay(p,s,j){
- const nho=conNho(p),c=s.o[cungNgay(s,p.gt,j)],r=saoDoc(s,c),x=NGAYTOT.xem(j),tt=NGAYTOT.tuoi(x,s.nam),lon=NGAYTOT.phamLon(x),lay=i=>s.o[o12(c.chi+i)],m=mucCua(diemCung(s,c)*.5+diemCung(s,lay(4))*.25+diemCung(s,lay(8))*.25+(tt===2?.5:tt===1?.4:tt<0?-1:0)+(x.hoang?.2:-.2)-(lon.length?.2:0));
+ const nho=conNho(p),c=s.o[cungNgay(s,p.gt,j)],r=saoDoc(s,c),x=NGAYTOT.xem(j),tt=NGAYTOT.tuoi(x,s.nam),lon=NGAYTOT.phamLon(x),lay=i=>s.o[o12(c.chi+i)],m=mucCua(diemNgay(s,p.gt,j,x,tt,lon.length));
  const tx=(k,i)=>saoDoc(s,lay(i)).ds.map(([t,z])=>ND_LS.ngay[t][k][tot_(z)]).join(' '),lt=t=>nho?locTre(t):t,ph=phuCua(c).filter(([k])=>ND_LS.phu[k][0]).sort((a,b)=>ND_LS.phu[b[0]][0]-ND_LS.phu[a[0]][0]);
  const ct=L.chiNam(s.nam),gio=gioCon(j,x.n.gio).filter(g=>o12(g-ct)!==6),gx=gioCon(j,[o12(ct+6)]),gc=g=>`${L.CHI[g]} (${L.khungGio(g)})`,ng=L.CHI[x.chi],tu=L.CHI[ct];
  const hopT=tt<0?`Ngày ${ng} xung với tuổi ${tu}, dễ trái ý, nên nhường và tránh khởi sự lớn.`:tt===2?`Ngày ${ng} tam hợp với tuổi ${tu}, dễ có người giúp.`:tt===1?`Ngày ${ng} lục hợp với tuổi ${tu}, hợp gặp gỡ, làm hòa.`:`Ngày ${ng} không xung với tuổi ${tu}.`;

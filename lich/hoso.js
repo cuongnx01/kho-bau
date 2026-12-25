@@ -102,8 +102,9 @@ function veHo(){if(D.nhap)return veNhap();
   const yn=L.duong(L.bayGio().j).y,ng=nha.filter(x=>x.id!=='ban').map(x=>[x.ten.replace(/ \d+$/,''),`${x.nam}, tuổi ${L.CHI[L.chiNam(x.nam)]}, `+(x.mat?'đã mất':`${yn-x.nam} tuổi`)]);for(const [k,t] of [['bo','Bố'],['me','Mẹ']])if(v[k].tt==='kr')ng.push([t,'Không rõ']);if(v.ace.co==='khong')ng.push(['Anh, chị, em','Không có']);if(!laNho(v)&&v.con.co==='khong')ng.push(['Con cái','Chưa có']);
   
   g.push(phan(1,p.ten,c.r,c.gc.map(t=>tao('div',{class:'bao'},t))),phan(2,'Hôn nhân',hn),phan(3,'Gia đình',ng),phan(4,'Công việc',[['Tình trạng',ND_HC.viec[v.viec]]]))}
- const gi=tao('input',{type:'time',value:D.gio,'aria-label':'Giờ nhắc',onchange:e=>{if(!e.target.value)return e.target.value=D.gio;D.gio=e.target.value;luu();if(D.nhac)datNhac(true)}});
- if(MAY)g.push(tao('div',{class:'khoi'},tao('h2',{},'Thông báo đầu ngày'),tao('label',{class:'gat'},'Nhắc ngày âm và giờ hoàng đạo mỗi sáng',tao('input',{type:'checkbox',id:'cknhac',checked:D.nhac,onchange:e=>{if(e.target.checked)MAY.xinQuyen();else{D.nhac=false;luu();MAY.tatNhac();veHo()}}})),D.nhac?tao('label',{class:'o1',style:'margin:10px 0 0'},tao('span',{},'Giờ nhắc (giờ Việt Nam)'),gi):null));
+ const gi=tao('input',{type:'time',value:D.gio,'aria-label':'Giờ nhắc',onchange:e=>{if(!e.target.value)return e.target.value=D.gio;D.gio=e.target.value;luu();datNhac()}});
+ if(MAY)g.push(tao('div',{class:'khoi'},tao('h2',{},'Thông báo'),[['nhac','cknhac','Mỗi sáng: điểm ngày, việc nên làm, giờ tốt'],['nhacle','cknhacle','Mùng 1, Rằm: nhắc trước một ngày']].map(([k,id,t])=>tao('label',{class:'gat'},t,tao('input',{type:'checkbox',id,checked:D[k],onchange:e=>{xinCho=k;if(e.target.checked)MAY.xinQuyen();else{D[k]=false;luu();datNhac(true);veHo()}}}))),D.nhac||D.nhacle?tao('label',{class:'o1',style:'margin:10px 0 0'},tao('span',{},'Giờ nhắc (giờ Việt Nam)'),gi):null));
+ if(MAY&&MAY.ghimO)g.push(tao('div',{class:'khoi'},tao('h2',{},'Ô lịch ngoài màn hình chính'),tao('p',{style:'margin:0 0 12px'},'Không cần mở app vẫn thấy ngày âm, điểm ngày và giờ tốt.'),tao('button',{class:'nut phu',onclick:()=>{if(!MAY.ghimO())bao('Nhấn giữ chỗ trống trên màn hình chính, chọn Tiện ích, rồi tìm tên app.')}},'Thêm ra màn hình')));
  if(CN.co)g.push(khoiCn());
  $('#ho').replaceChildren(...g)}
 

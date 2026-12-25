@@ -8,31 +8,33 @@ const namAm=h=>L.am(L.jd(h.d,h.m,h.y)).y,tuoiCua=p=>tuoiThat(L.jd(p.d,p.m,p.y)),
 const nguoi=()=>{const p=hs();return p?{ten:p.goi,nam:namAm(p),h:p}:null};
 const MUCLUAN=[['tv','Lá số tử vi','Theo ngày, 12 cung và các giai đoạn sắp tới','M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16'],
  ['hd','Cung hoàng đạo','Theo ngày, tính cách và những chặng sắp tới','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400'],
- ['bai','Lá bài hôm nay','Mỗi ngày một lá, luận theo lối phương Tây','M7 4h10v16H7zM12 9l2 3-2 3-2-3z']];
+ ['bai','Lá bài hôm nay','Mỗi ngày một lá, luận theo lối phương Tây','M7 4h10v16H7zM12 9l2 3-2 3-2-3z'],
+ ['hop','Hợp nhau','Tình yêu, bạn bè, làm ăn, người trong nhà','M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3-2 6.500-9 11.500z'],
+ ['nam','Vận năm','Cả năm và từng tháng, có ngày đẹp','M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z']];
 const dauTrang=()=>{$('main').scrollTop=0},veMuc=()=>({luan:veLuan,ngay:veNgay,ban:vePt})[muc]();
 /* Phần chung: chọn người, nhập người khác, hoặc nội dung cho người đã chọn */
 const lamMoi=a=>{if(a.p&&a.p.toi)a.p=hs()?{...hs(),toi:true}:null};
 function phanAi(f){const a=ai();lamMoi(a);return (a.f?veForm():!a.p?veChonAi():[thanhNguoi(a.p),...f(a.p)]).flat().filter(Boolean)}
 const thanhNguoi=p=>tao('div',{class:'dangxem'},tao('span',{},p.toi?'Đang xem cho bản thân: ':'Đang xem cho: ',tao('b',{},p.ten),`, ${tuoiCua(p)} tuổi`),tao('button',{onclick:()=>{ai().p=null;veMuc();dauTrang()}},'Đổi người'));
 function veLuan(){
- const g=$('#lg');if(!lgMuc)return g.replaceChildren(tao('h1',{},'Luận giải'),tao('div',{class:'luan'},MUCLUAN.map(([k,t,m,d])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);s.append(p);return tao('button',{class:'mucl',onclick:()=>moLuan(k)},s,tao('div',{},tao('b',{},t),tao('span',{class:'nhat'},m)))})),ghiChu('Nội dung để tham khảo và giải trí.'));
- g.replaceChildren(tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>nutLui()},'‹'),tao('h1',{},MUCLUAN.find(m=>m[0]===lgMuc)[1])),...phanAi({bai:veBai,tv:veTuVi,hd:veHoangDao}[lgMuc]));const c=$('#lg .dai [aria-pressed=true]');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-c.parentNode.offsetLeft-70)}
+ const g=$('#lg');if(!lgMuc)return g.replaceChildren(tao('h1',{},'Luận giải'),tao('div',{class:'luan'},MUCLUAN.map(([k,t,m,d])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);s.append(p);return tao('button',{class:'mucl',onclick:()=>moLuan(k)},s,tao('div',{},tao('b',{},k==='nam'?t+' '+namVan():t),tao('span',{class:'nhat'},m)))})),ghiChu('Nội dung để tham khảo và giải trí.'));
+ g.replaceChildren(tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>nutLui()},'‹'),tao('h1',{},MUCLUAN.find(m=>m[0]===lgMuc)[1]+(lgMuc==='nam'?' '+namVan():''))),...phanAi({bai:veBai,tv:veTuVi,hd:veHoangDao,hop:veHop,nam:veNam}[lgMuc]));const c=$('#lg .dai [aria-pressed=true]');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-c.parentNode.offsetLeft-70)}
 function veNgay(){$('#ng').replaceChildren(tao('h1',{},'Chọn ngày tốt'),...phanAi(veNgayTot))}
 function vePt(){const a=AI.ban;if(a.p===undefined&&hs())a.p={...hs(),toi:true};lamMoi(a);$('#ptban').hidden=!!a.f;$('#ptai').replaceChildren(...(a.f?veForm().flat().filter(Boolean):a.p?[thanhNguoi(a.p)]:[]));$('#ptkq').replaceChildren(...(a.f?[]:a.p?vePhongThuy(a.p):veChonAi()).flat().filter(Boolean));veHuong();veBan()}
-function moLuan(k){lgMuc=k;AI.luan={};lgTab='ngay';lgNg=0;veLuan();dauTrang();giuLui()}
-function xemCho(p){const a=ai();a.p=p;a.f=null;if(muc==='ngay'){lgNha=new Set();lgDoi=p.toi&&['yeu','timhieu'].includes(p.v.hn)&&!conNho(p)&&p.v.ban.gt!==p.gt?p.v.ban.nam:''}veMuc();dauTrang();giuLui()}
+function moLuan(k){lgMuc=k;AI.luan={};hopB=null;lgTab='ngay';lgNg=0;veLuan();dauTrang();giuLui()}
+function xemCho(p){const a=ai();a.p=p;a.f=null;hopB=null;if(muc==='ngay'){lgNha=new Set();lgDoi=p.toi&&['yeu','timhieu'].includes(p.v.hn)&&!conNho(p)&&p.v.ban.gt!==p.gt?p.v.ban.nam:''}veMuc();dauTrang();giuLui()}
 /* Hai nút chuyển và dải ngày: chỉ từ hôm nay trở đi */
 const veTab=(ds,f)=>tao('div',{class:'tabs',role:'group'},ds.map(([k,t])=>tao('button',{'aria-pressed':String(k===lgTab),onclick:()=>{lgTab=k;f()}},t)));
 const daiNgay=()=>tao('div',{class:'dai',role:'group','aria-label':'Chọn ngày'},Array.from({length:31},(_,i)=>{const j=L.bayGio().j+i;if(!L.trong(j))return null;const n=L.ngay(j);return tao('button',{'aria-pressed':String(i===lgNg),onclick:()=>{lgNg=i;const y=$('main').scrollTop;veLuan();$('main').scrollTop=y}},tao('b',{},i===0?'Hôm nay':i===1?'Ngày mai':n.thu),tao('span',{},n.d+'/'+n.m))}));
 
 /* ---- Xem cho ai ---- */
 function veChonAi(){const p=hs(),kh=D.khac||[];
- return [tao('div',{class:'khoi',style:'margin-top:8px'},tao('h2',{},muc==='ban'?'Xem hướng hợp với ai?':'Xem cho ai?'),tao('div',{class:'ds'},
+ return [tao('div',{class:'khoi',style:'margin-top:8px'},tao('h2',{},muc==='ban'?'Xem hướng hợp với ai?':muc==='luan'&&lgMuc==='hop'?'Người thứ nhất là ai?':'Xem cho ai?'),tao('div',{class:'ds'},
   tao('button',{class:'muc','data-x':'toi',onclick:()=>{if(p)return xemCho({...p,toi:true});if(!D.nhap)batDau();sang('ho')}},tao('div',{},tao('b',{},'Bản thân'),tao('span',{class:'nhat'},p?`${p.ten}, sinh ${ngayChu(p)}`:D.nhap?'Hồ sơ đang nhập dở, bấm để nhập tiếp':'Chưa có hồ sơ, bấm để nhập')),tao('span',{class:'mt'},'›')),
   tao('button',{class:'muc','data-x':'khac',onclick:()=>{ai().f={v:{ten:'',gt:'',ngay:nMoi(),gio:'',gp:''}};veMuc();dauTrang();giuLui()}},tao('div',{},tao('b',{},'Xem cho người khác'),tao('span',{class:'nhat'},'Cần ngày sinh, giới tính, giờ sinh nếu có')),tao('span',{class:'mt'},'›')))),
   kh.length?tao('div',{class:'khoi'},tao('h2',{},'Đã xem gần đây'),tao('div',{class:'ds'},kh.map(k=>tao('div',{class:'muc'},tao('button',{style:'flex:1;text-align:left;min-width:0',onclick:()=>xemCho(k)},tao('b',{},k.ten),tao('span',{class:'nhat'},`${k.gt==='nam'?'Nam':'Nữ'}, sinh ${ngayChu(k)}`)),tao('button',{class:'x','aria-label':'Xóa '+k.ten,onclick:()=>{D.khac=kh.filter(x=>x!==k);luu();veMuc()}},'Xóa'))))):null]}
 function veForm(){const v=ai().f.v,loi=tao('p',{class:'loi',role:'alert'});
- return [tao('div',{class:'khoi',style:'margin-top:8px'},tao('h2',{},'Thông tin người cần xem'),oNguoi(v,'Tên hoặc cách gọi (có thể bỏ trống)'),loi,tao('button',{class:'nut',onclick:()=>{const e=loiNguoi(v);if(e){loi.textContent=e;loi.scrollIntoView({block:'center'});return}
+ return [tao('div',{class:'khoi',style:'margin-top:8px'},tao('h2',{},'Thông tin người cần xem'),ai().f.nhac?tao('p',{class:'nhat',style:'margin:-4px 0 12px'},ai().f.nhac):null,oNguoi(v,'Tên hoặc cách gọi (có thể bỏ trống)'),loi,tao('button',{class:'nut',onclick:()=>{const e=loiNguoi(v);if(e){loi.textContent=e;loi.scrollIntoView({block:'center'});return}
   const t=L.duong(doNgay(v.ngay).j),ten=v.ten.trim().replace(/\s+/g,' ')||'Người này',k={id:'k'+Date.now().toString(36),ten,goi:ten==='Người này'?ten:ten.split(' ').pop(),d:t.d,m:t.m,y:t.y,gt:v.gt,gio:gioLuu(v)};
   D.khac=[k,...(D.khac||[]).filter(x=>!(x.ten===k.ten&&x.d===k.d&&x.m===k.m&&x.y===k.y&&x.gt===k.gt))].slice(0,8);luu();xemCho(k)}},'Xem')),ghiChu('Thông tin chỉ lưu trong máy này, xóa lúc nào cũng được.')]}
 
@@ -48,17 +50,20 @@ function khoiNgay(j){
 
 /* ---- Chọn ngày tốt ---- */
 /* tuổi tối thiểu: [nam, nữ]. Cưới theo Luật Hôn nhân và Gia đình: nam đủ 20, nữ đủ 18 */
-const TUOIVIEC={cuoi:[20,18],khaitruong:[18,18],nhatrach:[18,18],dongtho:[18,18],kyket:[18,18],muaxe:[18,18],nhanviec:[15,15],antang:[18,18],nhaphoc:[1,1]};
+const TUOIVIEC={cuoi:[20,18],anhoi:[20,18],bantho:[18,18],khaitruong:[18,18],nhatrach:[18,18],dongtho:[18,18],kyket:[18,18],muaxe:[18,18],nhanviec:[15,15],antang:[18,18],nhaphoc:[1,1]};
+const CUOI=['cuoi','anhoi'];
+/* Việc hay cần theo tuổi đứng trước */
+const XEPVIEC={nho:['nhaphoc','cattoc'],tre:['cuoi','anhoi','nhanviec','muaxe','xuathanh','nhaphoc'],trung:['khaitruong','kyket','nhatrach','dongtho','muaxe','nhanviec','xuathanh'],lon:['cuutai','bantho','cuoi','anhoi','dongtho','nhatrach','xuathanh','antang']};
 const duTuoi=(p,id)=>tuoiCua(p)>=((TUOIVIEC[id]||[0,0])[p.gt==='nam'?0:1]);
 function veNgayTot(p){
- const nay=L.bayGio().j,daCuoi=p.toi&&p.v.hn==='kethon'&&!conNho(p),ds=ND_NGAY.viec.filter(v=>duTuoi(p,v.id)&&!(v.id==='cuoi'&&daCuoi));if(!ds.some(v=>v.id===lgViec))lgViec=ds.some(v=>v.id==='khaitruong')?'khaitruong':'nhaphoc';if(!ds.some(v=>v.id===lgViec))lgViec=ds[0].id;
+ const nay=L.bayGio().j,daCuoi=p.toi&&p.v.hn==='kethon'&&!conNho(p),ds=ND_NGAY.viec.filter(v=>duTuoi(p,v.id)&&!(CUOI.includes(v.id)&&daCuoi)),xv=XEPVIEC[nhomTuoi(p)];ds.sort((a,b)=>((xv.indexOf(a.id)+1)||99)-((xv.indexOf(b.id)+1)||99));if(!ds.some(v=>v.id===lgViec))lgViec=ds[0].id;
  const v=ds.find(v=>v.id===lgViec),nha=p.toi?nguoiNha(p):[],ps=[{ten:p.toi?'bản thân':p.goi,nam:namAm(p),gt:p.gt},...nha.filter(h=>lgNha.has(h.id))],o=[],lam=[],yn=L.duong(nay).y;
- let du=true;if(v.id==='cuoi'){const gt=p.gt==='nam'?'nu':'nam',ten=gt==='nu'?'cô dâu':'chú rể',n=nguyen(lgDoi),mn=gt==='nam'?20:18,e=tao('p',{class:'loi'});
+ let du=true;if(CUOI.includes(v.id)){const gt=p.gt==='nam'?'nu':'nam',ten=gt==='nu'?'cô dâu':'chú rể',n=nguyen(lgDoi),mn=gt==='nam'?20:18,e=tao('p',{class:'loi'});
   const inp=so('Ví dụ: 1998',lgDoi,4);inp.setAttribute('aria-label','Năm sinh '+ten);inp.oninput=()=>{lgDoi=inp.value.trim();if(lgDoi.length===4){veNgay();const x=$('#ng input[aria-label^="Năm sinh"]');if(x){x.focus({preventScroll:true});x.setSelectionRange(4,4)}}};
   if(!(n>=1900&&n<=yn)){du=false;if(lgDoi)e.textContent='Nhập đủ 4 số của năm sinh.'}else if(yn-n<mn){du=false;e.textContent=`${T1(ten)} chưa đủ ${mn} tuổi nên chưa thể chọn ngày cưới.`}else ps.push({ten,nam:n,gt});
   o.push(tao('label',{class:'o1'},tao('span',{},'Năm sinh '+ten+' (năm âm)'),inp),e)}
  const kq=[];if(du)for(let i=1;i<=lgKhoang&&L.trong(nay+i);i++){const c=NGAYTOT.cham(nay+i,v,ps);if(c.muc>=2)kq.push(c)}
- const tru=v.id==='cuoi'?ps.find((x,i)=>x.gt==='nu'&&(i===0||x.ten==='cô dâu')):v.id==='dongtho'?ps[0]:null;
+ const tru=CUOI.includes(v.id)?ps.find((x,i)=>x.gt==='nu'&&(i===0||x.ten==='cô dâu')):v.id==='dongtho'?ps[0]:null;
  if(du&&tru)for(const y of new Set([L.am(nay).y,L.am(Math.min(nay+lgKhoang,L.JD_CUOI)).y])){const r=NGAYTOT.namTuoi(tru.nam,y).filter(z=>v.id==='dongtho'||z[0]==='Kim lâu');if(r.length)lam.push(`Năm ${L.cc(L.canNam(y),L.chiNam(y))}: ${tru.ten} ${r[0][1]} tuổi mụ, phạm ${r.map(z=>z[0]).join(', ')} theo tục xem tuổi.`)}
  return [tao('div',{class:'khoi',style:'margin-top:8px'},tao('label',{class:'o1'},tao('span',{},'Việc cần làm'),tao('select',{'aria-label':'Việc cần làm',onchange:e=>{lgViec=e.target.value;veNgay()}},ds.map(x=>tao('option',{value:x.id,selected:x.id===lgViec},x.ten)))),o,
   tao('label',{class:'o1',style:nha.length?'':'margin:0'},tao('span',{},'Trong khoảng'),tao('select',{'aria-label':'Trong khoảng',onchange:e=>{lgKhoang=+e.target.value;veNgay()}},[[30,'30 ngày tới'],[60,'60 ngày tới'],[90,'3 tháng tới'],[180,'6 tháng tới'],[365,'1 năm tới']].map(([a,b])=>tao('option',{value:a,selected:a===lgKhoang},b)))),
@@ -148,4 +153,4 @@ function vePhongThuy(p){
   tao('div',{class:'khoi'},tao('h2',{},'Màu theo mệnh '+na.hanh),tao('p',{class:'nen'},tao('b',{},'Hợp: '),m[0]),tao('p',{class:'nen'},tao('b',{class:'do'},'Nên ít dùng: '),m[1]),tao('p',{class:'nhat',style:'margin:8px 0 0'},`${sk[0]} sinh ${na.hanh}, ${na.hanh} sinh ${sk[1]}, ${na.hanh} khắc ${sk[2]}, ${sk[3]} khắc ${na.hanh}.`)),
   ghiChu(ND_PT.giai)]}
 
-const capNhac=()=>{if(D.nhac&&MAY)datNhac(true)};
+const capNhac=()=>{if(MAY&&(D.nhac||D.nhacle))datNhac(true);capO()};
