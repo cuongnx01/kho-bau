@@ -2,19 +2,19 @@
 /* Nút ba gạch góc trên bên trái và bảng danh mục. Thêm mục mới: thêm một dòng vào MENU, một màn vào index.html, một hàm vẽ vào sang() */
 const N_=s=>`<svg class="net" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`,LICH_='<path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/>';
 const MENU=[['Lịch',[['nay','Hôm nay',N_(LICH_+'<circle cx="12" cy="15" r="1.700"/>')],['thang','Lịch tháng',N_(LICH_+'<path d="M8 13.500h2M14 13.500h2M8 17h2M14 17h2"/>')],['doi','Đổi âm dương',N_('<path d="M4 9h15l-4-4M20 15H5l4 4"/>')],['le','Ngày lễ',N_('<path d="M6 21V4M6 5c5-3 7 3 12 0v9c-5 3-7-3-12 0"/>')],['ngay','Chọn ngày tốt','ngay']]],
- ['Cúng lễ',[['khan','Các lễ cúng','khan'],['giaihan','Sao giải hạn',N_('<path d="m12 3 2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400l-5.300 3 1.200-6L3.400 9.300l6-.7z"/>')],['rieng','Văn khấn tự viết',N_('<path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15h6"/>')]]],
+ ['Cúng lễ',[['khan','Hướng dẫn cúng lễ','khan','Cúng lễ'],['cungho','Cúng hộ',N_('<path d="M3 9h18M5 9v11M19 9v11M9 9V6M15 9V6M12 9V4"/><path d="M8.500 14.500c1.500-2 3.500 0 3.500 1 0-1 2-3 3.500-1s-1.500 4-3.500 5c-2-1-5-3-3.500-5z"/>')]]],
  ['Luận giải',[['tv','Tử vi','tv'],['hd','Cung hoàng đạo','hd'],['hop','Hợp nhau','hop'],['nam','Vận năm','nam'],['bai','Lá bài hôm nay','bai']]],
  ['Phong thủy',[['ban','Hướng nhà cửa','nha'],['mo','Hướng mộ','mo'],['laban','La bàn',N_('<circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>')]]],
  ['Của tôi',[['ho','Hồ sơ','ho'],['caidat','Cài đặt',N_('<path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.500" cy="7" r="2.500"/><circle cx="9.500" cy="17" r="2.500"/>')]]]];
 const MUCM=Object.fromEntries(MENU.flatMap(x=>x[1]).map(x=>[x[0],x]));
 /* màn đang mở ứng với ô nào */
-const oNay=()=>muc==='khan'?(khanMuc==='giaihan'?'giaihan':khanMuc.startsWith('r')&&!ND_CUNG.D[khanMuc]?'rieng':'khan'):muc==='luan'?lgMuc:muc==='ban'?(ptLoai==='mo'?'mo':'ban'):muc;
+const oNay=()=>muc==='luan'?lgMuc:muc==='ban'?(ptLoai==='mo'?'mo':'ban'):muc;
 let tenRieng='';
-function capTren(){const k=oNay();$('#tenmuc').textContent=(muc==='ho'&&tenRieng)||MUCM[k][1]+(k==='nam'?' '+namVan():'');$('#venay').hidden=muc==='nay'&&J===L.bayGio().j;if(moM)veBang()}
+function capTren(){const k=oNay();$('#tenmuc').textContent=(muc==='ho'&&tenRieng)||MUCM[k][3]||MUCM[k][1]+(k==='nam'?' '+namVan():'');$('#venay').hidden=muc==='nay'&&J===L.bayGio().j;if(moM)veBang()}
 /* Mỗi mục là một màn riêng */
 function vaoMuc(k){dongMenu();NGHE.dung();const toi=()=>hs()?{p:{...hs(),toi:true}}:{};
  if(k==='nay')J=L.bayGio().j;else if(k==='thang')TH=L.duong(J);else if(k==='ngay')AI.ngay=toi();
- else if(k==='khan'||k==='giaihan'||k==='rieng'){khanMuc=k==='khan'?'':k;khanSua=null;khanTim='';return sang('khan')}
+ else if(k==='khan'){khanMuc='';khanSua=null;khanTim='';return sang('khan')}else if(k==='cungho'){CH.b=0;CH.sua=null;return sang('cungho')}
  else if(MUCLUAN.some(m=>m[0]===k)){hopB=null;lgY=0;lgT=0;return vaoLuan(k)}
  else if(k==='ban'||k==='mo'){AI.ban=toi();ptO='';if(k==='mo')ptLoai='mo';else if(ptLoai==='mo')ptLoai='nha';return sang('ban')}
  sang(k)}
