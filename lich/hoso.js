@@ -104,6 +104,7 @@ function veHo(){if(D.nhap)return veNhap();
   g.push(phan(1,p.ten,c.r,c.gc.map(t=>tao('div',{class:'bao'},t))),phan(2,'Hôn nhân',hn),phan(3,'Gia đình',ng),phan(4,'Công việc',[['Tình trạng',ND_HC.viec[v.viec]]]))}
  const gi=tao('input',{type:'time',value:D.gio,'aria-label':'Giờ nhắc',onchange:e=>{if(!e.target.value)return e.target.value=D.gio;D.gio=e.target.value;luu();if(D.nhac)datNhac(true)}});
  if(MAY)g.push(tao('div',{class:'khoi'},tao('h2',{},'Thông báo đầu ngày'),tao('label',{class:'gat'},'Nhắc ngày âm và giờ hoàng đạo mỗi sáng',tao('input',{type:'checkbox',id:'cknhac',checked:D.nhac,onchange:e=>{if(e.target.checked)MAY.xinQuyen();else{D.nhac=false;luu();MAY.tatNhac();veHo()}}})),D.nhac?tao('label',{class:'o1',style:'margin:10px 0 0'},tao('span',{},'Giờ nhắc (giờ Việt Nam)'),gi):null));
+ if(CN.co)g.push(khoiCn());
  $('#ho').replaceChildren(...g)}
 
 /* ---- Câu thêm theo hoàn cảnh của chính người dùng ---- */

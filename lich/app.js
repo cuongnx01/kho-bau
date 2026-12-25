@@ -111,6 +111,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t
 window.nutLui=()=>{if($('#hop').open){dong();return true}if(AI[muc]&&(AI[muc].f||(muc!=='ban'&&AI[muc].p))){const a=AI[muc];if(a.f)a.f=null;else a.p=null;veMuc();$('main').scrollTop=0;return true}if(muc==='luan'&&lgMuc){moLuan('');return true}if(muc==='ho'&&D.nhap){if(D.nhap.sua){boSua();return true}if(D.nhap.b>1){D.nhap.b--;luu();veHo();$('main').scrollTop=0;return true}}if(muc!=='nay'){J=L.bayGio().j;sang('nay');return true}if(J!==L.bayGio().j){J=L.bayGio().j;veNay();return true}return false};
 const nhip=()=>{const n=L.bayGio();if(n.j!==homTruoc){if(J===homTruoc)J=n.j;homTruoc=n.j;if(muc==='thang')veThang();if(muc==='luan'){lgNg=Math.max(0,lgNg-1);veLuan()}if(muc==='ngay')veNgay();if(D.nhac&&MAY)datNhac(true)}if(muc==='nay')veNay()};
 let gc=L.chiGio(L.bayGio().h);setInterval(()=>{const n=L.bayGio(),c=L.chiGio(n.h);if(n.j!==homTruoc||c!==gc){gc=c;nhip()}},15e3);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)nhip();if(muc==='ban')bamBan(!document.hidden)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){nhip();if(CN.co)MAY.kiemTra(false)}if(muc==='ban')bamBan(!document.hidden)});
 document.querySelectorAll('.tablich').forEach(g=>{const t=g.parentNode.id==='s-nay';g.append(tao('button',{'aria-pressed':String(t),onclick:()=>{if(!t){J=L.bayGio().j;sang('nay')}}},'Hôm nay'),tao('button',{'aria-pressed':String(!t),onclick:()=>{if(t){TH=L.duong(J);sang('thang')}}},'Xem tháng'))});
 veNay();if(D.nhac&&MAY)datNhac(true);
+if(CN.co)batCn();                                     // luôn để cuối cùng: báo cho Android là bản này chạy được

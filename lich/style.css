@@ -90,3 +90,8 @@ textarea{resize:none;font-size:13px!important;word-break:break-all;display:block
 @media(max-width:350px){nav button{font-size:11.5px}}
 .kgio>div{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:9px 0;line-height:1.35}.kgio>div+div{border-top:1px solid var(--vach)}.kgio>div>span:nth-child(2){font-size:15px}
 .noi>.lk:first-child{margin-top:0}
+
+/* Cập nhật */
+#bcn{flex:none;min-height:48px;padding:10px 16px;background:var(--xanh);color:var(--tren-xanh);font-weight:600}#bcn[hidden]{display:none}
+#hocn .dau2{align-items:center}.cnds{margin:0;padding-left:20px}.cnds li+li{margin-top:5px}
+#cntt{height:10px;border-radius:5px;background:var(--diu);overflow:hidden}#cntt i{display:block;height:100%;width:0;background:var(--xanh);transition:width .2s}
