@@ -1,7 +1,7 @@
 'use strict';
 /* Các mục luận giải. Dùng chung $, tao, L, D… khai báo ở app.js */
 let lgMuc='',lgTab='ngay',lgNg=0,lgViec='',lgKhoang=60,lgNha=new Set(),lgDoi='';
-/* Người đang xem ở từng mục của thanh dưới: p là người, f là đơn đang nhập */
+/* Người đang xem ở từng mục: p là người, f là đơn đang nhập */
 const AI={luan:{},ngay:{},ban:{}},ai=()=>AI[muc]||AI.luan;
 const ghiChu=t=>tao('p',{class:'nhat',style:'margin:14px 4px 0'},t);
 const namAm=h=>L.am(L.jd(h.d,h.m,h.y)).y,tuoiCua=p=>tuoiThat(L.jd(p.d,p.m,p.y)),conNho=p=>tuoiCua(p)<18;
@@ -16,13 +16,11 @@ const dauTrang=()=>{$('main').scrollTop=0},veMuc=()=>({luan:veLuan,ngay:veNgay,b
 const lamMoi=a=>{if(a.p&&a.p.toi)a.p=hs()?{...hs(),toi:true}:null};
 function phanAi(f){const a=ai();lamMoi(a);return (a.f?veForm():!a.p?veChonAi():[thanhNguoi(a.p),...f(a.p)]).flat().filter(Boolean)}
 const thanhNguoi=p=>tao('div',{class:'dangxem'},tao('i',{class:'tron'},HV.dom(HV.giap(chiCua(p),40))),tao('span',{},tao('b',{},p.ten),`, ${tuoiCua(p)} tuổi`),tao('button',{onclick:()=>{ai().p=null;veMuc();dauTrang()}},'Đổi người'));
-const HINHM={tv:'tv',hd:'hd',bai:'bai',hop:'hop',nam:'nam'};
 function veLuan(){
- const g=$('#lg');if(!lgMuc)return g.replaceChildren(dau('Luận giải','tv'),tao('div',{class:'luan'},MUCLUAN.map(([k,t,m])=>tao('button',{class:'mucl n-'+k,onclick:()=>moLuan(k)},tao('b',{},k==='nam'?t+' '+namVan():t),tao('span',{},m),tranh(HINHM[k],92)))),ghiChu('Nội dung để tham khảo và giải trí.'));
- g.replaceChildren(dau(MUCLUAN.find(m=>m[0]===lgMuc)[1]+(lgMuc==='nam'?' '+namVan():''),HINHM[lgMuc],true),...phanAi({bai:veBai,tv:veTuVi,hd:veHoangDao,hop:veHop,nam:veNam}[lgMuc]));g.querySelectorAll('.dai').forEach(d=>{const c=d.querySelector('[aria-pressed=true]');if(c)d.scrollLeft=Math.max(0,c.offsetLeft-d.offsetLeft-70)})}
-function veNgay(){$('#ng').replaceChildren(dau('Chọn ngày tốt','ngay'),...phanAi(veNgayTot))}
-function vePt(){const a=AI.ban,mo_=ptLoai==='mo';if(a.p===undefined&&hs())a.p={...hs(),toi:true};lamMoi(a);$('#ptdau').replaceChildren(dau('Phong thủy',ptLoai));$('#ptloai').hidden=$('#ptban').hidden=!!a.f;veLoai();$('#ptai').replaceChildren(...(a.f?veForm().flat().filter(Boolean):a.p&&!mo_?[thanhNguoi(a.p)]:[]));$('#ptkq').replaceChildren(...(a.f?[]:mo_?theMo():a.p?vePhongThuy(a.p):veChonAi()).flat().filter(Boolean));veHuong();veBan()}
-function moLuan(k){lgMuc=k;AI.luan={};hopB=null;lgTab='ngay';lgNg=0;lgY=0;lgT=0;veLuan();dauTrang();giuLui()}
+ const g=$('#lg');if(!lgMuc)lgMuc='tv';
+ g.replaceChildren(...phanAi({bai:veBai,tv:veTuVi,hd:veHoangDao,hop:veHop,nam:veNam}[lgMuc]));g.querySelectorAll('.dai').forEach(d=>{const c=d.querySelector('[aria-pressed=true]');if(c)d.scrollLeft=Math.max(0,c.offsetLeft-d.offsetLeft-70)})}
+function veNgay(){$('#ng').replaceChildren(...phanAi(veNgayTot))}
+function vePt(){if(muc==='ban')capTren();const a=AI.ban,mo_=ptLoai==='mo';if(a.p===undefined&&hs())a.p={...hs(),toi:true};lamMoi(a);$('#ptloai').hidden=!!a.f||mo_;veLoai();$('#ptai').replaceChildren(...(a.f?veForm().flat().filter(Boolean):a.p&&!mo_?[thanhNguoi(a.p)]:[]));$('#ptkq').replaceChildren(...(a.f?[]:mo_?theMo():a.p?vePhongThuy(a.p):veChonAi()).flat().filter(Boolean),a.f?'':tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>sang('laban')},'Đo hướng bằng la bàn'))}
 function xemCho(p){const a=ai();a.p=p;a.f=null;hopB=null;lgY=0;lgT=0;ptO='';if(muc==='ngay'){lgNha=new Set();lgDoi=p.toi&&['yeu','timhieu'].includes(p.v.hn)&&!conNho(p)&&p.v.ban.gt!==p.gt?p.v.ban.nam:''}veMuc();dauTrang();giuLui()}
 /* Hai nút chuyển và dải ngày: chỉ từ hôm nay trở đi */
 const veTab=(ds,f)=>tao('div',{class:'tabs',role:'group'},ds.map(([k,t])=>tao('button',{'aria-pressed':String(k===lgTab),onclick:()=>{lgTab=k;f()}},t)));

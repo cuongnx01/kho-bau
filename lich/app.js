@@ -15,7 +15,7 @@ function veNay(huong){
  const tiet=n.tiet,hn=tiet.nay.j===J;
  const hg=nay?L.chiGio(bg.h):-1;
  g.replaceChildren(...[to,
-  theCuaBan(J),!nay?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{J=L.bayGio().j;veNay()}},'Về hôm nay'):'',nay?loiTat():'',nay?sapToi():'',
+  theCuaBan(J),!nay?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{J=L.bayGio().j;veNay();capTren()}},'Về hôm nay'):'',nay?loiTat():'',nay?sapToi():'',
   tao('div',{class:'khoi'},tao('h2',{},nay?'Chi tiết ngày hôm nay':'Chi tiết ngày này'),tao('div',{class:'cc'},...[['Ngày',n.ccNgay],['Tháng',n.ccThang],['Năm',n.ccNam]].map(([a,b])=>tao('div',{},tao('span',{},a),tao('b',{},b)))),
    khoiNgay(J,!nay),
    gapNho('Giờ hoàng đạo',null,tao('div',{class:'gio'},L.CHI.map((c,i)=>tao('div',{class:(n.gio.includes(i)?'tot':'')+(i===hg?' nay':'')},tao('b',{},c),tao('small',{},L.khungGio(i))))),
@@ -27,8 +27,8 @@ function veNay(huong){
  if(huong&&!matchMedia('(prefers-reduced-motion:reduce)').matches)to.querySelector('.dia').animate([{translate:`${huong*34}px`,opacity:.3},{translate:'0px',opacity:1}],{duration:170,easing:'ease-out'});
 }
 const T1=s=>s[0].toUpperCase()+s.slice(1);
-function doi(k){const j=giu(J+k);if(j===J)return bao(`Lịch có từ năm ${L.NAM_DAU} đến ${L.NAM_CUOI}.`);J=j;veNay(k);giuLui()}
-function vuot(e,f){let x,y,c;e.addEventListener('pointerdown',v=>{x=v.clientX;y=v.clientY;c=1});e.addEventListener('pointerup',v=>{if(!c)return;c=0;const a=v.clientX-x,b=v.clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.6*Math.abs(b)){f(a<0?1:-1);chan=Date.now()}});e.addEventListener('pointercancel',()=>c=0)}
+function doi(k){const j=giu(J+k);if(j===J)return bao(`Lịch có từ năm ${L.NAM_DAU} đến ${L.NAM_CUOI}.`);J=j;veNay(k);capTren();giuLui()}
+function vuot(e,f){let x,y,c;e.addEventListener('pointerdown',v=>{x=v.clientX;y=v.clientY;c=x>24});e.addEventListener('pointerup',v=>{if(!c)return;c=0;const a=v.clientX-x,b=v.clientY-y;if(Math.abs(a)>50&&Math.abs(a)>1.6*Math.abs(b)){f(a<0?1:-1);chan=Date.now()}});e.addEventListener('pointercancel',()=>c=0)}
 let chan=0;document.addEventListener('click',e=>{if(Date.now()-chan<60){e.stopPropagation();e.preventDefault()}},true);
 
 /* ---- Tháng ---- */
@@ -50,7 +50,7 @@ function chonThang(){
  const m=tao('select',{'aria-label':'Tháng'},Array.from({length:12},(_,i)=>tao('option',{value:i+1,selected:i+1===TH.m},'Tháng '+(i+1)))),y=so('Năm',TH.y,4),loi=tao('p',{class:'loi',role:'alert'});
  mo(tao('h1',{},'Đi tới tháng'),tao('div',{class:'nhom',style:'margin-bottom:15px'},m,y),loi,tao('button',{class:'nut',onclick:()=>{const n=doc(y);if(!(n>=L.NAM_DAU&&n<=L.NAM_CUOI))return loi.textContent=`Năm phải từ ${L.NAM_DAU} đến ${L.NAM_CUOI}.`;TH={m:+m.value,y:n};dong();veThang()}},'Xem'),tao('button',{class:'nut phu',onclick:()=>{TH=L.duong(L.bayGio().j);dong();veThang()}},'Tháng này'));
 }
-$('#doingay').onclick=()=>{
+function veDoi(){
  let kieu='d';const t=L.duong(J),d=so('Ngày',t.d,2),m=so('Tháng',t.m,2),y=so('Năm',t.y,4),nh=tao('input',{type:'checkbox'}),hn=tao('label',{class:'gat',hidden:true},'Tháng nhuận',nh),kq=tao('div',{class:'bao',role:'status'}),nut=tao('button',{class:'nut',style:'margin-top:14px'},'Mở ngày này');let j=null;
  const tinh=()=>{const a=doc(d),b=doc(m),c=doc(y);j=null;let s='';hn.style.display=kieu==='a'&&L.cacThang(c).some(x=>x.nhuan&&x.m===b)?'':'none';
   if([a,b,c].some(isNaN))s='Nhập đủ ngày, tháng, năm.';else if(c<L.NAM_DAU||c>L.NAM_CUOI)s=`Ngoài phạm vi hỗ trợ. Lịch có từ năm ${L.NAM_DAU} đến ${L.NAM_CUOI}.`;
@@ -59,9 +59,9 @@ $('#doingay').onclick=()=>{
   if(j!==null){const n=L.ngay(j);s=kieu==='d'?`Âm lịch: ngày ${n.am.d} ${thangAm(n.am)}, năm ${n.ccNam} (${n.am.y})`:`Dương lịch: ${n.thu}, ${ngayChu(n)}`}
   kq.textContent=s;nut.style.display=j===null?'none':''};
  const rd=(v,t)=>tao('label',{},tao('input',{type:'radio',name:'kieu',checked:v==='d',onchange:()=>{kieu=v;tinh()}}),tao('span',{},t));
- [d,m,y].forEach(e=>e.oninput=tinh);nh.onchange=tinh;nut.onclick=()=>{J=j;dong();sang('nay')};
- mo(tao('h1',{},'Đổi ngày'),tao('div',{class:'nhom',style:'margin-bottom:14px'},rd('d','Dương sang âm'),rd('a','Âm sang dương')),tao('div',{class:'ba'},d,m,y),hn,kq,nut,tao('button',{class:'nut phu',onclick:dong},'Đóng'));tinh();
-};
+ [d,m,y].forEach(e=>e.oninput=tinh);nh.onchange=tinh;nut.onclick=()=>{J=j;sang('nay')};
+ $('#doi').replaceChildren(tao('div',{class:'nhom',style:'margin-bottom:14px'},rd('d','Dương sang âm'),rd('a','Âm sang dương')),tao('div',{class:'ba'},d,m,y),hn,kq,nut);tinh();
+}
 
 /* ---- La bàn ---- */
 const H8=['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'],SON='Tý Quý Sửu Cấn Dần Giáp Mão Ất Thìn Tốn Tỵ Bính Ngọ Đinh Mùi Khôn Thân Canh Dậu Tân Tuất Càn Hợi Nhâm'.split(' ');
@@ -74,7 +74,7 @@ const huong8=d=>H8[Math.round(d/45)%8],son24=d=>SON[Math.round(d/15)%24];
  e('path',{d:'M0-70 9 0H-9z',fill:'var(--do)'});e('path',{d:'M0 70 9 0H-9z',fill:'var(--vach)'});e('circle',{r:5,fill:'var(--muc)'})})();
 let goc=null,tho=null,gocVe=0,giuSo=false,choCB;
 const chuan=d=>((d%360)+360)%360;
-function veBan(){if(goc===null)return;const g=Math.round(goc)%360;$('#lbdo').textContent=g+'°';$('#lbh').textContent=huong8(goc);const p=ptLoai==='mo'?null:AI.ban.p;$('#lbson').textContent='Sơn '+son24(goc)+(p?'. '+p.goi+': '+(s=>s+(ND_PT.sao[s][0]?', hợp':', không hợp'))(BATTRACH.sao(cungPhi(p),huong8(goc))):'');let x=-goc-gocVe;x=((x+540)%360+360)%360-180;gocVe+=x;$('#dia').setAttribute('transform',`rotate(${gocVe})`)}
+function veBan(){if(goc===null)return;const g=Math.round(goc)%360;$('#lbdo').textContent=g+'°';$('#lbh').textContent=huong8(goc);const p=AI.ban.p;$('#lbson').textContent='Sơn '+son24(goc)+(p?'. '+p.goi+': '+(s=>s+(ND_PT.sao[s][0]?', hợp':', không hợp'))(BATTRACH.sao(cungPhi(p),huong8(goc))):'');let x=-goc-gocVe;x=((x+540)%360+360)%360-180;gocVe+=x;$('#dia').setAttribute('transform',`rotate(${gocVe})`)}
 window.nhanHuong=(d,tin)=>{ // Android gọi: độ so với bắc từ, độ tin cậy 0–3 (-1: máy không có cảm biến)
  clearTimeout(choCB);const b=$('#lbbao');
  if(tin===-1){$('#lbh').textContent='Máy này không có la bàn';b.hidden=false;b.textContent='Máy này thiếu cảm biến từ nên không đo được hướng. Các mục khác vẫn dùng bình thường.';$('#lbghi').disabled=$('#lbgiu').disabled=true;$('#lbghi').style.opacity=$('#lbgiu').style.opacity=.45;return}
@@ -91,6 +91,7 @@ const chinh=k=>{D.lech=Math.max(-180,Math.min(180,D.lech+k));luu();$('#lv').text
 $('#lbghi').onclick=()=>{if(goc===null)return bao('Chưa đo được hướng.');const d=Math.round(goc)%360,ten=so('Ví dụ: cửa chính nhà cũ','',40);ten.inputMode='text';
  const ghi=t=>{D.huong.unshift({id:Date.now().toString(36),ten:t,do:d,j:L.bayGio().j});luu();dong();veHuong();bao('Đã ghi '+t+': '+d+'° '+huong8(d))};
  mo(tao('h1',{},`${d}° ${huong8(d)}, sơn ${son24(d)}`),tao('p',{class:'nhat',style:'margin:-8px 0 14px'},'Đây là hướng của gì?'),['Hướng cửa','Hướng ban công','Hướng giường','Hướng bàn làm việc','Hướng bếp','Hướng bàn thờ','Hướng mộ'].map(t=>tao('button',{class:'nut phu',onclick:()=>ghi(t)},t)),tao('label',{class:'o1',style:'margin-top:15px'},tao('span',{},'Tên khác'),ten),tao('button',{class:'nut',onclick:()=>ten.value.trim()?ghi(ten.value.trim()):ten.focus()},'Ghi tên này'))};
+function veLaBan(){const a=AI.ban;if(a.p===undefined&&hs())a.p={...hs(),toi:true};lamMoi(a);chinh(0);veHuong();veBan()}
 function veHuong(){const ds=D.huong,p=AI.ban.p,c=p&&cungPhi(p);$('#lbds').replaceChildren(...(ds.length?ds.map(h=>{const q=c&&!/mộ/i.test(h.ten)&&BATTRACH.sao(c,huong8(h.do));return tao('div',{class:'muc'},tao('div',{},tao('b',{},h.ten),tao('span',{class:'nhat'},`${h.do}° ${huong8(h.do)}, sơn ${son24(h.do)}`+(q?(ND_PT.sao[q][0]?'. Hợp với ':'. Không hợp với ')+p.goi+'.':''))),q?theSao(q):null,tao('button',{class:'x','aria-label':'Xóa '+h.ten,onclick:()=>{D.huong=D.huong.filter(x=>x!==h);luu();veHuong()}},'Xóa'))}):[tao('p',{class:'nhat',style:'margin:0'},'Áp cạnh trên của máy theo hướng cần đo rồi bấm "Ghi hướng này".')]))}
 
 /* ---- Thông báo ---- */
@@ -98,19 +99,17 @@ const loiNhac=j=>{const n=L.ngay(j),x=NGAYTOT.xem(j);return [`${n.thu} ${n.d}/${
 /* D.nhac: mỗi sáng; D.nhacle: chỉ mùng 1, Rằm và chiều trước đó */
 function loiSang(j,p){const c=loiNhac(j),l=nhacLe(j);if(p){const x=loiRieng(p,j);return [c[0],(l?l+' ':'')+x.cau]}return [c[0],(l?l+' ':'')+c[1]]}
 function datNhac(im){if(!D.nhac&&!D.nhacle)return MAY.tatNhac();const [h,p]=D.gio.split(':').map(Number),j=L.bayGio().j,o={};const q=hs()&&{...hs(),toi:true};if(!D.nhac)o.im=1;for(let i=0;i<400&&L.trong(j+i);i++)if(D.nhac||nhacLe(j+i))o[j+i]=loiSang(j+i,i<45&&q);MAY.datNhac(h*60+p,JSON.stringify(o));if(!im)bao(`Sẽ nhắc lúc ${D.gio} ${D.nhac?'mỗi ngày':'mùng 1, Rằm và ngày trước đó'}.`)}
-let xinCho='nhac';window.traQuyen=ok=>{D[xinCho]=!!ok;luu();if(ok)datNhac();else bao(`Điện thoại đang chặn thông báo. Vào Cài đặt, Ứng dụng, ${TENAPP()} để cho phép.`);veHo()};
+let xinCho='nhac';window.traQuyen=ok=>{D[xinCho]=!!ok;luu();if(ok)datNhac();else bao(`Điện thoại đang chặn thông báo. Vào Cài đặt, Ứng dụng, ${TENAPP()} để cho phép.`);veCaiDat()};
 
 /* ---- Chuyển mục ---- */
 /* Phím lùi của điện thoại khi mở bằng trình duyệt */
-let coLui=false;function giuLui(){if(MAY||coLui||(muc==='nay'&&J===L.bayGio().j&&!$('#hop').open))return;try{history.pushState({lv:1},'');coLui=true}catch(e){}}
+let coLui=false;function giuLui(){if(MAY||coLui||(muc==='nay'&&J===L.bayGio().j&&!$('#hop').open&&!moM))return;try{history.pushState({lv:1},'');coLui=true}catch(e){}}
 addEventListener('popstate',()=>{if(MAY)return;coLui=false;nutLui();giuLui()});
-function sang(t){if(muc==='khan'&&t!=='khan')NGHE.dung();if(muc==='ban'&&t!=='ban')bamBan(false);const cu=muc;muc=t;document.querySelectorAll('section').forEach(s=>s.className=s.id==='s-'+t?'co':'');document.querySelectorAll('nav button').forEach(b=>b.dataset.t===(['thang','khan'].includes(t)?'nay':t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').scrollTop=0;({nay:veNay,thang:veThang,khan:veKhan,luan:veLuan,ngay:veNgay,ban:()=>{chinh(0);vePt();if(cu!=='ban')bamBan(true)},ho:veHo})[t]();giuLui()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='nay')J=L.bayGio().j;if(b.dataset.t==='luan'){lgMuc='';AI.luan={}}sang(b.dataset.t)});
-window.nutLui=()=>{if($('#hop').open){dong();return true}if(muc==='khan'&&khanMuc){moKhan('');return true}if(muc==='luan'&&lgMuc==='hop'&&hopB){hopB=null;veLuan();$('main').scrollTop=0;return true}if(AI[muc]&&(AI[muc].f||(muc!=='ban'&&AI[muc].p))){const a=AI[muc];if(a.f)a.f=null;else a.p=null;veMuc();$('main').scrollTop=0;return true}if(muc==='luan'&&lgMuc){moLuan('');return true}if(muc==='ho'&&D.nhap){if(D.nhap.sua){boSua();return true}if(D.nhap.b>1){D.nhap.b--;luu();veHo();$('main').scrollTop=0;return true}}if(muc!=='nay'){J=L.bayGio().j;sang('nay');return true}if(J!==L.bayGio().j){J=L.bayGio().j;veNay();return true}return false};
+function sang(t){if(muc==='khan'&&t!=='khan')NGHE.dung();if(muc==='laban'&&t!=='laban')bamBan(false);const cu=muc;muc=t;document.querySelectorAll('section').forEach(s=>s.className=s.id==='s-'+t?'co':'');dongMenu();$('main').scrollTop=0;({nay:veNay,thang:veThang,khan:veKhan,luan:veLuan,ngay:veNgay,ban:vePt,laban:()=>{veLaBan();if(cu!=='laban')bamBan(true)},doi:veDoi,le:veLe,ho:veHo,caidat:veCaiDat})[t]();capTren();giuLui()}
+window.nutLui=()=>{if($('#hop').open){dong();return true}if(moM){dongMenu();return true}if(muc==='khan'&&khanMuc&&khanMuc!=='rieng'){moKhan(oNay()==='rieng'?'rieng':'');return true}if(muc==='luan'&&lgMuc==='hop'&&hopB){hopB=null;veLuan();$('main').scrollTop=0;return true}if(AI[muc]&&(AI[muc].f||(muc!=='ban'&&AI[muc].p&&!AI[muc].p.toi))){const a=AI[muc];if(a.f)a.f=null;else a.p=null;veMuc();$('main').scrollTop=0;return true}if(muc==='ho'&&D.nhap){if(D.nhap.sua){boSua();return true}if(D.nhap.b>1){D.nhap.b--;luu();veHo();$('main').scrollTop=0;return true}}if(muc!=='nay'){J=L.bayGio().j;sang('nay');return true}if(J!==L.bayGio().j){J=L.bayGio().j;veNay();capTren();return true}return false};
 const nhip=()=>{const n=L.bayGio();if(n.j!==homTruoc){if(J===homTruoc)J=n.j;homTruoc=n.j;if(muc==='thang')veThang();if(muc==='luan'){lgNg=Math.max(0,lgNg-1);veLuan()}if(muc==='ngay')veNgay();capNhac();if(muc==='khan'&&!khanMuc)veKhan()}if(muc==='nay')veNay()};
 let gc=L.chiGio(L.bayGio().h);setInterval(()=>{const n=L.bayGio(),c=L.chiGio(n.h);if(n.j!==homTruoc||c!==gc){gc=c;nhip()}},15e3);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){nhip();if(CN.co)MAY.kiemTra(false)}if(muc==='ban')bamBan(!document.hidden)});
-document.querySelectorAll('.tablich').forEach(g=>{const c=g.closest('section').id.slice(2);g.append(...[['nay','Hôm nay',()=>J=L.bayGio().j],['thang','Xem tháng',()=>TH=L.duong(J)],['khan','Cúng lễ',()=>khanMuc='']].map(([k,t,f])=>tao('button',{'aria-pressed':String(k===c),onclick:()=>{if(k===c)return;f();sang(k)}},t)))});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){nhip();if(CN.co)MAY.kiemTra(false)}if(muc==='laban')bamBan(!document.hidden)});
 doCo();datNen();maySang.addEventListener('change',()=>{if(D.nen==='may'){datNen();veLaiMuc()}});
-veNay();capNhac();
+khoiMenu();veNay();capTren();capNhac();
 if(CN.co)batCn();                                     // luôn để cuối cùng: báo cho Android là bản này chạy được

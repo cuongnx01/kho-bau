@@ -4,10 +4,8 @@ const laToi=()=>document.documentElement.dataset.nen==='toi';
 const maySang=matchMedia('(prefers-color-scheme:dark)');
 function datNen(){const k=D.nen||'sang',t=k==='toi'||(k==='may'&&maySang.matches);document.documentElement.dataset.nen=t?'toi':'sang';if(MAY&&MAY.datNen)MAY.datNen(t);document.querySelectorAll('.dt2').forEach(e=>{const c=e.querySelector('.dtn');if(c)c.remove();e.prepend(nenDai())})}
 const veLaiMuc=()=>{const y=$('main').scrollTop;({nay:()=>veNay(),thang:veThang,khan:veKhan,luan:veLuan,ngay:veNgay,ban:vePt,ho:veHo})[muc]();$('main').scrollTop=y};
-const nenDai=()=>HV.dom(`<svg class="dtn" viewBox="0 0 402 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${HV.dai(laToi())}</svg>`);
 const tranh=(h,co=64)=>HV.dom(HV.muc(h,co));
 /* Dải tranh đầu trang: tên mục, nút quay lại, hình */
-const dau=(ten,h,lui)=>tao('div',{class:'dt'},nenDai(),lui?tao('button',{class:'lui','aria-label':'Quay lại',onclick:()=>nutLui()},'‹'):null,tao('h1',{},ten),h?tranh(h):null);
 const chiCua=p=>L.chiNam(namAm(p));
 
 /* Điện thoại phóng chữ bao nhiêu lần. Chỗ chật dùng --g để chữ không lớn quá ô */
@@ -17,7 +15,7 @@ addEventListener('resize',()=>{if(muc==='nay')veNay()});
 function canhNgay(n){
  const w=Math.max(300,$('main').clientWidth||390),mua=(n.am.m===1&&n.am.d<=20)||(n.am.m===12&&n.am.d>=15)?'dao':n.am.m===8||(n.am.m===7&&n.am.d>14)?'thu':'sen';
  /* đĩa lớn theo cỡ chữ của máy, chữ trong đĩa luôn vừa đĩa */
- const z=coChu(),s=Math.max(1,Math.min(z,(w-112)/204)),R=102*s,cy=86+R,k=x=>`font-size:${(x*s/z).toFixed(2)}px`,le=n.le.join(', '),tuLe=cy+R+7,dongLe=le?Math.ceil(le.length*7.900*z/(w*.86-30)):0,H=Math.max(tuLe+(le?12+dongLe*19.500*z:0)+44,cy+R+82),am=`${n.am.d}/${n.am.m}${n.am.nhuan?' nhuận':''} ${n.ccNam}`,th=`Tháng ${n.m}, ${n.y}`;
+ const z=coChu(),s=Math.max(1,Math.min(z,(w-112)/204)),R=102*s,cy=42+R,k=x=>`font-size:${(x*s/z).toFixed(2)}px`,le=n.le.join(', '),tuLe=cy+R+7,dongLe=le?Math.ceil(le.length*7.900*z/(w*.86-30)):0,H=Math.max(tuLe+(le?12+dongLe*19.500*z:0)+44,cy+R+82),am=`${n.am.d}/${n.am.m}${n.am.nhuan?' nhuận':''} ${n.ccNam}`,th=`Tháng ${n.m}, ${n.y}`;
  return tao('div',{class:'canh'+(n.w===0||n.nghi?' hong':''),style:`height:${Math.round(H)}px`},HV.dom(`<svg viewBox="0 0 ${w} ${Math.round(H)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HV.canh(w,Math.round(H),w/2,cy,R,laToi(),mua)}</svg>`),
   tao('button',{class:'mui',style:`top:${Math.round(cy-28)}px;font-size:${(40/z).toFixed(1)}px`,'aria-label':'Ngày trước',onclick:()=>doi(-1)},'‹'),tao('div',{class:'dia',style:`top:${Math.round(cy)}px;width:${Math.round(1.9*R)}px`},tao('span',{class:'th',style:k(14)},th),tao('div',{class:'so',style:k(92)},String(n.d)),tao('div',{class:'thu',style:k(18)},n.thu),tao('div',{class:'am2',style:k(am.length>17?13:am.length>14?14.500:16)},am)),tao('button',{class:'mui p',style:`top:${Math.round(cy-28)}px;font-size:${(40/z).toFixed(1)}px`,'aria-label':'Ngày sau',onclick:()=>doi(1)},'›'),
   le?tao('div',{class:'le',style:`top:${Math.round(tuLe)}px`},le):null)}
@@ -114,7 +112,7 @@ function hoangDaoKy(p,c){
 /* ---- Phong thủy theo từng loại hướng ---- */
 let ptLoai='nha',ptO='';const ptCc={cua:'',bc:''},ptMo={y:'',gt:'nam',mat:'',xem:false};
 const H9=['Tây Bắc','Bắc','Đông Bắc','Tây','','Đông','Tây Nam','Nam','Đông Nam'],BONTOT=['Sinh khí','Thiên y','Diên niên','Phục vị'],HOPNHAT={giuong:'Thiên y',tho:'Phục vị'};
-const veLoai=()=>$('#ptloai').replaceChildren(tao('div',{class:'loai',role:'group','aria-label':'Xem hướng gì'},Object.keys(ND_HUONG.loai).map(k=>tao('button',{'aria-pressed':String(k===ptLoai),onclick:()=>{ptLoai=k;ptO='';giuCuon(vePt)}},tranh(k,46),tao('span',{},ND_HUONG.loai[k][0])))));
+const veLoai=()=>$('#ptloai').replaceChildren(tao('div',{class:'loai',role:'group','aria-label':'Xem hướng gì'},Object.keys(ND_HUONG.loai).filter(k=>k!=='mo').map(k=>tao('button',{'aria-pressed':String(k===ptLoai),onclick:()=>{ptLoai=k;ptO='';giuCuon(vePt)}},tranh(k,46),tao('span',{},ND_HUONG.loai[k][0])))));
 /* Ô tám hướng: xanh là hợp. mau(h) trả về 1 hợp, -1 tránh, 0 thường */
 const o8=(mau,chu,chon,f,giua)=>tao('div',{class:'o8'},H9.map(h=>h?tao('button',{class:['xau','','tot'][mau(h)+1],'aria-pressed':String(h===chon),onclick:()=>giuCuon(()=>f(h))},tao('b',{},h),tao('span',{},chu(h))):tao('div',{class:'g'},tranh(giua,64))));
 /* Cách khắc phục cho một hướng chưa hợp */

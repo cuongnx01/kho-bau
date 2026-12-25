@@ -53,7 +53,7 @@ function choCon(){lgViec='cuoi';AI.ngay={f:{v:{ten:'',gt:'',ngay:nMoi(),gio:'kho
 const vaoLuan=k=>{lgMuc=k;AI.luan=hs()&&k!=='hop'?{p:{...hs(),toi:true}}:{};lgTab='ngay';lgNg=0;sang('luan')};
 const namVan=()=>{const a=L.am(L.bayGio().j);return Math.min(a.m>=10?a.y+1:a.y,L.NAM_CUOI)};
 const LOITAT={hop:()=>['Hợp nhau không?','Tình yêu, bạn bè, làm ăn','tc',()=>vaoLuan('hop')],hd:()=>['Cung hoàng đạo','Xem riêng hôm nay','hd',()=>vaoLuan('hd')],bai:()=>['Lá bài hôm nay','Lật một lá','bai',()=>vaoLuan('bai')],nam:()=>['Vận năm '+namVan(),'Đủ 12 tháng','nam',()=>vaoLuan('nam')],tv:()=>['Lá số tử vi','12 cung, các giai đoạn','tv',()=>vaoLuan('tv')],
- ngay:()=>['Chọn ngày','Khai trương, ký kết, xây sửa','lich',()=>{AI.ngay=hs()?{p:{...hs(),toi:true}}:{};sang('ngay')}],con:()=>['Cưới cho con cháu','Chọn ngày hợp hai tuổi','lich',choCon],khan:()=>['Rằm, mùng 1','Sắm lễ và văn khấn','nen',()=>sang('khan')],ban:()=>['Hướng nhà, ban công','La bàn phong thủy','ban',()=>sang('ban')]};
+ ngay:()=>['Chọn ngày','Khai trương, ký kết, xây sửa','lich',()=>vaoMuc('ngay')],con:()=>['Cưới cho con cháu','Chọn ngày hợp hai tuổi','lich',choCon],khan:()=>['Rằm, mùng 1','Sắm lễ và văn khấn','nen',()=>vaoMuc('khan')],ban:()=>['Hướng nhà, ban công','Hướng hợp, cách khắc phục','ban',()=>vaoMuc('ban')]};
 const TATNHOM={nho:['hop','hd','bai','khan'],tre:['hop','hd','bai','nam'],trung:['ngay','nam','ban','tv'],lon:['con','khan','nam','tv']};
 const HTAT={con:'con',khan:'khan',ban:'ban',ngay:'ngay'};
 const loiTat=()=>{const p=hs();return tao('div',{class:'tat'},(p?TATNHOM[nhomTuoi(p)]:['hop','khan','ngay','hd']).map(k=>{const [t,,,f]=LOITAT[k]();return tao('button',{class:'n-'+k,onclick:f},tao('b',{},t),k==='nam'?HV.dom(HV.giap(L.chiNam(namVan()),74)):tranh(HTAT[k]||k,82))}))};

@@ -81,8 +81,8 @@ function veNhap(){soTen=0;const {b,v,sua}=D.nhap,loi=tao('p',{class:'loi',role:'
  const tiep=()=>{const bao_=(t)=>{loi.textContent=t;loi.scrollIntoView({block:'center'})},e=loiBuoc(v,b);if(e)return bao_(e);
   if(!sua&&b<4){D.nhap.b++;luu();veHo();$('main').scrollTop=0;giuLui();return}
   const k=buocLoi(v);if(k){D.nhap.b=k;luu();veHo();$('main').scrollTop=0;const l=$('#ho .loi');l.textContent=loiBuoc(v,k);return}
-  D.toi=dungHoSo(v,D.toi&&D.toi.id);D.nhap=null;delete D.cu;luu();capNhac();veHo();$('main').scrollTop=0;bao(sua?'Đã lưu.':'Xong hồ sơ. Giờ vào Luận giải, bấm Bản thân là xem được.')};
- $('#ho').replaceChildren(dau(sua?'Sửa: '+TENBUOC[b]:'Hồ sơ của tôi','ho'),sua?'':tao('div',{class:'tiendo',role:'img','aria-label':`Bước ${b} trên 4`},[1,2,3,4].map(i=>tao('i',{class:i<=b?'roi':''}))),
+  D.toi=dungHoSo(v,D.toi&&D.toi.id);D.nhap=null;delete D.cu;luu();capNhac();veHo();$('main').scrollTop=0;bao(sua?'Đã lưu.':'Xong hồ sơ. Mở danh mục, vào Tử vi là xem được.')};
+ tenRieng=sua?'Sửa: '+TENBUOC[b]:'';if(muc==='ho')capTren();$('#ho').replaceChildren(sua?'':tao('div',{class:'tiendo',role:'img','aria-label':`Bước ${b} trên 4`},[1,2,3,4].map(i=>tao('i',{class:i<=b?'roi':''}))),
   tao('div',{class:'khoi'},sua?null:tao('h2',{},`Bước ${b}/4: ${TENBUOC[b]}`),thanBuoc(v,b),loi,tao('div',{class:'hang'},sua||b>1?tao('button',{class:'nut phu',onclick:()=>{if(sua)return boSua();D.nhap.b--;luu();veHo();$('main').scrollTop=0}},sua?'Bỏ sửa':'Quay lại'):null,tao('button',{class:'nut',onclick:tiep},sua||b===4?'Lưu':'Tiếp tục'))),
   tao('p',{class:'nhat',style:'margin:14px 4px 0'},'Nhập đủ 4 phần là xem được luận giải cho bản thân. '+(sua?'':'Thoát giữa chừng vẫn còn phần đã nhập. ')+'Thông tin chỉ nằm trong máy này, không gửi đi đâu.'))}
 
@@ -95,19 +95,23 @@ function chiTiet(h){const j=L.jd(h.d,h.m,h.y),n=L.ngay(j),na=L.napAm(n.am.y),gi=
  const lx=L.namLapXuan(j);if(lx!==n.am.y)gc.push(`Sinh giữa Tết và Lập xuân. Tính theo Tết là tuổi ${n.ccNam}, tính theo Lập xuân là ${L.cc(L.canNam(lx),L.chiNam(lx))}. App dùng tuổi theo Tết.`);
  return {r,gc}}
 function veHo(){if(D.nhap)return veNhap();
- const p=hs(),g=[dau('Hồ sơ của tôi','ho')];
- if(!p)g.push(tao('div',{class:'khoi'},tao('p',{style:'margin:0 0 10px'},'Nhập một lần, gồm 4 phần: bản thân, hôn nhân, gia đình, công việc. Sau đó vào Luận giải chỉ cần bấm Bản thân là xem được.'),tao('p',{style:'margin:0 0 14px'},'Thông tin chỉ nằm trong máy này.'),tao('button',{class:'nut',onclick:batDau},'Bắt đầu nhập')));
+ tenRieng='';if(muc==='ho')capTren();const p=hs(),g=[];
+ if(!p)g.push(tao('div',{class:'khoi'},tao('p',{style:'margin:0 0 10px'},'Nhập một lần, gồm 4 phần: bản thân, hôn nhân, gia đình, công việc. Sau đó các mục luận giải, chọn ngày, phong thủy tự xem theo hồ sơ này.'),tao('p',{style:'margin:0 0 14px'},'Thông tin chỉ nằm trong máy này.'),tao('button',{class:'nut',onclick:batDau},'Bắt đầu nhập')));
  else{const v=p.v,c=chiTiet(p),nha=nguoiNha(p,true),phan=(b,ten,r,...x)=>tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},ten),tao('button',{class:'x','aria-label':'Sửa phần '+TENBUOC[b],onclick:()=>suaBuoc(b)},'Sửa')),tao('div',{class:'hai',style:'gap:8px 12px'},r.flatMap(([a,z])=>[tao('span',{},a),tao('b',{},z)])),...x);
   const hn=[['Tình trạng',ND_HC.hn[laNho(v)?'docthan':v.hn]]];if(v.hn==='kethon')hn.push(['Năm kết hôn',v.cuoi]);if(v.hn==='lyhon')hn.push(['Năm ly hôn',v.lyhon]);const nb=nha.find(x=>x.id==='ban');if(nb)hn.push(['Đối phương',`${nb.gt==='nam'?'Nam':'Nữ'}, sinh ${nb.nam}, tuổi ${L.CHI[L.chiNam(nb.nam)]}`]);
   const yn=L.duong(L.bayGio().j).y,ng=nha.filter(x=>x.id!=='ban').map(x=>[x.ten.replace(/ \d+$/,''),`${x.nam}, tuổi ${L.CHI[L.chiNam(x.nam)]}, `+(x.mat?'đã mất':`${yn-x.nam} tuổi`)]);for(const [k,t] of [['bo','Bố'],['me','Mẹ']])if(v[k].tt==='kr')ng.push([t,'Không rõ']);if(v.ace.co==='khong')ng.push(['Anh, chị, em','Không có']);if(!laNho(v)&&v.con.co==='khong')ng.push(['Con cái','Chưa có']);
   
   g.push(phan(1,p.ten,c.r,c.gc.map(t=>tao('div',{class:'bao'},t))),phan(2,'Hôn nhân',hn),phan(3,'Gia đình',ng),phan(4,'Công việc',[['Tình trạng',ND_HC.viec[v.viec]]]))}
- g.push(tao('div',{class:'khoi'},tao('h2',{},'Nền của app'),chonMot([['sang','Tranh Việt'],['toi','Đêm trăng'],['may','Theo máy']],D.nen||'sang',k=>{D.nen=k;luu();datNen();giuCuon(veHo)},'nhom')));
+ $('#ho').replaceChildren(...g)}
+
+/* ---- Cài đặt ---- */
+function veCaiDat(){const g=[];
+ g.push(tao('div',{class:'khoi'},tao('h2',{},'Nền của app'),chonMot([['sang','Tranh Việt'],['toi','Đêm trăng'],['may','Theo máy']],D.nen||'sang',k=>{D.nen=k;luu();datNen();giuCuon(veCaiDat)},'nhom')));
  const gi=tao('input',{type:'time',value:D.gio,'aria-label':'Giờ nhắc',onchange:e=>{if(!e.target.value)return e.target.value=D.gio;D.gio=e.target.value;luu();datNhac()}});
- if(MAY)g.push(tao('div',{class:'khoi'},tao('h2',{},'Thông báo'),[['nhac','cknhac','Mỗi sáng: điểm ngày, việc nên làm, giờ tốt'],['nhacle','cknhacle','Mùng 1, Rằm: nhắc trước một ngày']].map(([k,id,t])=>tao('label',{class:'gat'},t,tao('input',{type:'checkbox',id,checked:D[k],onchange:e=>{xinCho=k;if(e.target.checked)MAY.xinQuyen();else{D[k]=false;luu();datNhac(true);veHo()}}}))),D.nhac||D.nhacle?tao('label',{class:'o1',style:'margin:10px 0 0'},tao('span',{},'Giờ nhắc (giờ Việt Nam)'),gi):null));
+ if(MAY)g.push(tao('div',{class:'khoi'},tao('h2',{},'Thông báo'),[['nhac','cknhac','Mỗi sáng: điểm ngày, việc nên làm, giờ tốt'],['nhacle','cknhacle','Mùng 1, Rằm: nhắc trước một ngày']].map(([k,id,t])=>tao('label',{class:'gat'},t,tao('input',{type:'checkbox',id,checked:D[k],onchange:e=>{xinCho=k;if(e.target.checked)MAY.xinQuyen();else{D[k]=false;luu();datNhac(true);veCaiDat()}}}))),D.nhac||D.nhacle?tao('label',{class:'o1',style:'margin:10px 0 0'},tao('span',{},'Giờ nhắc (giờ Việt Nam)'),gi):null));
  if(MAY&&MAY.ghimO)g.push(tao('div',{class:'khoi'},tao('h2',{},'Ô lịch ngoài màn hình chính'),tao('p',{style:'margin:0 0 12px'},'Không cần mở app vẫn thấy ngày âm, điểm ngày và giờ tốt.'),tao('button',{class:'nut phu',onclick:()=>{if(!MAY.ghimO())bao('Nhấn giữ chỗ trống trên màn hình chính, chọn Tiện ích, rồi tìm tên app.')}},'Thêm ra màn hình')));
  if(CN.co)g.push(khoiCn());
- $('#ho').replaceChildren(...g)}
+ $('#cd').replaceChildren(...g)}
 
 /* ---- Câu thêm theo hoàn cảnh của chính người dùng ---- */
 function hoanCanhCung(ten){const p=hs();if(!p)return '';const v=p.v;if(ten==='Phu Thê')return laNho(v)?'':ND_HC.cung[ten][v.hn]+' '+ND_HC.khuyenHn[v.hn];if(ten==='Quan Lộc')return (ND_HC.cung[ten][v.viec]+' '+ND_HC.khuyenViec[v.viec]).trim();

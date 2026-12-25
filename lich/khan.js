@@ -56,19 +56,20 @@ function dsDip(){
   gan=toi.map(([k])=>ND_CUNG.D[k]).slice(0,4),kq=tao('div',{}),ve=()=>{const q=khongDau(khanTim.trim());if(q){const q0=khanTim.trim().toLowerCase(),r0=xem.filter(d=>(d.ten+' '+d.dip).toLowerCase().includes(q0)),r=r0.length?r0:xem.filter(d=>khongDau(d.ten+' '+d.dip).includes(q));kq.replaceChildren(tao('div',{class:'khoi'},r.length?tao('div',{class:'ds'},r.map(hang)):tao('p',{style:'margin:0'},'Chưa có dịp này. Có thể viết văn khấn riêng ở dưới.')));return}
    kq.replaceChildren(tao('div',{class:'khoi'},tao('h2',{},'Sắp tới'),tao('div',{class:'ds'},gan.map(hang))),...Object.entries(ND_CUNG.NHOM).map(([k,t])=>{const r=xem.filter(d=>d.nhom===k);return tao('details',{class:'khoi chinh'},tao('summary',{},tao('b',{},t),tao('span',{class:'the'},r.length+' lễ')),tao('div',{class:'ds'},r.map(hang)))}))},
   tim=so('Tìm lễ: cưới, giỗ, giải hạn…',khanTim,40);tim.inputMode='search';tim.oninput=()=>{khanTim=tim.value;ve()};ve();
- const rieng=D.khanrieng||[];
- return [tao('div',{style:'margin-top:14px'},tim),kq,tao('div',{class:'khoi'},tao('h2',{},'Văn khấn của tôi'),rieng.length?tao('div',{class:'ds',style:'margin-bottom:12px'},rieng.map(r=>tao('button',{class:'muc',onclick:()=>moKhan('r-'+r.id)},tao('div',{},tao('b',{},r.ten),tao('span',{class:'nhat'},r.loi.slice(0,46)+(r.loi.length>46?'…':'')))))):tao('p',{class:'nhat',style:'margin:0 0 12px'},'Tự viết lời khấn rồi chọn giọng để nghe đọc.'),tao('button',{class:'nut',onclick:()=>{khanSua={id:'',ten:'',loi:''};khanMuc='r-moi';veKhan();dauTrang();giuLui()}},'Viết văn khấn mới')),
+ return [tao('div',{style:'margin-top:14px'},tim),kq,tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>moKhan('rieng')},'Văn khấn tự viết'),
   ghiChu('Phong tục mỗi vùng, mỗi nhà một khác. Có gì sắm nấy, cốt ở lòng thành.')]}
-const luiKhan=ten=>tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>moKhan('')},'‹'),tao('h1',{},ten));
+/* ---- Danh sách văn khấn tự viết ---- */
+function dsRieng(){const rieng=D.khanrieng||[];return [tao('div',{class:'khoi'},rieng.length?tao('div',{class:'ds',style:'margin-bottom:12px'},rieng.map(r=>tao('button',{class:'muc',onclick:()=>moKhan('r-'+r.id)},tao('div',{},tao('b',{},r.ten),tao('span',{class:'nhat'},r.loi.slice(0,46)+(r.loi.length>46?'…':'')))))):tao('p',{class:'nhat',style:'margin:0 0 12px'},'Tự viết lời khấn rồi chọn giọng để nghe đọc.'),tao('button',{class:'nut',onclick:()=>{khanSua={id:'',ten:'',loi:''};khanMuc='r-moi';veKhan();dauTrang();giuLui()}},'Viết văn khấn mới'))]}
+const luiKhan=(ten,ve='')=>tao('div',{class:'dautrang'},tao('button',{'aria-label':'Quay lại',onclick:()=>moKhan(ve)},'‹'),tao('h1',{},ten));
 
 /* ---- Văn khấn tự viết ---- */
 function trangRieng(){
  const ds=D.khanrieng||(D.khanrieng=[]),r=ds.find(x=>'r-'+x.id===khanMuc);
  if(khanSua){const s=khanSua,ten=so('Ví dụ: Cúng nhà thờ họ',s.ten,60),loi=tao('textarea',{class:'vietkhan',rows:12,maxlength:6000,'aria-label':'Lời văn khấn',placeholder:'Viết lời khấn ở đây. Mỗi câu kết thúc bằng dấu chấm.'}),bl=tao('p',{class:'loi',role:'alert'});loi.value=s.loi;ten.inputMode='text';ten.oninput=()=>s.ten=ten.value;loi.oninput=()=>s.loi=loi.value;
-  return [luiKhan(s.id?'Sửa văn khấn':'Văn khấn mới'),tao('div',{class:'khoi'},tao('label',{class:'o1'},tao('span',{},'Tên bài'),ten),tao('label',{class:'o1'},tao('span',{},'Lời khấn'),loi),bl,tao('button',{class:'nut',onclick:()=>{const l=s.loi.trim();if(!/\p{L}/u.test(l))return bl.textContent='Viết lời khấn trước đã.';const x={id:s.id||Date.now().toString(36),ten:gonChu(s.ten)||'Văn khấn riêng',loi:l},i=ds.findIndex(z=>z.id===x.id);if(i<0)ds.unshift(x);else ds[i]=x;luu();khanSua=null;khanMuc='r-'+x.id;veKhan();dauTrang();bao('Đã lưu văn khấn.')}},'Lưu lại'))]}
- if(!r){khanMuc='';return dsDip()}
+  return [luiKhan(s.id?'Sửa văn khấn':'Văn khấn mới',s.id?'r-'+s.id:'rieng'),tao('div',{class:'khoi'},tao('label',{class:'o1'},tao('span',{},'Tên bài'),ten),tao('label',{class:'o1'},tao('span',{},'Lời khấn'),loi),bl,tao('button',{class:'nut',onclick:()=>{const l=s.loi.trim();if(!/\p{L}/u.test(l))return bl.textContent='Viết lời khấn trước đã.';const x={id:s.id||Date.now().toString(36),ten:gonChu(s.ten)||'Văn khấn riêng',loi:l},i=ds.findIndex(z=>z.id===x.id);if(i<0)ds.unshift(x);else ds[i]=x;luu();khanSua=null;khanMuc='r-'+x.id;veKhan();dauTrang();bao('Đã lưu văn khấn.')}},'Lưu lại'))]}
+ if(!r){khanMuc='rieng';return dsRieng()}
  const cau=r.loi.split(/\n+/).flatMap(p=>tachCau(p)).map(t=>({t,r:1})),bai=veLoiKhan(cau);
- return [luiKhan(r.ten),NGHE.khung(()=>cau,bai),tao('div',{class:'khoi'},nutChu('Lời khấn'),bai,tao('div',{class:'hang',style:'margin-top:14px'},tao('button',{class:'nut phu',onclick:()=>{NGHE.dung();khanSua={...r};veKhan();dauTrang()}},'Sửa'),tao('button',{class:'nut phu xoa',onclick:()=>mo(tao('h1',{},`Xóa "${r.ten}"?`),tao('p',{},'Xóa rồi không lấy lại được.'),tao('button',{class:'nut',onclick:()=>{D.khanrieng=ds.filter(x=>x!==r);luu();dong();moKhan('')}},'Xóa'),tao('button',{class:'nut phu',onclick:dong},'Giữ lại'))},'Xóa')))]}
+ return [luiKhan(r.ten,'rieng'),NGHE.khung(()=>cau,bai),tao('div',{class:'khoi'},nutChu('Lời khấn'),bai,tao('div',{class:'hang',style:'margin-top:14px'},tao('button',{class:'nut phu',onclick:()=>{NGHE.dung();khanSua={...r};veKhan();dauTrang()}},'Sửa'),tao('button',{class:'nut phu xoa',onclick:()=>mo(tao('h1',{},`Xóa "${r.ten}"?`),tao('p',{},'Xóa rồi không lấy lại được.'),tao('button',{class:'nut',onclick:()=>{D.khanrieng=ds.filter(x=>x!==r);luu();dong();moKhan('rieng')}},'Xóa'),tao('button',{class:'nut phu',onclick:dong},'Giữ lại'))},'Xóa')))]}
 function tachCau(p){const o=[];for(let s of p.match(/[^.!?…]+[.!?…]*["”’)]*\s*/g)||[]){s=gonChu(s);if(!/[\p{L}\p{N}]/u.test(s))continue;while(s.length>200){let c=Math.max(s.lastIndexOf(',',190),s.lastIndexOf(';',190));if(c<60)c=s.lastIndexOf(' ',190);if(c<1)c=190;o.push(s.slice(0,c+1).trim());s=s.slice(c+1).trim()}if(s)o.push(s)}return o}
 const veLoiKhan=cau=>tao('div',{class:'bai'+(D.chuto?' to_':'')},cau.map((c,i)=>tao('p',{'data-i':i},c.t)));
 const nutChu=t=>tao('div',{class:'dau2'},tao('h2',{},t),tao('button',{class:'x',onclick:()=>{D.chuto=!D.chuto;luu();document.querySelectorAll('#khan .bai').forEach(b=>b.classList.toggle('to_',D.chuto));giuCuon(()=>{});document.querySelector('#khan .dau2 .x').textContent=D.chuto?'Chữ vừa':'Chữ to'}},D.chuto?'Chữ vừa':'Chữ to'));
@@ -83,7 +84,8 @@ function theSaoHan(){
 
 /* ---- Trang một dịp ---- */
 function veKhan(){
- const g=$('#khan');if(!D.khan)D.khan={ten:'',ho:'',cho:''};
+ const g=$('#khan');if(muc==='khan')capTren();if(!D.khan)D.khan={ten:'',ho:'',cho:''};
+ if(khanMuc==='rieng')return g.replaceChildren(...dsRieng());
  if(khanMuc.startsWith('r-'))return g.replaceChildren(...trangRieng().flat().filter(Boolean));
  const d=ND_CUNG.D[khanMuc];if(!d){khanMuc='';return g.replaceChildren(...dsDip().flat().filter(Boolean))}
  const j=L.bayGio().j,q=D.khan,m=mienNay(),n0=(dipToi().find(x=>x[0]===d.id)||[])[1],sh=d.sao?saoGiaiHan():null,n=khanNgay[d.id]||n0||(sh&&sh.ng)||j,a=L.am(n),hai=d.ai==='hai',ai=hai?khanAi:d.ai==='to'?'to':'than',sao=sh?sh.sao:'';
