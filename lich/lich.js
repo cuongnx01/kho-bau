@@ -1,4 +1,4 @@
-/* Lịch Việt: đổi dương–âm, Can Chi, tiết khí, trực, giờ hoàng đạo. Không cần mạng. */
+/* Lịch Cát Duyên: đổi dương–âm, Can Chi, tiết khí, trực, giờ hoàng đạo. Không cần mạng. */
 const LICH=(()=>{
  const B=typeof module!=='undefined'?require('./bang.js'):{BANG_NAM,TIET_DAU,TIET_PHUT};
  const CAN='Giáp Ất Bính Đinh Mậu Kỷ Canh Tân Nhâm Quý'.split(' '),CHI='Tý Sửu Dần Mão Thìn Tỵ Ngọ Mùi Thân Dậu Tuất Hợi'.split(' ');
