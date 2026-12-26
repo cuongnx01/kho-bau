@@ -105,7 +105,7 @@ function lamSam(){const h=H(),hai=h.huong==='hai',ng=ND_LAM.LOIVOI[h.ai],dl={k:h
 const thieuMang=()=>tao('div',{class:'khoi',style:'text-align:center;margin-top:24px'},tao('h2',{},'Phần này cần có mạng'),tao('p',{},'Bật Wi-Fi hoặc 4G rồi thử lại. Lịch, luận giải, phong thủy, hướng dẫn cúng lễ vẫn dùng được khi không có mạng.'),tao('button',{class:'nut',onclick:()=>veLaiMuc()},'Thử lại'));
 function veLam(){
  const g=$('#lam'),h=H(),V=LA_[lamV];if(muc==='lam')capTren();if(!coMang())return g.replaceChildren(thieuMang());
- g.replaceChildren(...[tao('div',{},tao('div',{class:'dautrang'},h.b?tao('button',{'aria-label':'Quay lại',onclick:luiLam},'‹'):null,tao('h1',{},V.buoc[h.b])),tao('div',{class:'buoc',role:'group','aria-label':`Bước ${h.b+1} trên ${V.buoc.length}`},V.buoc.map((t,i)=>tao('button',{class:i<h.b?'daqua':'','aria-current':i===h.b?'step':null,'aria-label':`Bước ${i+1}: ${t}`,disabled:i>=h.b,onclick:()=>toiLam(i)})))),...BL[lamV][h.b](),h.b===0?ghiChu('Để tham khảo và giải trí. Lời bạn tự viết được gửi tới AI để viết thư trả lời, đừng ghi thông tin riêng tư.'):null].flat().filter(Boolean))}
+ g.replaceChildren(...[tao('div',{},tao('div',{class:'dautrang'},h.b?tao('button',{'aria-label':'Quay lại',onclick:luiLam},'‹'):null,tao('h1',{},V.buoc[h.b])),tao('div',{class:'buoc',role:'group','aria-label':`Bước ${h.b+1} trên ${V.buoc.length}`},V.buoc.map((t,i)=>tao('button',{class:i<h.b?'daqua':'','aria-current':i===h.b?'step':null,'aria-label':`Bước ${i+1}: ${t}`,disabled:i>=h.b,onclick:()=>toiLam(i)})))),...BL[lamV][h.b](),h.b===0?khoiAi():null].flat().filter(Boolean))}
 function vaoLam(v){lamV=v;if(HM[v]&&(HM[v].b===LA_[v].buoc.length-1))delete HM[v];sang('lam')}
 
 /* ---- Ảnh lá thư và bản kiểm điểm ---- */

@@ -1,12 +1,20 @@
 'use strict';
 /* Lời đáp của AI: thư con vật, quẻ sau buổi lễ, thư ngọn đèn, thư sau buổi gõ mõ, lời tuyên phạt.
    AIURL: địa chỉ máy chủ viết thư. Để trống hoặc máy chủ bận thì dùng lời viết sẵn ở dưới, chọn theo điều người dùng viết */
-const AIURL='';
+const AIURL='https://lich-cat-duyen-thu.vercel.app/api/thu';
+/* AI chỉ viết cho người từ 18 tuổi. Có hồ sơ thì theo tuổi trong hồ sơ, chưa có thì phải tự đánh dấu. D.ai=false: người dùng đã tắt */
+const nhoAi=()=>!!hs()&&conNho(hs()),duAi=()=>!nhoAi()&&(hs()?D.ai!==false:D.ai===true);
 const coMang=()=>MAY&&MAY.coMang?MAY.coMang():navigator.onLine!==false;
 const choAi=new Map();window.nhanAi=(k,ma,s)=>{const c=choAi.get(k);if(!c)return;choAi.delete(k);clearTimeout(c.h);ma===200?c.ok(s):c.no(new Error(String(ma)))};
-async function goiAi(b){if(!AIURL)throw new Error('chua');const s=JSON.stringify(b);if(MAY){if(!MAY.hoiAi)throw new Error('cu');return new Promise((ok,no)=>{const k=Date.now().toString(36)+Math.random().toString(36).slice(2,6);choAi.set(k,{ok,no,h:setTimeout(()=>nhanAi(k,0,''),45e3)});MAY.hoiAi(k,AIURL,s)})}
+async function goiAi(b){if(!AIURL||!duAi())throw new Error('chua');const s=JSON.stringify(b);if(MAY){if(!MAY.hoiAi)throw new Error('cu');return new Promise((ok,no)=>{const k=Date.now().toString(36)+Math.random().toString(36).slice(2,6);choAi.set(k,{ok,no,h:setTimeout(()=>nhanAi(k,0,''),45e3)});MAY.hoiAi(k,AIURL,s)})}
  const c=new AbortController(),h=setTimeout(()=>c.abort(),45e3);try{const r=await fetch(AIURL,{method:'POST',headers:{'content-type':'application/json'},body:s,signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(h)}}
-async function hoiAi(b){const r=JSON.parse(await goiAi(b));if(typeof r.loi!=='string'||r.loi.length<20||typeof r.tieu!=='string')throw new Error('sai');const x=t=>String(t||'').replace(/\bbói\b/gi,'luận giải').trim();return {tieu:x(r.tieu).slice(0,80),loi:x(r.loi).slice(0,2400),que:x(r.que).slice(0,60),phat:Array.isArray(r.phat)?r.phat.slice(0,4).map(t=>x(t).slice(0,140)).filter(Boolean):[]}}
+/* Tên thật không rời máy: gửi chữ thay thế, nhận về mới điền tên vào */
+async function hoiAi(b){const r=JSON.parse(await goiAi({...b,lon:true,ten:b.ten?'[TÊN]':'',nguoi:b.nguoi?'[NGƯỜI ẤY]':''}));if(typeof r.loi!=='string'||r.loi.length<20||typeof r.tieu!=='string')throw new Error('sai');const x=t=>String(t||'').replace(/\bbói\b/gi,'luận giải').replace(/\[\s*tên\s*\]/gi,()=>b.ten||'bạn').replace(/\[\s*người ấy\s*\]/gi,()=>b.nguoi||'người ấy').trim();const phat=Array.isArray(r.phat)?r.phat.slice(0,4).map(t=>x(t).slice(0,140)).filter(Boolean):[],trung=t=>phat.some(q=>t.replace(/^[\s\d.)-]+/,'')===q),dong=x(r.loi).split(/\n+/),co=dong.some(trung);
+ /* AI chép lại ba việc vào lời thì bỏ, đã có danh sách riêng */
+ return {tieu:x(r.tieu).slice(0,80),loi:dong.filter(t=>t.trim()&&!trung(t)&&!(co&&/:\s*$/.test(t))).join('\n').slice(0,2400),que:x(r.que).slice(0,60),phat}}
+
+/* Dòng chọn ở bước đầu của các mục làm hộ */
+const khoiAi=()=>nhoAi()?ghiChu('Để tham khảo và giải trí. Thư trả lời được viết sẵn trong app.'):tao('div',{},tao('label',{class:'gat',style:'margin-top:14px'},hs()?'Để AI viết thư trả lời':'Tôi từ 18 tuổi, để AI viết thư trả lời',tao('input',{type:'checkbox',id:'ckai',checked:duAi(),onchange:e=>{D.ai=e.target.checked;luu()}})),ghiChu('Để tham khảo và giải trí. Bật thì lời bạn viết được gửi tới AI của Google hoặc hãng khác, họ có thể dùng để cải thiện sản phẩm. Tên bạn không được gửi. Đừng ghi thông tin riêng tư. Tắt thì dùng thư viết sẵn trong app.'));
 
 /* ---- Lời nặng lòng: có dấu hiệu nguy hiểm thì dừng cuộc vui, đưa chỗ giúp ---- */
 const NGUY=/tự tử|tự sát|tự vẫn|quyên sinh|kết liễu|muốn chết|chết quách|chết đi cho|không muốn sống|chẳng muốn sống|ko muốn sống|k muốn sống|hết muốn sống|sống làm gì nữa|rạch tay|tự làm đau|tự hại|muốn biến mất mãi/i;
