@@ -33,7 +33,7 @@ function buocLe(){
 
 function buocNoi(){
  const hop=ND_HO.hop(CH.le),ds=[...hop,...Object.keys(ND_HO.NOI).filter(k=>!hop.includes(k))],k=so('Ví dụ: Nhà thờ họ Nguyễn',CH.ten,80);k.inputMode='text';k.oninput=()=>CH.ten=k.value;
- return [khoiNguoi(()=>giuCuon(veHoLe),{dang:1}),khoiL('Nơi cúng',tao('div',{class:'noids'},ds.map((n,i)=>tao('button',{'aria-pressed':String(n===CH.noi),onclick:()=>{doiNoi(n);giuCuon(veHoLe)}},HV.dom(CANHLE.ve({noi:n,dem:CH.dem,gon:1,do:['huong','nen','hoa','qua'],nhan:ND_HO.NOI[n][0]})),tao('span',{},ND_HO.NOI[n][0]),i<hop.length?tao('small',{},'Hợp lễ này'):null)))),
+ return [khoiNguoi(()=>giuCuon(veHoLe),{dang:1,ten:'Người cúng hộ'}),khoiL('Nơi cúng',tao('div',{class:'noids'},ds.map((n,i)=>tao('button',{'aria-pressed':String(n===CH.noi),onclick:()=>{doiNoi(n);giuCuon(veHoLe)}},HV.dom(CANHLE.ve({noi:n,dem:CH.dem,gon:1,do:['huong','nen','hoa','qua'],nhan:ND_HO.NOI[n][0]})),tao('span',{},ND_HO.NOI[n][0]),i<hop.length?tao('small',{},'Hợp lễ này'):null)))),
   tao('div',{class:'khoi'},tao('h2',{},'Trời lúc làm lễ'),chonMot([['ngay','Ban ngày'],['dem','Ban đêm']],CH.dem?'dem':'ngay',v=>{CH.dem=v==='dem';giuCuon(veHoLe)},'nhom')),
   tao('div',{class:'khoi'},tao('label',{class:'o1',style:'margin:0'},tao('span',{},'Tên nơi khác, nếu muốn đọc đúng tên'),k),tao('p',{class:'nhat',style:'margin:8px 0 0'},'Để trống thì đọc theo nơi đã chọn ở trên.')),nutTiep('Tiếp: sắm lễ')]}
 
@@ -57,20 +57,22 @@ function buocBai(){
 
 /* ---- Làm lễ ---- */
 let henLe=0;
-function thoiLe(){clearTimeout(henLe);henLe=0;NGHE.dung();CH.pha=''}
+function thoiLe(){clearTimeout(henLe);henLe=0;QUAY.huy();NGHE.dung();CH.pha=''}
 const coVang=()=>['vang','thoivang','quanao','ngua','nhagiay','mu'].some(k=>CH.do.has(k))&&!laChay();
 const LOIPHA={'':'Lễ đã bày xong, chờ thắp hương.',bay:'Đang bày lễ lên bàn…',thap:'Đang thắp đèn, thắp hương…',vai:'Nâng tay, cúi đầu, vái ba vái…',doc:'Đang đọc văn khấn',ta:'Khấn xong, vái tạ ba vái…',hoa:'Đang hóa vàng…',xong:'Lễ đã xong.'};
 function buocLam(){
  const d=dHo(),cau=cauHo(),n=(ND_NGUOI.xem(d.id).hang[0]||[])[1]||'dung',quy=(D.dangle||n)==='quy',canh=tao('div',{class:'lecanh','data-pha':CH.pha},canhHo({nguoi:n,dot:coVang()})),loi=tao('p',{class:'loile','aria-live':'polite'},LOIPHA['']),duoi=tao('div',{}),nghe=NGHE.khung(cauHo,null,{gon:true,khi:(e,s)=>{if(CH.pha!=='doc')return;if(e==='cau')loi.textContent=cau[s]?cau[s].t:'';if(e==='xong')sangPha('ta')}});
+ let video=null;
  const tiep={bay:['thap',1800],thap:['vai',2600],vai:['doc',quy?7600:4400],ta:[coVang()?'hoa':'xong',quy?7600:4400],hoa:['xong',5200]};
- function sangPha(p){clearTimeout(henLe);CH.pha=p;if(!canh.isConnected)return;canh.dataset.pha=p;loi.textContent=LOIPHA[p];veDuoi();
-  if(p==='doc'){if(NGHE.docDuoc())NGHE.bat();else loi.textContent='Bài này cần bộ đọc. Tải ở khung dưới rồi bấm nút đọc.'}else if(tiep[p])henLe=setTimeout(()=>sangPha(tiep[p][0]),tiep[p][1]);
+ function sangPha(p){clearTimeout(henLe);CH.pha=p;if(!canh.isConnected)return;canh.dataset.pha=p;loi.textContent=LOIPHA[p];if(p==='xong')video=QUAY.dung([`${d.ten} đã xong`,gonChu(D.khan.ten)?'Gia chủ: '+gonChu(D.khan.ten):'Cầu cho cả nhà bình an']);veDuoi();
+  if(p==='doc'){if(NGHE.docDuoc())NGHE.bat();else chayChu(0)}else if(tiep[p])henLe=setTimeout(()=>sangPha(tiep[p][0]),tiep[p][1]);
   if(p==='xong'){D.daho=[{le:d.id,noi:CH.noi,ten:gonChu(CH.ten),dem:CH.dem?1:0,do:[...CH.do],tt:[...CH.tt],j:L.bayGio().j},...(D.daho||[])].slice(0,20);luu()}}
+ const chayChu=k=>{if(CH.pha!=='doc'||!canh.isConnected||NGHE.dangDoc())return;if(k>=cau.length)return sangPha('ta');loi.textContent=cau[k].t;henLe=setTimeout(()=>chayChu(k+1),Math.max(1700,cau[k].t.length*62))};
  const anh=()=>moAnh({le:1,ten:d.ten,noi:tenNoi(),gc:gonChu(D.khan.ten),j:ngayHo(),canh:CANHLE.ve({noi:CH.noi,dem:CH.dem,do:[...CH.do],tt:[...CH.tt],nen_:saoHo()?ND_CUNG.SAO[saoHo()][2]:9,nguoi:n})},'cung-ho-'+tepTen(d.ten),`Bàn lễ ${d.ten}`);
  function veDuoi(){const p=CH.pha,o=[];nghe.hidden=p!=='doc';
-  if(!p)o.push(tao('button',{class:'nut',onclick:()=>{NGHE.mo();dauTrang();sangPha('bay')}},'Bắt đầu làm lễ'),tao('button',{class:'nut phu',style:'margin-top:9px',onclick:anh},'Lưu ảnh bàn lễ'));
+  if(!p)o.push(tao('button',{class:'nut',onclick:()=>{QUAY.bat({ten:d.ten,canh,lay:()=>loi.textContent});NGHE.mo();dauTrang();sangPha('bay')}},'Bắt đầu làm lễ'),tao('button',{class:'nut phu',style:'margin-top:9px',onclick:anh},'Lưu ảnh bàn lễ'));
   else if(p==='doc')o.push(tao('div',{class:'hang',style:'margin-top:12px'},tao('button',{class:'nut phu',onclick:()=>{thoiLe();veHoLe()}},'Dừng lễ'),tao('button',{class:'nut phu',onclick:()=>{CH.pha='';NGHE.dung();sangPha('ta')}},'Bỏ qua, vái tạ')));
-  else if(p==='xong')o.push(tao('div',{class:'khoi noi'},tao('h2',{},'Đã cúng hộ xong'),tao('p',{style:'margin:0'},`${d.ten}, ${tenNoi()}.`+(gonChu(D.khan.ten)?` Gia chủ: ${gonChu(D.khan.ten)}.`:'')+' Cầu cho cả nhà bình an.')),tao('button',{class:'nut',style:'margin-top:14px',onclick:anh},'Lưu ảnh, gửi người nhà'),tao('div',{class:'hang',style:'margin-top:9px'},tao('button',{class:'nut phu',onclick:()=>{thoiLe();veHoLe();dauTrang()}},'Làm lại lễ này'),tao('button',{class:'nut phu',onclick:()=>toiBuoc(0)},'Cúng lễ khác')));
+  else if(p==='xong')o.push(tao('div',{class:'khoi noi'},tao('h2',{},'Đã cúng hộ xong'),tao('p',{style:'margin:0'},`${d.ten}, ${tenNoi()}.`+(gonChu(D.khan.ten)?` Gia chủ: ${gonChu(D.khan.ten)}.`:'')+' Cầu cho cả nhà bình an.')),tao('div',{style:'margin-top:14px'},cumChia({anh,video,ten:'cung-ho-'+tepTen(d.ten),loi:`Cúng ${d.ten} #LichCatDuyen`,link:()=>taoLink('l',{v:'cungho',le:CH.le,noi:CH.noi,ten:gonChu(D.khan.ten),dem:CH.dem?1:0,do:[...CH.do],tt:[...CH.tt],t:cau.map(x=>x.t).join(' ').slice(0,500)})})),tao('div',{class:'hang',style:'margin-top:9px'},tao('button',{class:'nut phu',onclick:()=>{thoiLe();veHoLe();dauTrang()}},'Làm lại lễ này'),tao('button',{class:'nut phu',onclick:()=>toiBuoc(0)},'Cúng lễ khác')));
   duoi.replaceChildren(...o)}
  veDuoi();return [canh,loi,nghe,duoi]}
 

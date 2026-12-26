@@ -19,7 +19,7 @@ const HV=(()=>{
  /* con giáp, cung hoàng đạo, hình mục: ảnh 3D trong anh/bieu */
  let demB=0;const tron=(nen,ten,n)=>{const u='b'+(++demB);return boc(`<defs><radialGradient id="${u}" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".13"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="${nen}"/><circle cx="50" cy="50" r="50" fill="url(#${u})"/>${A3.im('bieu/'+ten,9,8,82)}`,n)};
  const giap=(i,n)=>tron(NENG[i],'giap'+i,n),cung=(i,n)=>tron(['#f7b9a8','#e6cf9c','#b7d3ea','#a9ddd6'][i%4],'cung'+i,n);
- const KHAC={cungho:'bieu/m_tho',laban:'bieu/m_ban',le:'le/denlong',samhoi:'vat/meo',phongsinh:'con/chepdo',thaden:'den/hoasen_hong',gomo:'vat/mo'};
+ const KHAC={cungho:'bieu/m_tho',laban:'bieu/m_ban',le:'le/denlong',samhoi:'vat/meo',phongsinh:'con/chepdo',thaden:'den/hoasen_hong',gomo:'vat/mo',hailoc:'tt/dao',thieptet:'le/denlong',xongdat:'tt/mai',ketban:'bieu/m_doi',ketduyen:'bieu/m_hop',caynha:'bieu/m_cay'};
  const muc=(k,n)=>boc(A3.im(KHAC[k]||'bieu/m_'+k,3,3,94),n);
  return {canh,dai,giap,cung,muc,sen,may,MAUNT,dom:s=>{const t=document.createElement('template');t.innerHTML=s;return t.content.firstChild}}})();
 if(typeof module!=='undefined')module.exports=HV;

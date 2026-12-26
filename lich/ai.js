@@ -15,7 +15,7 @@ async function hoiAi(b){const r=JSON.parse(await goiAi({...b,lon:true,ten:b.ten?
 
 /* Một dòng ở bước đầu các mục làm hộ: có nhận thư trả lời không. Trang Cài đặt, phần Về thư trả lời, nói rõ ai viết thư và lời gửi đi đâu */
 const nhanThu=()=>nhoAi()?D.thutl!==false:D.ai!==false;
-const khoiAi=()=>{const nho=nhoAi(),chon=nho?D.thutl!==false:hs()?D.ai!==false:D.ai,dat=v=>{if(nho)D.thutl=v;else D.ai=v;luu();giuCuon(veLam)};return tao('div',{class:'khoi nhanthu'},tao('b',{},'Nhận thư trả lời'),tao('div',{class:'hang',role:'group','aria-label':'Nhận thư trả lời'},[[true,'Nhận'],[false,'Không nhận']].map(([v,t])=>tao('button',{class:'nut'+(chon===v?'':' phu'),'aria-pressed':String(chon===v),onclick:()=>dat(v)},t))),nho?null:tao('p',{class:'nhat'},'Lời bạn viết sẽ được gửi qua mạng để viết thư.'+(hs()?'':' Dành cho người từ 18 tuổi.')))};
+const khoiAi=()=>{const nho=nhoAi(),chon=nho?D.thutl!==false:hs()?D.ai!==false:D.ai,dat=v=>{if(nho)D.thutl=v;else D.ai=v;luu();giuCuon(veLam)};return tao('div',{class:'khoi nhanthu'},tao('label',{class:'gat'},tao('b',{},'Nhận thư trả lời'),tao('input',{type:'checkbox',role:'switch',checked:!!chon,onchange:e=>dat(e.target.checked)})),nho?null:tao('p',{class:'nhat'},'Lời bạn viết sẽ được gửi qua mạng để viết thư.'+(hs()?'':' Dành cho người từ 18 tuổi.')))};
 
 /* ---- Lời nặng lòng: có dấu hiệu nguy hiểm thì dừng cuộc vui, đưa chỗ giúp ---- */
 const NGUY=/tự tử|tự sát|tự vẫn|quyên sinh|kết liễu|muốn chết|chết quách|chết đi cho|không muốn sống|chẳng muốn sống|ko muốn sống|k muốn sống|hết muốn sống|sống làm gì nữa|rạch tay|tự làm đau|tự hại|muốn biến mất mãi/i;

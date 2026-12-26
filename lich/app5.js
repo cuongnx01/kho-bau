@@ -3,7 +3,7 @@
 const laToi=()=>document.documentElement.dataset.nen==='toi';
 const maySang=matchMedia('(prefers-color-scheme:dark)');
 function datNen(){const k=D.nen||'sang',t=k==='toi'||(k==='may'&&maySang.matches);document.documentElement.dataset.nen=t?'toi':'sang';if(MAY&&MAY.datNen)MAY.datNen(t);document.querySelectorAll('.dt2').forEach(e=>{const c=e.querySelector('.dtn');if(c)c.remove();e.prepend(nenDai())})}
-const veLaiMuc=()=>{const y=$('main').scrollTop;({nay:()=>veNay(),thang:veThang,khan:veKhan,cungho:veHoLe,lam:veLam,cay:veCay,hopthu:veHopThu,luan:veLuan,ngay:veNgay,ban:vePt,ho:veHo})[muc]();$('main').scrollTop=y};
+const veLaiMuc=()=>{const y=$('main').scrollTop;({nay:()=>veNay(),thang:veThang,khan:veKhan,cungho:veHoLe,lam:veLam,cay:veCay,xem:veXem,tet:veTet,kb:veKb,hopthu:veHopThu,luan:veLuan,ngay:veNgay,ban:vePt,ho:veHo})[muc]();$('main').scrollTop=y};
 const tranh=(h,co=64)=>HV.dom(HV.muc(h,co));
 /* Dải tranh đầu trang: tên mục, nút quay lại, hình */
 const chiCua=p=>L.chiNam(namAm(p));

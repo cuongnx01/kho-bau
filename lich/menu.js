@@ -4,23 +4,25 @@ const N_=s=>`<svg class="net" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`
 const MENU=[['Lịch',[['nay','Hôm nay','nay'],['thang','Lịch tháng','thang'],['doi','Đổi âm dương','doi'],['le','Ngày lễ','le'],['ngay','Chọn ngày tốt','ngay']]],
  ['Cúng lễ',[['khan','Hướng dẫn cúng lễ','khan','Cúng lễ'],['cungho','Cúng hộ','cungho']]],
  ['Làm hộ',[['samhoi','Sám hối hộ','samhoi','Sám hối hộ'],['phongsinh','Phóng sinh hộ','phongsinh'],['lechua','Đi lễ chùa hộ','chua'],['thaden','Thả đèn hộ','thaden'],['gomo','Gõ mõ, tụng kinh hộ','gomo','Gõ mõ hộ'],['cay','Cây phúc','cay'],['hopthu','Hộp thư','thu']]],
+ ...([['Kết Bạn - Kết Duyên',[['ketban','Kết bạn','ketban'],['ketduyen','Kết duyên','ketduyen'],['caynha','Cây gia đình','caynha']]]]),
+ ['Tết',[['hailoc','Hái lộc đầu xuân','hailoc','Hái lộc'],['thieptet','Thiệp chúc Tết','thieptet'],['xongdat','Tuổi xông đất','xongdat']]],
  ['Luận giải',[['tv','Tử vi','tv'],['hd','Cung hoàng đạo','hd'],['hop','Hợp nhau','hop'],['nam','Vận năm','nam'],['bai','Lá bài hôm nay','bai']]],
  ['Phong thủy',[['ban','Hướng nhà cửa','nha'],['mo','Hướng mộ','mo'],['laban','La bàn','laban']]],
  ['Của tôi',[['ho','Hồ sơ','ho'],['caidat','Cài đặt','caidat']]]];
 const MUCM=Object.fromEntries(MENU.flatMap(x=>x[1]).map(x=>[x[0],x]));
 /* màn đang mở ứng với ô nào */
-const oNay=()=>muc==='lam'?lamV:muc==='luan'?lgMuc:muc==='ban'?(ptLoai==='mo'?'mo':'ban'):muc;
+const oNay=()=>muc==='lam'?lamV:muc==='tet'?tetV:muc==='kb'?kbV:muc==='luan'?lgMuc:muc==='ban'?(ptLoai==='mo'?'mo':'ban'):muc;
 let tenRieng='';
-function capTren(){const k=oNay();$('#tenmuc').textContent=(muc==='ho'&&tenRieng)||MUCM[k][3]||MUCM[k][1]+(k==='nam'?' '+namVan():'');$('#venay').hidden=muc==='nay'&&J===L.bayGio().j;if(moM)veBang()}
+function capTren(){const k=oNay();$('#tenmuc').textContent=muc==='xem'?TENAPP():(muc==='ho'&&tenRieng)||MUCM[k][3]||MUCM[k][1]+(k==='nam'?' '+namVan():'');$('#venay').hidden=muc==='nay'&&J===L.bayGio().j;if(moM)veBang()}
 /* Mỗi mục là một màn riêng */
 function vaoMuc(k){dongMenu();NGHE.dung();const toi=()=>hs()?{p:{...hs(),toi:true}}:{};
  if(k==='nay')J=L.bayGio().j;else if(k==='thang')TH=L.duong(J);else if(k==='ngay')AI.ngay=toi();
- else if(k==='khan'){khanMuc='';khanSua=null;khanTim='';return sang('khan')}else if(LA_[k])return vaoLam(k);else if(k==='hopthu'){thuMo='';return sang('hopthu')}else if(k==='cungho'){CH.b=0;CH.sua=null;return sang('cungho')}
+ else if(k==='khan'){khanMuc='';khanSua=null;khanTim='';return sang('khan')}else if(LA_[k])return vaoLam(k);else if(TET_[k])return vaoTet(k);else if(KB_[k])return vaoKb(k);else if(k==='hopthu'){thuMo='';return sang('hopthu')}else if(k==='cungho'){CH.b=0;CH.sua=null;return sang('cungho')}
  else if(MUCLUAN.some(m=>m[0]===k)){hopB=null;lgY=0;lgT=0;return vaoLuan(k)}
  else if(k==='ban'||k==='mo'){AI.ban=toi();ptO='';if(k==='mo')ptLoai='mo';else if(ptLoai==='mo')ptLoai='nha';return sang('ban')}
  sang(k)}
 let moM=false;
-function veBang(){const k=oNay();$('#bang').replaceChildren(...MENU.map(([t,ds])=>tao('div',{role:'group','aria-label':t},tao('h2',{},t),tao('div',{class:'luoim'},ds.map(([id,ten,h])=>tao('button',{'data-t':id,'aria-current':id===k?'page':null,onclick:()=>vaoMuc(id)},tao('i',{},h.startsWith('<')?HV.dom(h):tranh(h,44)),tao('span',{},id==='nam'?ten+' '+namVan():ten),id==='hopthu'&&thuMoi()?tao('em',{class:'sothu'},String(thuMoi())):null))))))}
+function veBang(){const k=oNay();$('#bang').replaceChildren(...MENU.map(([t,ds])=>tao('div',{role:'group','aria-label':t},tao('h2',{},t),tao('div',{class:'luoim'},ds.map(([id,ten,h])=>tao('button',{'data-t':id,'aria-current':id===k?'page':null,onclick:()=>vaoMuc(id)},tao('i',{},h.startsWith('<')?HV.dom(h):tranh(h,44)),tao('span',{},id==='nam'?ten+' '+namVan():ten),id==='hopthu'&&thuMoi()?tao('em',{class:'sothu'},String(thuMoi())):id==='ketban'&&soB()?tao('em',{class:'sothu'},String(soB())):null))))))}
 function moMenu(){if(moM)return dongMenu();moM=true;veBang();$('#nenbang').hidden=$('#bang').hidden=false;$('#bang').scrollTop=0;$('#nutmenu').setAttribute('aria-expanded','true');$('#nutmenu').setAttribute('aria-label','Đóng danh mục');giuLui()}
 function dongMenu(){if(!moM)return;moM=false;$('#nenbang').hidden=$('#bang').hidden=true;$('#nutmenu').setAttribute('aria-expanded','false');$('#nutmenu').setAttribute('aria-label','Mở danh mục')}
 function khoiMenu(){$('#nutmenu').onclick=moMenu;$('#nenbang').onclick=dongMenu;$('#venay').onclick=()=>vaoMuc('nay');
