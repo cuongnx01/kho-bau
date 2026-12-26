@@ -29,12 +29,13 @@ const nutTiep=(t,f)=>tao('div',{class:'tiep'},tao('button',{class:'nut',onclick:
 
 function buocLe(){
  const cu=D.daho||[];return [...dsDip(id=>{chonLe(id);toiBuoc(1)},[cu.length?tao('details',{class:'khoi chinh'},tao('summary',{},tao('b',{},'Đã cúng hộ'),tao('span',{class:'the'},cu.length+' lần')),tao('div',{class:'ds'},cu.map(x=>ND_CUNG.D[x.le]&&tao('button',{class:'muc',onclick:()=>{chonLe(x.le);Object.assign(CH,{noi:ND_HO.NOI[x.noi]?x.noi:CH.noi,ten:x.ten||'',dem:!!x.dem,do:new Set(x.do.filter(k=>DOLE.M[k])),tt:new Set(x.tt.filter(k=>DOLE.TT[k])),tuSam:true,tuTri:true});toiBuoc(2)}},tao('div',{},tao('b',{},ND_CUNG.D[x.le].ten),tao('span',{class:'nhat'},`${ngayChu(L.duong(x.j))}, ${x.ten||ND_HO.NOI[x.noi]?.[0]||''}`)))))):null,
-  ghiChu('Cúng hộ làm lễ bằng hình vẽ và giọng đọc ngay trong app, để tham khảo và giải trí. Đồ lễ không mất tiền.')])]}
+  ghiChu('Cúng hộ làm lễ bằng hình 3D và giọng đọc ngay trong app, để tham khảo và giải trí. Đồ lễ không mất tiền.')])]}
 
 function buocNoi(){
  const hop=ND_HO.hop(CH.le),ds=[...hop,...Object.keys(ND_HO.NOI).filter(k=>!hop.includes(k))],k=so('Ví dụ: Nhà thờ họ Nguyễn',CH.ten,80);k.inputMode='text';k.oninput=()=>CH.ten=k.value;
  return [tao('div',{class:'khoi'},tao('div',{class:'noids'},ds.map((n,i)=>tao('button',{'aria-pressed':String(n===CH.noi),onclick:()=>{doiNoi(n);giuCuon(veHoLe)}},HV.dom(CANHLE.ve({noi:n,dem:CH.dem,gon:1,do:['huong','nen','hoa','qua'],nhan:ND_HO.NOI[n][0]})),tao('span',{},ND_HO.NOI[n][0]),i<hop.length?tao('small',{},'Hợp lễ này'):null)))),
   tao('div',{class:'khoi'},tao('h2',{},'Trời lúc làm lễ'),chonMot([['ngay','Ban ngày'],['dem','Ban đêm']],CH.dem?'dem':'ngay',v=>{CH.dem=v==='dem';giuCuon(veHoLe)},'nhom')),
+  khoiNguoi(()=>giuCuon(veHoLe)),
   tao('div',{class:'khoi'},tao('label',{class:'o1',style:'margin:0'},tao('span',{},'Tên nơi khác, nếu muốn đọc đúng tên'),k),tao('p',{class:'nhat',style:'margin:8px 0 0'},'Để trống thì đọc theo nơi đã chọn ở trên.')),nutTiep('Tiếp: sắm lễ')]}
 
 function buocSam(){
@@ -83,7 +84,7 @@ function veHoLe(){
 async function veAnhLe(o,vuong){
  try{await Promise.all(['400 40px BV','600 40px BV','800 40px BV'].map(x=>document.fonts.load(x,'Ăắ12')))}catch(e){/* dùng chữ của máy */}
  const W=1080,H=vuong?1080:1920,S=vuong?756:1380,M=MAUANH(),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle=M.nen;g.fillRect(0,0,W,H);
- await new Promise(ok=>{const i=new Image();i.onload=()=>{g.drawImage(i,0,0,W,S);ok()};i.onerror=()=>ok();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(o.canh.replace(/^<svg [^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${S}" viewBox="${vuong?o.cat||'0 84 360 252':'0 0 360 460'}">`))});
+ const canh_=await A3.nhung(o.canh);await new Promise(ok=>{const i=new Image();i.onload=()=>{g.drawImage(i,0,0,W,S);ok()};i.onerror=()=>ok();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(canh_.replace(/^<svg [^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${S}" viewBox="${vuong?o.cat||'0 84 360 252':'0 0 360 460'}">`))});
  g.fillStyle=M.vien;g.fillRect(0,S,W,8);g.textAlign='center';const chu=(t,y,co,dam,m)=>{g.font=`${dam} ${co}px BV,system-ui,sans-serif`;while(g.measureText(t).width>W-110&&co>24){co-=2;g.font=`${dam} ${co}px BV,system-ui,sans-serif`}g.fillStyle=m;g.fillText(t,W/2,y)},k=vuong?.72:1,dt=L.duong(o.j),a=L.am(o.j);
  chu(o.ten,S+118*k,76*k,800,M.nhan);chu(o.noi,S+190*k,46*k,600,M.chu);chu(`${ngayChu(dt)}, ${a.d}/${a.m}${a.nhuan?' nhuận':''} âm lịch`,S+252*k,40*k,400,M.chu);if(o.gc)chu('Gia chủ: '+o.gc,S+314*k,42*k,600,M.chu);
  chu(TENAPP(),H-(vuong?26:86),(vuong?34:54),800,M.nhan);if(!vuong)chu('Để tham khảo và giải trí',H-40,28,400,M.nhat);return c.toDataURL('image/png')}
