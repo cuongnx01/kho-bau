@@ -53,7 +53,7 @@ trahoi:{ten:'Trả lời họ hàng hộ',vai:'',kieu:[['ngoan','Ngoan ngoãn'],
 giaothua:{ten:'Đón giao thừa hộ',vai:'Người đón giao thừa hộ',kieu:[['bung','Tưng bừng'],['lang','Lắng lại']],c:{
  dot:[['Những điều này, xin để lại năm cũ.'],['Lửa ơi, cháy hộ chuyện buồn, chừa lại bài học nhé.'],['Cảm ơn năm cũ, cả ngày vui lẫn ngày khó.']],
  uoc:[['Điều ước của bạn đang nở giữa trời kìa!'],['Năm mới tới rồi, mong điều này ở lại bên bạn.']],
- dem:[['Mười, chín, tám, bảy, sáu, năm, bốn, ba, hai, một!']],
+ dem:[['Mười, chín, tám, bảy, sáu, năm, bốn, ba, hai, một!']],so:['Mười!','Chín!','Tám!','Bảy!','Sáu!','Năm!','Bốn!','Ba!','Hai!','Một!'],
  bung:[['Còn mấy giây nữa thôi, mọi người đứng sát vào nào!','Chúc mừng năm mới! Pháo hoa rực trời rồi!','Tạm biệt chuyện cũ, xin chào vận may, ai buồn thì buồn nốt ba giây thôi nhé.'],['Tay cầm trà, mắt nhìn trời, tim đập thình thịch!','Năm mới tới rồi! Khỏe, vui, giàu, đủ cả!','Ôm người bên cạnh một cái đi, không có ai thì ôm gối cũng được.']],
  lang:[['Năm cũ sắp khép lại, cảm ơn vì mình đã đi qua.','Pháo hoa đã nở, năm mới bắt đầu.','Mong người thương được bình an, mong mình đủ mạnh mẽ và đủ dịu dàng.'],['Có những điều chưa làm được, thôi để năm mới làm tiếp.','Giao thừa rồi, thở ra một hơi thật nhẹ.','Cảm ơn những người còn ở bên, nhớ cả những người đã xa.']]}},
 doino:{ten:'Đòi nợ hộ',vai:'',kieu:[['ngot','Ngọt ngào'],['meo','Đại ca Dê'],['tho','Văn thơ']],c:{
