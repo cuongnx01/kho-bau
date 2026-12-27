@@ -73,14 +73,14 @@ const vachQue=q=>{const w=q.ten.split(' ');return w[0]==='Thuần'?VACH8[w[1]]+V
 const docQue=q=>`Quẻ ${q.ten}. ${q.tho[0]}, ${q.tho[1].charAt(0).toLowerCase()+q.tho[1].slice(1)}.`;
 /* luận sẵn theo điều hỏi, dùng khi không có mạng */
 const LUANQ={
- an:['Hỏi về bình an, quẻ nhắc nhìn vào nếp sống hằng ngày trước.','Giữ giờ ăn giờ ngủ, đi lại cẩn thận, vậy là đã giữ được phần lớn chữ an.'],
- viec:['Hỏi về công việc, quẻ nói tới cách làm nhiều hơn là chỗ làm.','Tuần này chọn một việc quan trọng nhất, làm cho xong rồi hãy tính việc khác.'],
- tien:['Hỏi về tiền bạc, quẻ khuyên tính cho rõ trước khi xuống tay.','Ghi lại tiền vào tiền ra trong một tháng, con số sẽ trả lời giúp bạn nhiều điều.'],
- tinh:['Hỏi về tình duyên, quẻ nói về sự thật lòng và đúng lúc.','Thương ai thì nói bằng việc làm trước, bằng lời sau.'],
- nha:['Hỏi về chuyện nhà, quẻ nhắc bớt một câu nặng, thêm một câu hỏi han.','Một bữa cơm đủ người hôm nay có khi gỡ được chuyện cả tháng.'],
- khoe:['Hỏi về sức khỏe, quẻ nhắc thương lấy thân mình.','Người có gì khác thường thì đi khám sớm, đừng chờ quẻ trả lời thay bác sĩ.'],
- thi:['Hỏi về học hành thi cử, quẻ nói phần chắc nằm ở phần đã ôn.','Tối nay học một phần nhỏ thật kỹ, rồi ngủ đủ giấc.'],
- xa:['Hỏi về chuyện đi xa, quẻ khuyên chuẩn bị kỹ thì đi nhẹ.','Báo cho người nhà biết lịch trình, giấy tờ để một chỗ.'],
- dat:['Hỏi về nhà đất, quẻ nhắc xem tận nơi, đọc tận chữ.','Giấy tờ chưa rõ thì chưa đặt cọc, nhờ người hiểu việc xem giúp.'],
- khac:['Điều bạn hỏi là chuyện riêng, quẻ chỉ như tấm gương để soi lại.','Đọc lại câu thơ một lượt, chữ nào làm bạn dừng lại thì nghĩ thêm ở chữ ấy.']};
+ an:['Quẻ này cười hiền: năm nay bình an gõ cửa, nhớ ra mở kẻo nó sang nhà hàng xóm.','ăn ngủ đúng giờ, cười nhiều hơn hôm qua một cái','ôm việc thiên hạ về lo hộ rồi mất ngủ thay họ'],
+ viec:['Quẻ nói đường công danh đang bật đèn xanh, chỉ chờ bạn thôi ngủ gật ở vạch dừng.','chọn một việc quan trọng nhất, làm xong rồi hãy khoe','nhận mười việc một lúc rồi xin lỗi cả mười người'],
+ tien:['Quẻ thấy tiền đang trên đường tới, hơi kẹt xe một chút nhưng có tới.','ghi lại tiền vào tiền ra, để biết ví thủng ở chỗ nào','chốt đơn lúc nửa đêm và tin lời hứa lãi cao'],
+ tinh:['Quẻ báo duyên đang lấp ló ngoài cửa, tóc tai gọn gàng vào là vừa.','chủ động nhắn trước một câu tử tế, kèm một cái hẹn cụ thể','đoán ý nhau cả tuần rồi giận vì đoán sai'],
+ nha:['Quẻ thấy bếp nhà bạn sắp thơm, tiếng cười sắp to hơn tiếng tivi.','rủ cả nhà ăn một bữa không điện thoại','thắng một cuộc cãi nhau mà thua cả bữa cơm'],
+ khoe:['Quẻ khen bạn còn khỏe lắm, chỉ có cái ghế với cái điện thoại là đang giữ chân bạn.','đi bộ mỗi ngày, ngủ sớm, thấy khác thường thì đi khám ngay','tự làm bác sĩ bằng ba bài trên mạng'],
+ thi:['Quẻ thấy bút của bạn đang có lửa, giám thị nhớ mang quạt.','ôn kỹ phần chắc điểm trước, ngủ đủ trước ngày thi','học tủ một chương rồi thắp hương cho chín chương còn lại'],
+ xa:['Quẻ nói đường xa rộng mở, vali thì nên hẹp lại.','chốt lịch sớm, giấy tờ để một túi, báo người nhà','tới sân bay mới nhớ ra hộ chiếu ở nhà'],
+ dat:['Quẻ thấy mảnh đất cũng đang ngóng chủ, nhưng nó ưa người đọc kỹ giấy tờ.','xem tận nơi hai lần, một lần nắng, một lần mưa','đặt cọc vì người bán nói còn đúng một căn'],
+ khac:['Điều bạn hỏi quẻ nghe rồi, quẻ gật đầu và còn nháy mắt.','bước một bước nhỏ ngay hôm nay, bước sau tự hiện ra','hỏi thêm mười người cho tới khi có người nói đúng ý mình']};
 if(typeof module!=='undefined')module.exports={QUE64,cau:()=>QUE64.map(docQue)};

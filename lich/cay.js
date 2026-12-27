@@ -1,44 +1,52 @@
 'use strict';
 /* Cây phúc. Mỗi việc lành một lá lộc.
-   Nước: mở app được 1 gáo, mỗi việc lành thêm 1 gáo, nhiều nhất 3 gáo một ngày. Một gáo là đủ giữ lá, tưới đủ 3 gáo thì cây nở hoa.
+   Mỗi ngày 1 gáo nước. Mỗi việc lành 1 lá; phóng sinh, thả đèn thì thả bao nhiêu được bấy nhiêu lá, nhiều nhất 108 lá một ngày.
+   Cứ 10 lá cây cao thêm và mọc thêm cành, 100 lá nở 1 hoa, 10 hoa kết 1 quả. Hoa, quả đã có thì không mất.
    Ngày nào không tưới thì rụng 1 lá. Hết lá mà 3 ngày liền không tưới thì cây chết, phải trồng cây mới, cây mới chưa có lá */
-const homNay=()=>L.bayGio().j,GAO=3,TRUI=3;
-const TENLA={samhoi:'Sám hối',phongsinh:'Phóng sinh',chua:'Đi lễ chùa',thaden:'Thả đèn',gomo:'Gõ mõ'};
-const cayMoi=(j,lan,la)=>({tu:j,tuoi:j-1,xet:j-1,trui:0,la:la||[],lan,cho:[]});
+const homNay=()=>L.bayGio().j,LAMAX=108,TRUI=3;
+const TENLA={samhoi:'Sám hối',phongsinh:'Phóng sinh',chua:'Đi lễ chùa',thaden:'Thả đèn',gomo:'Gõ mõ',cungho:'Cúng hộ'};
+/* la: các lá mới nhất để vẽ (600 lá), n: tổng số lá, dem: từng loại, hoaN: số hoa đã nở */
+const GIULA=600,cayMoi=(j,lan,la)=>datSo({tu:j,tuoi:j-1,xet:j-1,trui:0,la:la||[],lan,cho:[]});
+function datSo(c){if(c.n===undefined){c.n=c.la.length;c.dem={};c.la.forEach(v=>c.dem[v]=(c.dem[v]||0)+1);c.hoaN=Math.floor(c.n/100)}return c}
+const hoaCay=c=>({hoa:c.hoaN||0,qua:Math.floor((c.hoaN||0)/10),n:c.n});
+function rung1(c){const v=c.la.shift()||Object.keys(c.dem).find(k=>c.dem[k]>0);c.n--;if(c.dem[v]>0)c.dem[v]--}
 function cay(){const j=homNay();if(!D.cay){D.cay=cayMoi(j,1);luu()}const c=D.cay;
- if(c.xet===undefined){c.xet=j-1;c.trui=0;luu()}   // cây có từ bản cũ: tính luật mới từ hôm nay
- if(!c.chet&&c.xet<j-1){for(let n=c.xet+1;n<j&&!c.chet;n++){if(n<=c.tuoi)continue;if(c.la.length){c.la.shift();c.rung=(c.rung||0)+1}else if(++c.trui>=TRUI){c.chet=n+1}}c.xet=j-1;luu()}
+ datSo(c);if(c.la.length>c.n)c.la=c.n?c.la.slice(-c.n):[];if(c.xet===undefined){c.xet=j-1;c.trui=0;luu()}   // cây có từ bản cũ: tính luật mới từ hôm nay
+ if(!c.chet&&c.xet<j-1){for(let n=c.xet+1;n<j&&!c.chet;n++){if(n<=c.tuoi)continue;if(c.n>0){rung1(c);c.rung=(c.rung||0)+1}else if(++c.trui>=TRUI){c.chet=n+1}}c.xet=j-1;luu()}
  return c}
 /* gáo nước của hôm nay: co là số được cho, dung là số đã tưới */
-function gao(){const j=homNay();if(!D.gao||D.gao.j!==j){D.gao={j,co:1,dung:0};luu()}return D.gao}
-function congGao(){const g=gao();if(g.co<GAO){g.co++;luu();return true}return false}
-const daTuoi=(c=cay())=>c.tuoi>=homNay(),noHoa=(c=cay())=>!c.chet&&c.hoa>=homNay()-1&&c.tuoi>=homNay()-1;
+function gao(){const j=homNay();if(!D.gao||D.gao.j!==j){D.gao={j,co:1,dung:0};luu()}else if(D.gao.co!==1){D.gao.co=1;D.gao.dung=Math.min(1,D.gao.dung)}return D.gao}
+const daTuoi=(c=cay())=>c.tuoi>=homNay();
 /* héo: hôm qua cũng chưa được tưới */
 const tinhCay=(c=cay())=>c.chet?'chet':homNay()-c.tuoi>=2?'heo':'tuoi';
-/* thêm lá; cây đã chết thì giữ lá lại tới khi trồng cây mới */
-function themLa(v){tuCong();const c=cay();congGao();if(c.chet){c.cho.push(v);luu();return false}c.la.push(v);c.trui=0;luu();datTin();return true}
-function tuoiCay(){const c=cay(),g=gao();if(c.chet)return;if(g.dung>=g.co)return bao(g.co<GAO?'Hết nước rồi. Làm một việc lành để có thêm một gáo.':'Hôm nay cây đã uống đủ 3 gáo.');const e=$('#caynay');if(e&&e.classList.contains('dangtuoi'))return;
- g.dung++;c.tuoi=homNay();c.trui=0;c.ngay=(c.ngay||0)+(g.dung===1?1:0);if(g.dung>=GAO)c.hoa=homNay();luu();datTin();const xong=()=>{if(muc==='cay')giuCuon(veCay)};if(e){e.classList.add('dangtuoi');setTimeout(xong,2300)}else xong();bao(g.dung>=GAO?'Đủ 3 gáo nước, cây nở hoa rồi!':'Đã tưới 1 gáo ✓')}
-const dauCay=b=>LAMVE.BAC[b+1];
+/* thêm lá; cây đã chết thì giữ lá lại tới khi trồng cây mới. Trả về: số lá được nhận, hoa mới, quả mới, cây có lớn lên không */
+function themLa(v,sl=1){tuCong();const c=cay(),j=homNay();if(!D.lanay||D.lanay.j!==j)D.lanay={j,n:0};const nhan=Math.max(0,Math.min(Math.floor(sl)||1,LAMAX-D.lanay.n));D.lanay.n+=nhan;const kq={song:!c.chet,nhan,xin:sl,hoa:0,qua:0,lon:false};if(!nhan){luu();return kq}
+ if(c.chet){for(let i=0;i<nhan&&c.cho.length<LAMAX*3;i++)c.cho.push(v);luu();return kq}
+ const n0=c.n,h0=c.hoaN;for(let i=0;i<nhan;i++)c.la.push(v);if(c.la.length>GIULA)c.la=c.la.slice(-GIULA);c.n+=nhan;c.dem[v]=(c.dem[v]||0)+nhan;c.hoaN=Math.max(h0,Math.floor(c.n/100));c.trui=0;kq.hoa=c.hoaN-h0;kq.qua=Math.floor(c.hoaN/10)-Math.floor(h0/10);kq.lon=Math.floor(c.n/10)>Math.floor(n0/10);luu();datTin();return kq}
+function tuoiCay(){const c=cay(),g=gao();if(c.chet)return;if(g.dung)return bao('Hôm nay cây đã uống đủ nước. Mai lại tưới nhé.');const e=$('#caynay');if(e&&e.classList.contains('dangtuoi'))return;
+ g.dung=1;c.tuoi=homNay();c.trui=0;c.ngay=(c.ngay||0)+1;luu();datTin();const xong=()=>{if(muc==='cay')giuCuon(veCay)};if(e){e.classList.add('dangtuoi');setTimeout(xong,2300)}else xong();bao('Đã tưới cây hôm nay ✓')}
 const LOCPHUC='Cây càng nhiều lá, càng nhiều phúc lộc.',CHUCPHUC=['Chúc nhà mình mạnh khỏe, giàu sang,','tình duyên tấp nập, phúc lộc đầy nhà.'];
-const anhCay=()=>{const c=cay(),n=c.la.length;return moAnh({le:1,ten:n?`Cây phúc ${n} lá lộc`:'Cây phúc của tôi',noi:LOCPHUC,gc:hs()?hs().ten:'',chuc:CHUCPHUC,j:homNay(),cat:'0 40 360 252',canh:LAMVE.cayPhuc(c.la,tinhCay(c),{hoa:noHoa(c)})},'cay-phuc','Cây phúc của tôi')};
+const taCay=c=>[`${c.n} lá`,c.hoaN?`${c.hoaN} hoa`:'',Math.floor(c.hoaN/10)?`${Math.floor(c.hoaN/10)} quả`:''].filter(Boolean).join(', ');
+const anhCay=()=>{const c=cay();return moAnh({le:1,ten:c.n?`Cây phúc ${taCay(c)}`:'Cây phúc của tôi',noi:LOCPHUC,gc:hs()?hs().ten:'',chuc:CHUCPHUC,j:homNay(),cat:'0 40 360 252',canh:LAMVE.cayPhuc(c.la,tinhCay(c),hoaCay(c))},'cay-phuc','Cây phúc của tôi')};
 function veCay(){
- const c=cay(),g=gao(),tt=tinhCay(c),n=c.la.length,b=LAMVE.bacCay(n),con=g.co-g.dung,chet=tt==='chet',hoa=noHoa(c),hinh=tao('div',{class:'lecanh',id:'caynay','data-pha':'xong',onclick:()=>{if(!chet&&con>0)tuoiCay()}},HV.dom(LAMVE.cayPhuc(c.la,tt,{dem:laToi(),hoa}))),dem={};c.la.forEach(v=>dem[v]=(dem[v]||0)+1);
- const thieu=homNay()-c.tuoi-1,loi=chet?'Cây đã chết vì hết lá mà 3 ngày liền không có nước.':daTuoi(c)?(hoa?`${n} lá lộc, cây đang nở hoa.`:n?`${n} lá lộc, cây hôm nay đã có nước.`:'Cây đã có nước. Làm một việc lành để cây ra lá đầu tiên.'):n?`${n} lá lộc. Hôm nay không tưới thì mai rụng 1 lá.`:`Cây chưa có lá nào. ${c.trui?`Đã ${c.trui} ngày thiếu nước, còn ${TRUI-c.trui} ngày để cứu.`:'Tưới và làm một việc lành để cây ra lá.'}`;
- const gaoN=tao('div',{class:'dsgao',role:'img','aria-label':`Hôm nay có ${g.co} gáo nước, đã tưới ${g.dung}`},[...Array(GAO)].map((_,i)=>tao('i',{class:i<g.dung?'dung':i<g.co?'co':''},HV.dom(`<svg viewBox="0 0 60 60" aria-hidden="true">${A3.im('vat/gao',2,2,56)}</svg>`),tao('small',{},i<g.dung?'Đã tưới':i<g.co?'Có nước':'Chưa có'))));
+ const c=cay(),g=gao(),tt=tinhCay(c),n=c.n,con=1-g.dung,chet=tt==='chet',hinh=tao('div',{class:'lecanh',id:'caynay','data-pha':'xong',onclick:()=>{if(!chet&&con>0)tuoiCay()}},HV.dom(LAMVE.cayPhuc(c.la,tt,{dem:laToi(),...hoaCay(c)}))),nay=D.lanay&&D.lanay.j===homNay()?D.lanay.n:0;
+ const thieu=[[10-n%10,'cây cao thêm và mọc cành mới',(n%10)/10,'la'],[Math.max(1,(c.hoaN+1)*100-n),`nở bông hoa thứ ${c.hoaN+1}`,1-Math.max(1,(c.hoaN+1)*100-n)/100,'hoa']],conHoa=10-c.hoaN%10,qua=Math.floor(c.hoaN/10);
+ const loi=chet?'Cây đã chết vì hết lá mà 3 ngày liền không có nước.':n?(daTuoi(c)?`${T1(taCay(c))}. Hôm nay cây đã có nước.`:`${T1(taCay(c))}. Hôm nay không tưới thì mai rụng 1 lá.`):daTuoi(c)?'Cây đã có nước. Làm một việc lành để cây ra lá đầu tiên.':`Cây chưa có lá nào. ${c.trui?`Đã ${c.trui} ngày thiếu nước, còn ${TRUI-c.trui} ngày để cứu.`:'Tưới và làm một việc lành để cây ra lá.'}`;
+ const moc=(t,d,p)=>tao('div',{class:'moccay'},tao('div',{class:'dau2'},tao('span',{},t),tao('b',{},d)),tao('div',{class:'thanh'},tao('i',{style:`width:${Math.round(Math.max(0,Math.min(1,p))*100)}%`})));
  $('#cay').replaceChildren(...[hinh,tao('p',{class:'loile',role:'status'},loi),
   chet?[tao('button',{class:'nut',onclick:()=>{const j=homNay(),cho=c.cho||[];D.cay=cayMoi(j,(c.lan||1)+1,cho);luu();datTin();veCay();dauTrang();bao('Đã trồng cây phúc mới.')}},'Trồng cây mới'),tao('p',{class:'nhat',style:'text-align:center'},c.cho&&c.cho.length?`${c.cho.length} lá mới đang chờ cây mới để gắn lên.`:'Cây mới chưa có lá nào.')]:
-  tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},'Nước hôm nay'),tao('span',{class:'the'+(con?' tot':'')},`${con} gáo`)),gaoN,con?tao('button',{class:'nut',style:'margin-top:12px',onclick:tuoiCay},g.dung?'Tưới thêm 1 gáo':'Tưới cây'):null,tao('p',{class:'nhat',style:'margin:10px 0 0;text-align:center'},g.dung>=GAO?'Đủ 3 gáo rồi, mai quay lại nhé.':con?'Bấm nút hoặc chạm vào cây để tưới.':'Làm một việc lành để có thêm 1 gáo nước. Đủ 3 gáo thì cây nở hoa.')),
+  [tao('div',{class:'khoi'},tao('div',{class:'nuocnay'},HV.dom(`<svg viewBox="0 0 60 60" aria-hidden="true">${A3.im('vat/gao',2,2,56)}</svg>`),tao('div',{},tao('h2',{},'Nước hôm nay'),tao('p',{class:'nhat'},con?'Mỗi ngày 1 gáo, đang chờ bạn tưới.':'Đã tưới. Mai lại có 1 gáo mới.')),tao('span',{class:'the'+(con?'':' tot')},con?'1 gáo':'Đã tưới')),con?tao('button',{class:'nut',style:'margin-top:12px',onclick:tuoiCay},'Tưới cây'):null),
+   tao('div',{class:'khoi'},tao('h2',{},'Cây đang lớn'),moc(n>=LAMVE.NACMAX*10?'Cây đã cao hết cỡ, vẫn ra thêm lá':`Thêm ${thieu[0][0]} lá: ${thieu[0][1]}`,`${n%10}/10 lá`,thieu[0][2]),moc(`Thêm ${thieu[1][0]} lá: ${thieu[1][1]}`,`${Math.min(99,Math.max(0,100-thieu[1][0]))}/100 lá`,thieu[1][2]),moc(`Thêm ${conHoa} hoa: kết quả thứ ${qua+1}`,`${c.hoaN%10}/10 hoa`,(c.hoaN%10)/10))],
   tao('div',{class:'khoi chucphuc'},tao('b',{},LOCPHUC),tao('p',{},'Lá đầy cành là lời chúc nhà mình mạnh khỏe, giàu sang, tình duyên tấp nập.'),tao('button',{class:'nut phu',onclick:anhCay},'Lưu ảnh, chia sẻ cây phúc')),
-  chet?null:tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},'Lá lộc của tôi'),tao('span',{class:'the tot'},n+' lá')),dauCay(b)?[tao('div',{class:'thanh'},tao('i',{style:`width:${Math.round((n-LAMVE.BAC[b])/(dauCay(b)-LAMVE.BAC[b])*100)}%`})),tao('p',{class:'nhat',style:'margin:8px 0 12px'},`Thêm ${dauCay(b)-n} lá nữa thì cây lớn lên, ra thêm cành.`)]:tao('p',{class:'nhat',style:'margin:0 0 12px'},'Cây đã lớn hết cỡ, vẫn gắn thêm lá được.'),
-   tao('div',{class:'dsla'},Object.keys(TENLA).map(v=>tao('button',{onclick:()=>vaoMuc(v==='chua'?'lechua':v)},HV.dom(LAMVE.la(v)),tao('span',{},TENLA[v]),tao('b',{},String(dem[v]||0)))))),
-  tao('div',{class:'khoi'},tao('h2',{},'Chăm cây thế nào'),tao('ul',{class:'phu',style:'margin:0;padding-left:20px'},['Mỗi ngày vào app được 1 gáo nước. Mỗi việc lành thêm 1 gáo, nhiều nhất 3 gáo một ngày.','Mỗi lần sám hối, phóng sinh, đi lễ chùa, thả đèn, gõ mõ xong, cây ra thêm 1 lá lộc.','Một gáo là đủ giữ lá. Tưới đủ 3 gáo thì cây nở hoa.','Ngày nào không tưới, cây rụng 1 lá.','Hết lá mà vẫn được tưới thì cây còn sống. Hết lá, 3 ngày liền không tưới thì cây chết, phải trồng cây mới.'].map(t=>tao('li',{style:'margin-bottom:6px'},t)))),
-  MAY&&MAY.henTin&&!D.nhactin?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{xinCho='nhactin';MAY.xinQuyen()}},'Bật thông báo nhắc tưới cây'):null].flat().filter(Boolean))}
+  chet?null:tao('div',{class:'khoi'},tao('div',{class:'dau2'},tao('h2',{},'Lá lộc của tôi'),tao('span',{class:'the tot'},n+' lá')),tao('p',{class:'nhat',style:'margin:0 0 12px'},nay>=LAMAX?`Hôm nay đã nhận đủ ${LAMAX} lá, mai cây nhận tiếp.`:`Hôm nay đã nhận ${nay} lá, nhiều nhất ${LAMAX} lá một ngày.`),
+   tao('div',{class:'dsla'},Object.keys(TENLA).map(v=>tao('button',{onclick:()=>vaoMuc(v==='chua'?'lechua':v)},HV.dom(LAMVE.la(v)),tao('span',{},TENLA[v]),tao('b',{},String(c.dem[v]||0)))))),
+  tao('div',{class:'khoi'},tao('h2',{},'Chăm cây thế nào'),tao('ul',{class:'phu',style:'margin:0;padding-left:20px'},['Mỗi ngày tưới 1 gáo nước là đủ.','Sám hối, đi lễ chùa, gõ mõ, cúng hộ xong được 1 lá. Phóng sinh, thả đèn thì thả bao nhiêu được bấy nhiêu lá.',`Mỗi ngày cây nhận nhiều nhất ${LAMAX} lá.`,'Cứ 10 lá cây cao thêm, mọc thêm cành. Đủ 100 lá nở 1 bông hoa. Đủ 10 hoa kết 1 quả. Hoa và quả đã có thì không mất.','Ngày nào không tưới, cây rụng 1 lá.','Hết lá, 3 ngày liền không tưới thì cây chết, phải trồng cây mới.'].map(t=>tao('li',{style:'margin-bottom:6px'},t)))),
+  MAY&&MAY.henTin&&!D.nhactin?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{xinCho='nhactin';MAY.xinQuyen()}},'Bật thông báo nhắc tưới cây'):null].flat(2).filter(Boolean))}
 
 /* ---- Thông báo: thư tới sau 1 tiếng và nhắc tưới cây lúc 19:30. Android tự báo kể cả khi đóng app ---- */
 function datTin(){
  if(!(MAY&&MAY.henTin))return;if(D.nhactin===false)return MAY.henTin('[]');const o=[],nay=Date.now(),j=homNay();for(const t of D.thu||[])if(!t.doc&&t.luc>nay)o.push({id:'thu-'+t.id,luc:t.luc,a:tieuTin(t),b:'Bấm để mở thư.'});
- const c=cay();if(!c.chet){const la=c.la.length,bat=Math.max(c.tuoi+1,j);for(let n=0;n<7;n++){const x=bat+n,luc=(x-2440588)*864e5-7*36e5+(19*60+30)*6e4,conLa=la-n,trui=c.trui+Math.max(0,n-la);if(trui>TRUI)break;if(luc<=nay)continue;
+ const c=cay();if(!c.chet){const la=c.n,bat=Math.max(c.tuoi+1,j);for(let n=0;n<7;n++){const x=bat+n,luc=(x-2440588)*864e5-7*36e5+(19*60+30)*6e4,conLa=la-n,trui=c.trui+Math.max(0,n-la);if(trui>TRUI)break;if(luc<=nay)continue;
   o.push({id:'cay-'+(n+1),luc,a:trui>=TRUI?'Cây phúc đã chết':conLa<=0&&trui===TRUI-1?'Cứu cây phúc hôm nay nhé':n?'Cây phúc đang rụng lá':'Tới giờ tưới cây phúc',b:trui>=TRUI?'Cây hết lá và 3 ngày không có nước. Vào trồng cây mới nhé.':conLa<=0?(trui===TRUI-1?'Hôm nay không tưới thì cây sẽ chết.':'Cây không còn lá nào, tưới để cây sống.'):n?`Cây còn ${conLa} lá lộc. Tưới một gáo là giữ được.`:'Hôm nay không tưới thì mai rụng 1 lá lộc.'})}}
  MAY.henTin(JSON.stringify(o.sort((a,b)=>a.luc-b.luc)))}
 const tieuTin=t=>({phongsinh:`${t.dl.goi||'Bạn nhỏ được thả'} gửi thư cho bạn`,chua:`Có thư từ ${t.dl.chua}`,thaden:'Ngọn đèn gửi thư cho bạn',gomo:'Có thư sau buổi gõ mõ'})[t.viec]||'Bạn có thư mới';
@@ -64,9 +72,9 @@ function veHopThu(){
   tao('div',{class:'khoi'},tao('h2',{},'Thư đã nhận'),toi.length?tao('div',{class:'ds'},toi.map(x=>tao('button',{class:'muc'+(x.doc?'':' chuadoc'),onclick:()=>moThu(x.id)},tao('i',{class:'icmon'},HV.dom(hinhThu(x))),tao('div',{},tao('b',{},x.doc?x.tieu:tieuTin(x)),tao('span',{class:'nhat'},(x.doc?'':'Chưa đọc, ')+ngayGio(x.luc)))))):tao('p',{class:'nhat',style:'margin:0'},'Chưa có thư nào. Phóng sinh, đi lễ chùa, thả đèn hoặc gõ mõ xong, một tiếng sau sẽ có thư.'))].filter(Boolean))}
 /* số thư mới trên nút danh mục; web thì báo khi đang mở */
 const chamMenu=()=>$('#nutmenu').classList.toggle('cothu',thuMoi()>0);
-let soThu=-1;function demThu(){const n=thuMoi();if(soThu>=0&&n>soThu){bao('Bạn có thư mới. Mở danh mục, vào Hộp thư.');if(muc==='hopthu'&&!thuMo)veHopThu()}soThu=n;chamMenu();if(moM)veBang()}
+let soThu=-1;function demThu(){const n=thuMoi();if(soThu>=0&&n>soThu){bao('Bạn có thư mới. Mở danh mục, vào Hộp thư.');if(muc==='hopthu'&&!thuMo)veHopThu();if(muc==='nay')giuCuon(()=>veNay())}soThu=n;chamMenu();if(moM)veBang()}
 /* thẻ nhắc ở màn Hôm nay */
-/* hộp thư nằm trên cùng trang Hôm nay */
-function theThu(){const n=thuMoi(),cho=(D.thu||[]).filter(t=>t.luc>Date.now()).sort((a,b)=>a.luc-b.luc)[0],m=thuToi().find(t=>!t.doc);return tao('button',{class:'thethu'+(n?' moi':''),onclick:()=>{thuMo='';sang('hopthu')}},tranh('thu',38),tao('span',{},tao('b',{},n?(n===1?'Có 1 thư mới':`Có ${n} thư mới`):'Hộp thư'),tao('small',{},n?tieuTin(m):cho?`${TENLA[cho.viec]}: thư tới lúc ${gioPhut(cho.luc)}`:'Chưa có thư mới')),n?tao('em',{class:'sothu'},String(n)):null)}
-function theViec(){const c=D.cay,o=[];if(c){const x=cay(),tt=tinhCay(x);if(tt==='chet'||!daTuoi(x))o.push(tao('button',{class:'muc',onclick:()=>sang('cay')},tao('i',{class:'icmon'},HV.dom(LAMVE.la('phongsinh'))),tao('div',{},tao('b',{},tt==='chet'?'Cây phúc đã chết':'Cây phúc đang chờ nước'),tao('span',{class:'nhat'},tt==='chet'?'Bấm để trồng cây mới':`Hôm nay có ${gao().co-gao().dung} gáo nước, bấm để tưới`))))}return o.length?tao('div',{class:'khoi'},tao('div',{class:'ds'},o)):null}
+/* thư chưa đọc nằm trên cùng trang Hôm nay; không có thì không hiện gì */
+function theThu(){const n=thuMoi();if(!n)return '';const m=thuToi().find(t=>!t.doc);return tao('button',{class:'thethu moi',onclick:()=>{thuMo='';sang('hopthu')}},tranh('thu',38),tao('span',{},tao('b',{},n===1?'Có 1 thư mới':`Có ${n} thư mới`),tao('small',{},tieuTin(m))),tao('em',{class:'sothu'},String(n)))}
+function theViec(){const c=D.cay,o=[];if(c){const x=cay(),tt=tinhCay(x);if(tt==='chet'||!daTuoi(x))o.push(tao('button',{class:'muc',onclick:()=>sang('cay')},tao('i',{class:'icmon'},HV.dom(LAMVE.la('phongsinh'))),tao('div',{},tao('b',{},tt==='chet'?'Cây phúc đã chết':'Cây phúc đang chờ nước'),tao('span',{class:'nhat'},tt==='chet'?'Bấm để trồng cây mới':'Hôm nay có 1 gáo nước, bấm để tưới'))))}return o.length?tao('div',{class:'khoi'},tao('div',{class:'ds'},o)):null}
 window.moTin=id=>{if(/^thu-/.test(id))moThu(id.slice(4));else if(/^cay-/.test(id))sang('cay')};

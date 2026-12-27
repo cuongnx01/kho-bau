@@ -1,7 +1,7 @@
 'use strict';
 /* Link chia sẻ: nội dung nén nằm ngay trong đường link (sau dấu #), không lưu ở máy chủ nào.
    k: s bản sám hối chờ tha, r câu trả lời tha hay chưa, l một buổi làm hộ, h rủ xem hợp nhau, t thiệp Tết */
-const GOCLINK='https://cuongnx01.github.io/kho-bau/lich/x.html',TAIAPP='https://cuongnx01.github.io/kho-bau/lich/ban/LichViet.apk';
+const GOCLINK='https://cuongnx01.github.io/lich-cat-duyen/x.html',TAIAPP='https://cuongnx01.github.io/lich-cat-duyen/ban/LichViet.apk';
 const b64u={ma:u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},giai:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
 const quaOng=async(u,o)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(o)).arrayBuffer());
 async function taoLink(k,d){const u=new TextEncoder().encode(JSON.stringify(d));let s='0'+b64u.ma(u);try{const z=await quaOng(u,new CompressionStream('deflate-raw'));if(z.length<u.length)s='1'+b64u.ma(z)}catch(e){/* máy cũ: để nguyên */}return GOCLINK+'#'+k+s}
