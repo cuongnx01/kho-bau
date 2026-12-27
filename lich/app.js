@@ -15,7 +15,7 @@ function veNay(huong){
  const tiet=n.tiet,hn=tiet.nay.j===J;
  const hg=nay?L.chiGio(bg.h):-1;
  g.replaceChildren(...[nay?theThu():'',nay?theCai():'',to,
-  theCuaBan(J),!nay?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{J=L.bayGio().j;veNay();capTren()}},'Về hôm nay'):'',nay?theViec():'',nay?loiTat():'',nay?sapToi():'',
+  theCuaBan(J),nay?theTet():'',!nay?tao('button',{class:'nut phu',style:'margin-top:14px',onclick:()=>{J=L.bayGio().j;veNay();capTren()}},'Về hôm nay'):'',nay?theViec():'',nay?loiTat():'',nay?sapToi():'',
   tao('div',{class:'khoi'},tao('h2',{},nay?'Chi tiết ngày hôm nay':'Chi tiết ngày này'),tao('div',{class:'cc'},...[['Ngày',n.ccNgay],['Tháng',n.ccThang],['Năm',n.ccNam]].map(([a,b])=>tao('div',{},tao('span',{},a),tao('b',{},b)))),
    khoiNgay(J,!nay),
    gapNho('Giờ hoàng đạo',null,tao('div',{class:'gio'},L.CHI.map((c,i)=>tao('div',{class:(n.gio.includes(i)?'tot':'')+(i===hg?' nay':'')},tao('b',{},c),tao('small',{},L.khungGio(i))))),
