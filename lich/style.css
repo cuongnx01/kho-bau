@@ -241,3 +241,18 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,
 @media(max-width:899px){body:is([data-muc=nay],[data-muc=thang],[data-muc=doi],[data-muc=le],[data-muc=luan]) #qcchan{display:block;margin-top:18px}#qcchan .qcanh{color:var(--nhat)}#qcchan img{width:100%}}
 .nhaynhom{position:sticky;top:-4px;z-index:2;display:flex;gap:7px;overflow-x:auto;background:var(--giay);margin:0 -11px;padding:10px 11px 8px;scrollbar-width:none}.nhaynhom::-webkit-scrollbar{display:none}.nhaynhom button{flex:none;background:var(--diu);border-radius:18px;padding:0 14px;min-height:38px;font-size:calc(14px*var(--g,1));font-weight:600;white-space:nowrap}
 .lam.xemtr .vietchu{opacity:1}
+/* ---- Tiếng động, sân khấu đầu xuân, luận quẻ ---- */
+.nutloa{width:48px;height:48px;margin-left:auto;border:0;background:none;color:var(--do);display:grid;place-items:center;flex:none}.nutloa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nutloa[aria-pressed=false]{color:var(--phu,#8a6a58)}.dautrang>.nutloa{margin-right:4px}.hangloa{display:flex;justify-content:flex-end;margin:0 0 2px}
+.lecanh{position:relative}.troiphao{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dangviet.nho{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;margin-top:10px}.dangviet.nho i{margin:0;width:22px;height:22px}
+.dapan{display:grid;gap:9px;margin-top:12px}
+.rx{transition:transform .6s ease-in,opacity .6s}.rx.di{transform:translate(var(--dx,50px),-8px);opacity:0}.dox{transition:transform .45s ease-in,opacity .45s;transform-box:fill-box;transform-origin:50% 100%}.dox.gom{transform:scale(.3) translateY(-60px);opacity:0}
+.lapla{animation:lapla 1.8s ease-in-out var(--tre,0s) infinite}@keyframes lapla{0%,100%{opacity:.15}50%{opacity:1}}
+.vongn{animation:vongn 2.2s ease-out var(--tre,0s) infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes vongn{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+.deno_{transform-box:fill-box;transform-origin:50% 100%;animation:detho 3.2s ease-in-out infinite}@keyframes detho{50%{transform:scale(1.012,.985)}}.denoi .deno_{animation:denoi .46s ease-in-out infinite}@keyframes denoi{50%{transform:rotate(1.6deg) scale(1.015,.975)}}
+#ongq.lacq{animation:lacq .7s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes lacq{15%{transform:rotate(-13deg) translateY(-8px)}30%{transform:rotate(12deg) translateY(-3px)}45%{transform:rotate(-12deg) translateY(-9px)}60%{transform:rotate(11deg) translateY(-3px)}80%{transform:rotate(-6deg)}}
+.toq{animation:toq .6s ease-out;transform-box:fill-box;transform-origin:50% 50%}@keyframes toq{0%{transform:scale(.4);opacity:0}}
+.demso.dap{animation:dap .5s ease-out;transform-box:fill-box;transform-origin:50% 60%}@keyframes dap{0%{transform:scale(1.7);opacity:.2}60%{transform:scale(.94);opacity:1}}
+.toque{text-align:center}.toque h2{margin:2px 0 8px;font-size:26px}.toque .que{margin:4px 0 0}.vachque{width:88px;margin:0 auto}.vachque svg rect,.vachnho svg rect{fill:currentColor}.vachnho{color:var(--do);display:grid;place-items:center}.vachnho svg{width:34px;height:42px}.bacque{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:4px 14px;font-size:.88em}.hanviet{font-size:.9em;opacity:.8;margin:12px 0 4px}.thoque{font-weight:700;font-size:1.12em;line-height:1.6;margin:8px 0 2px}
+.bailuan p{margin:0 0 10px}.bailuan .dangdoc{background:var(--diu)}
+@media(prefers-reduced-motion:reduce){.lapla,.vongn,.deno_,.denoi .deno_{animation:none}}
