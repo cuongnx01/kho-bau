@@ -5,7 +5,7 @@ const GIONG=[['Thiền Tâm Đức','nam','b'],['Thiện Minh','nam','b'],['Minh
  ['Mai Anh','nu','b'],['Ngọc Huyền','nu','b'],['Ngọc Linh','nu','b'],['Đoan Trang','nu','b'],['Quỳnh Anh','nu','b'],['Trúc Ly','nu','b'],['Ngọc Trân','nu','t'],['Thùy Dung','nu','n'],['Thục Đoan','nu','n'],['Mỹ Duyên','nu','n'],['Kim Thanh','nu','n']].map(x=>[...x,{'Thiền Tâm Đức':'tamduc'}[x[0]]||x[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/ /g,'').toLowerCase()]);
 const khoaCau=t=>bam(t).toString(36)+bam('x',t).toString(36);
 const NGHE=(()=>{
- const TEP=location.protocol==='file:',GOCG=TEP?'https://cuongnx01.github.io/kho-bau/lich/':'',KHO='khan-1',CO=new Set(ND_GIONG.split(' ')),am=new Audio(),nho=new Map(),cho=new Map();
+ const TEP=location.protocol==='file:',GOCG=TEP?'https://cuongnx01.github.io/kho-bau/lich/':'',KHO='khan-1',CO=new Set(ND_GIONG.split(' ')),CO2=Object.fromEntries(Object.entries(ND_GIONG2).map(([k,x])=>[k,new Set(x.split(' '))])),KHONG=new Set(),am=new Audio(),nho=new Map(),cho=new Map();
  const sanS=new Set(ND_GCO),hoiS=new Set();let ds=null,ui=null,lay=null,bai=null,i=-1,phien=0,opt={},dang=false,dungTam=false,hen=0,bo='',tienBo=-1,loiBo_='',w=null,viecW=null,hangW=[],sanG2p=null;
  /* giọng đang chọn: có tên thì theo tên, không thì giọng đầu đã thu của miền và giới đang chọn */
  const chon=()=>{const g=(D.nghe||(D.nghe={gt:'nam',ten:'',toc:1})),m=MIEN[g.mien]?g.mien:mienNay(),c=GIONG.filter(x=>x[1]===g.gt&&x[2]===m);return c.find(x=>x[0]===g.ten)||c.find(x=>sanS.has(x[3]))||c[0]};
@@ -75,5 +75,5 @@ const NGHE=(()=>{
    ui={g:than,nut,ten,tt:t,thanh:th,them,moi:true,lai:ve};veUi();ui.moi=false}
   ve();xemBo().then(()=>{if(than.isConnected&&!dang)ve()});return than}
  /* địa chỉ tiếng của một câu; không có thì trả rỗng */
- const clip=async(t,rieng,giong)=>{if(!bo)await xemBo();const v=GIONG.find(x=>x[0]===giong)||chon(),h=khoaCau(t),co=!rieng&&sanS.has(v[3])&&CO.has(h),K=co?v[3]+'/'+h:'tao/'+khoaTao(v,t);if(nho.has(K))return nho.get(K);if(!co&&bo!=='co')return '';const [p]=doi(K);cho.delete(K);if(co)san(v,[h]);else tao1(v,t);try{return await Promise.race([cho.has(K)?cho.get(K).p:p,new Promise(k=>setTimeout(()=>k(''),co?6000:30000))])}catch(e){return ''}};
+ const clip=async(t,rieng,giong)=>{if(!bo)await xemBo();const v=GIONG.find(x=>x[0]===giong)||chon(),h=khoaCau(t),co=!rieng&&sanS.has(v[3])&&(CO.has(h)||(CO2[v[3]]||KHONG).has(h)),K=co?v[3]+'/'+h:'tao/'+khoaTao(v,t);if(nho.has(K))return nho.get(K);if(!co&&bo!=='co')return '';const [p]=doi(K);cho.delete(K);if(co)san(v,[h]);else tao1(v,t);try{return await Promise.race([cho.has(K)?cho.get(K).p:p,new Promise(k=>setTimeout(()=>k(''),co?6000:30000))])}catch(e){return ''}};
  return {khung,clip,bat:()=>{if(!dang)bat()},dangDoc:()=>dang,docDuoc:()=>lap().o.length,mo:()=>{if(!MAY){am.src=IM;am.play().catch(()=>{})}},dung:()=>{thoiThu();if(ds||dang)dung()},doi:()=>{if(dang||ds)dung();tt='';veUi()},veTep,tienBo:n=>{tienBo=n;veUi()},xongBo:()=>{tienBo=-1;bo='co';sanG2p=null;const g=ui&&ui.g;if(g&&g.isConnected&&!dang&&ui.lai)ui.lai();else veUi()},loiBo:t=>{tienBo=-1;loiBo_=t;veUi()},_xem:()=>({ds,i,dang,bo,tt}),_lap:()=>lap()}})();
