@@ -1,0 +1,3 @@
+/* cắt tên ra khỏi câu "Con tên là, X." theo khoảng lặng thật, không theo mốc giờ của máy nghe (mốc đó trễ, từng cắt cụt tên) */
+module.exports=(x,SR=48000)=>{const n=240,e=[];for(let i=0;i+n<=x.length;i+=n){let s=0;for(let k=0;k<n;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/n))}const mx=Math.max(...e),ng=mx*.03;let b=e.length-1;while(b>0&&e[b]<ng)b--;let a=0;while(a<b&&e[a]<ng)a++;
+ /* khoảng lặng dài nhất nằm trong phần giữa câu */let best=null,run=0;for(let i=a;i<=b;i++){if(e[i]<ng)run++;else{if(run&&(!best||run>best.d))best={d:run,z:i};run=0}}if(!best||best.d<14)return null;const s=Math.max(0,best.z-7),t=Math.min(e.length,b+16),y=x.slice(s*n,t*n);for(let i=0;i<240;i++)y[i]*=i/240;return {y,mx,dai:(b-best.z)*n/SR,truoc:(best.z-best.d-a)*n/SR}}

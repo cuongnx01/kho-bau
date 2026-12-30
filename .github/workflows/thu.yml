@@ -1,0 +1,26 @@
+name: thu-giong
+on: {push: {branches: [thu-giong]}}
+permissions: {contents: write}
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {may: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo env "PATH=$PATH" bash chuan.sh "$PWD"
+      - run: |
+          sudo env "PATH=$PATH" bash -c 'cd /root/lv/giong/nghelai; export LD_LIBRARY_PATH=/root/lv/giong/node_modules/sherpa-onnx-linux-x64 TT=0.6 N=1 LAN=10; for q in 0 1 2 3; do CHIA=$(( ${{matrix.may}}*4+q ))/80 node thu4.js > /tmp/t$q.txt 2>&1 & done; wait; tail -n 6 /tmp/t?.txt; mkdir -p /tmp/kq; cd /root/lv/giong; tar cf /tmp/kq/kq-${{matrix.may}}.tar sua them nghelai/con4-*.txt; chmod -R a+r /tmp/kq'
+      - uses: actions/upload-artifact@v4
+        with: {name: 'kq-${{matrix.may}}', path: /tmp/kq}
+  gom:
+    needs: thu
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: kq, merge-multiple: true}
+      - run: |
+          cd kq; git init -q -b thu-giong-kq; git config user.name may; git config user.email may@users.noreply.github.com; git add .; git commit -qm "ket qua thu giong"; git push -f "https://x-access-token:${{github.token}}@github.com/${{github.repository}}" thu-giong-kq
