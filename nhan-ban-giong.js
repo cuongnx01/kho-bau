@@ -28,6 +28,34 @@ function docChu(text,custom,nhan,speed){
 }
 function tat(){if(nb){nb.terminate();nb=null}if(doc){doc.terminate();doc=null}const er=new Error('dừng');for(const w of nbW.values())w.no(er);nbW.clear();if(docW){const w=docW;docW=null;w.no(er)}}
 
+/* ---------- tự giữ việc đang làm: tải lại trang hay tắt máy vẫn còn ---------- */
+let kho=null,chuaXong=true;
+const moKho=()=>kho||=new Promise((ok,no)=>{const r=indexedDB.open('kb-nhan-ban-do',1);r.onupgradeneeded=()=>r.result.createObjectStore('do');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{kho=null;throw e});
+const giu=async o=>{try{const d=await moKho(),t=d.transaction('do','readwrite'),s=t.objectStore('do');for(const k in o)o[k]==null?s.delete(k):s.put(o[k],k);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}catch(e){}};
+const O=['cau','chu','ten','reg','sex','td','from','len'],K=['auto','loc','ok'];
+const giuO=()=>{if(chuaXong)return;const v={chon,gd:$('gd').value};for(const i of O)v[i]=$(i).value;for(const i of K)v[i]=$(i).checked;return giu({o:v})};
+const giuKq=()=>giu({kq:kq&&{chuan:kq.chuan,list:kq.list.map(({url,...g})=>g)}});
+let henO=0;document.addEventListener('input',()=>{clearTimeout(henO);henO=setTimeout(giuO,300)});document.addEventListener('change',()=>giuO());document.addEventListener('visibilitychange',()=>{if(document.hidden)giuO()});addEventListener('pagehide',()=>giuO());
+addEventListener('beforeunload',e=>{if(chay||mr){e.preventDefault();e.returnValue=''}});
+async function moLai(){
+  let r={};try{const d=await moKho(),s=d.transaction('do').objectStore('do');await Promise.all(['goc','kq','o','doc'].map(k=>new Promise((ok,no)=>{const q=s.get(k);q.onsuccess=()=>{r[k]=q.result;ok()};q.onerror=()=>no(q.error)})))}catch(e){r={}}
+  await GR.load();
+  try{
+    if(!x&&!luot&&r.goc){
+      const i16=new Int16Array(await r.goc.wav.slice(44).arrayBuffer());if(luot)return;
+      x=new Float32Array(i16.length);for(let i=0;i<x.length;i++)x[i]=i16[i]/32767;
+      info=r.goc.info;$('goc').src=U(r.goc.wav);canhBao(r.goc.nx,r.goc.lop);$('from').max=Math.max(0,x.length/SR-3).toFixed(1);$('src').hidden=$('buoc2').hidden=false;
+      if(r.kq){kq=r.kq;for(const g of kq.list)g.url=U(g.mau);chon=Math.min(r.o&&r.o.chon||0,kq.list.length-1);$('goc2').src=U(kq.list[chon].goc);hien();$('kq').hidden=$('buoc3').hidden=false}
+      $('conLai').hidden=false;
+    }
+    if(r.o&&!luot){for(const i of O)if(r.o[i]!=null)$(i).value=r.o[i];for(const i of K)$(i).checked=!!r.o[i];$('tay').hidden=$('auto').checked}
+    dsDoc(r.o&&r.o.gd||'moi');$('td').oninput();$('chu').oninput();if(x)nhanSo();
+    if(r.doc&&!luot){docBlob=r.doc.b;$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;$('stDoc').textContent='Bài đọc lần trước: '+r.doc.t}
+  }finally{chuaXong=false}
+}
+$('lamMoi').onclick=async()=>{const b=$('lamMoi');if(!b.dataset.hoi){b.dataset.hoi=1;b.textContent='Bấm lần nữa để xóa (giọng đã lưu vẫn còn)';setTimeout(()=>{delete b.dataset.hoi;b.textContent='Xóa, làm giọng mới'},4000);return}
+  chuaXong=true;clearTimeout(henO);await giu({goc:null,kq:null,o:null,doc:null});location.reload()};
+
 /* ---------- bước 1: nhận giọng mẫu ---------- */
 let ac=null;
 async function giaiMa(buf){ac||=new (window.AudioContext||window.webkitAudioContext)({sampleRate:SR});const b=await ac.decodeAudioData(buf);
@@ -57,7 +85,7 @@ async function nhan(blob){
     if(i.speech<10)t.push('Đoạn này hơi ngắn, khoảng 30 giây trở lên sẽ dễ chọn được bản giống hơn.');
     canhBao('Dài '+giay(d)+(r.cat?' (chỉ dùng 10 phút đầu)':'')+', có khoảng '+giay(i.speech)+' tiếng nói. '+(t.length?'⚠️ '+t.join(' '):'✅ Giọng mẫu tốt.'),t.length?'canh':'');
     $('from').max=Math.max(0,d-3).toFixed(1);$('from').value=i.list[0].a.toFixed(1);$('len').value=Math.min(8,Math.max(3,Math.round((i.list[0].b-i.list[0].a)*2)/2));nhanSo();
-    $('buoc2').hidden=false;
+    $('buoc2').hidden=false;$('ten').value='';giu({goc:{wav:wav(x),info,nx:$('nx').textContent,lop:$('nx').className},kq:null});giuO();
   }catch(e){if(l===luot){$('buoc2').hidden=true;canhBao('Chưa dùng được: '+e.message+'.','loi')}}
 }
 $('file').onchange=()=>{const f=$('file').files[0];if(f){if(mr)mr.stop();nhan(f)}};
@@ -130,7 +158,7 @@ $('go').onclick=async()=>{
       g.mau=await docChu(cau,{e:g.e,c:g.c},kq.list.length>1?'Đang đọc thử bản '+(i+1)+' / '+kq.list.length+'…':'Đang đọc thử…');
       pr(Math.round((i+1)/kq.list.length*100));g.diem=await cham(g.mau);g.url=U(g.mau);g.goc=wav(g.w)}
     chon=phone?0:1;
-    $('goc2').src=U(kq.list[chon].goc);hien();dsDoc('moi');$('kq').hidden=false;$('buoc3').hidden=false;
+    $('goc2').src=U(kq.list[chon].goc);hien();dsDoc('moi');$('kq').hidden=false;$('buoc3').hidden=false;giuKq();giuO();
     say(r.khac<.45?'Xong, nhưng giọng mẫu hình như có nhiều người nói hoặc lẫn nhạc. Nếu nghe không giống, ông bỏ dấu "Tự chọn đoạn" rồi kéo tới chỗ chỉ có giọng cần lấy.':'✅ Xong. Ông nghe và so, rồi gõ chữ ở ngay phần dưới cho giọng này đọc.',r.khac<.45?'canh':'');
   }catch(e){boKq();say(e.message==='dừng'?'Đã dừng.':'Chưa làm được: '+e.message+'.',e.message==='dừng'?'':'loi')}
   finally{if(my===chay){chay=0;ban(false)}}
@@ -139,7 +167,7 @@ $('stop').onclick=tat;
 $('lai').onclick=async()=>{
   const cau=$('cau').value.trim();if(!/[\p{L}\p{N}]/u.test(cau)){say('Ông gõ câu đọc thử đã.','canh');return}
   const g=kq.list[chon];chay=1;ban(true);pr(0);
-  try{const m=await docChu(cau,{e:g.e,c:g.c},'Đang đọc lại bản '+(chon+1)+'…'),d=await cham(m);g.mau=m;g.diem=d;g.url=U(m);hien();say('✅ Đã đọc lại bản '+(chon+1)+'.');$('ban').children[chon].querySelector('audio').play().catch(()=>{})}
+  try{const m=await docChu(cau,{e:g.e,c:g.c},'Đang đọc lại bản '+(chon+1)+'…'),d=await cham(m);g.mau=m;g.diem=d;g.url=U(m);hien();giuKq();say('✅ Đã đọc lại bản '+(chon+1)+'.');$('ban').children[chon].querySelector('audio').play().catch(()=>{})}
   catch(e){say(e.message==='dừng'?'Đã dừng.':'Chưa đọc được: '+e.message+'.','')}
   finally{chay=0;ban(false)}
 };
@@ -160,7 +188,7 @@ $('doc').onclick=async()=>{
   if(!/[\p{L}\p{N}]/u.test(t)){say('Ông gõ chữ vào ô trên đã nhé.','canh');$('chu').focus();noi='st';return}
   const id=$('gd').value,g=id==='moi'?kq.list[chon]:GR.list().find(x=>x.id===id),ten_=$('gd').selectedOptions[0].text;
   chay=1;ban(true);$('docRa').pause();$('docRa').hidden=$('docTai').hidden=true;
-  try{docBlob=await docChu(t,{e:g.e,c:g.c},'Đang đọc…',+$('td').value);$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;say('✅ Đọc xong bằng giọng: '+ten_+'.');$('docRa').play().catch(()=>{})}
+  try{docBlob=await docChu(t,{e:g.e,c:g.c},'Đang đọc…',+$('td').value);$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;say('✅ Đọc xong bằng giọng: '+ten_+'.');giu({doc:{b:docBlob,t:ten_}});$('docRa').play().catch(()=>{})}
   catch(e){say(e.message==='dừng'?'Đã dừng.':'Chưa đọc được: '+e.message+'.',e.message==='dừng'?'':'loi')}
   finally{chay=0;ban(false);noi='st'}
 };
@@ -203,4 +231,4 @@ function ds(){dsDoc();
 $('xuatHet').onclick=async()=>taive(await GR.xuat(GR.list()),'Giong nhan ban Kho bau.json');
 $('nhapBtn').onclick=()=>$('nhap').click();
 $('nhap').onchange=async()=>{const f=$('nhap').files[0];$('nhap').value='';if(!f)return;try{const n=await GR.nhap(f);$('stDs').textContent='✅ Đã nhập '+n+' giọng.';ds()}catch(e){$('stDs').textContent='Chưa nhập được: '+e.message+'.'}};
-GR.load().then(ds);
+GR.load().then(ds).then(moLai);
