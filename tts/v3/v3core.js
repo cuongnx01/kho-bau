@@ -66,12 +66,15 @@ async function load(ort, files, g2p) {
   let at = 0; const take = n => all.subarray(at, at += n);
   const textEmb = take(VT * H), audioEmb = take(NVQ * VA * H), xw = take(H * 192), xb = take(H), lnw = take(H), lnb = take(H);
   const tokenize = makeTokenizer(files.tok);
-  const opt = (name, data) => ({ executionProviders: ['wasm'], graphOptimizationLevel: 'all', externalData: data ? [{ path: name, data }] : undefined });
+  const nhe = files.nhe ? { enableCpuMemArena: false, enableMemPattern: false } : {};
+  const opt = (name, data) => ({ ...nhe, executionProviders: ['wasm'], graphOptimizationLevel: 'all', externalData: data ? [{ path: name, data }] : undefined });
   const bb = 'vieneu_backbone_shared.data';
   const pre = await ort.InferenceSession.create(files.prefill, opt(bb, files.backbone));
   const dec = await ort.InferenceSession.create(files.step, opt(bb, files.backbone));
+  if (files.nhe) files.backbone = files.prefill = files.step = null;
   const ac = await ort.InferenceSession.create(files.acoustic, opt());
   const decoder = files.decoder || await makeDecoder(ort, files);
+  if (files.nhe) files.codecData = files.codec = files.heads = null;
   const F = (d, dims) => new ort.Tensor('float32', d, dims);
   const I64 = (a, dims) => new ort.Tensor('int64', BigInt64Array.from(a, v => BigInt(v)), dims);
 
@@ -174,7 +177,7 @@ async function load(ort, files, g2p) {
 }
 
 async function makeDecoder(ort, files) {
-  const opt = { executionProviders: ['wasm'], graphOptimizationLevel: 'all', externalData: [{ path: 'moss_audio_tokenizer_decode_shared.data', data: files.codecData }] };
+  const opt = { ...(files.nhe ? { enableCpuMemArena: false, enableMemPattern: false } : {}), executionProviders: ['wasm'], graphOptimizationLevel: 'all', externalData: [{ path: 'moss_audio_tokenizer_decode_shared.data', data: files.codecData }] };
   const codec = await ort.InferenceSession.create(files.codec, opt);
   const m = files.meta.streaming_decode, size = a => a.reduce((x, y) => x * y, 1);
   const ints = (shape, fill = 0) => new ort.Tensor('int32', new Int32Array(size(shape)).fill(fill), shape);

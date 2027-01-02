@@ -9,22 +9,33 @@ const pr=v=>{$('pr').hidden=v==null;if(v!=null)$('pr').value=v};
 /* ---------- hai bộ máy: lấy chất giọng và đọc chữ ---------- */
 let nb=null,nbW=new Map(),so=0,doc=null,docW=null;
 function goi(m,tr){
-  if(!nb){nb=new Worker('tts/nhanban-worker.js?v=1');
+  if(!nb){nb=new Worker('tts/nhanban-worker.js?v=2'+(phone?'&nhe=1':''));
     nb.onerror=e=>{const er=new Error(e.message||'trình duyệt chặn bộ lấy giọng');for(const w of nbW.values())w.no(er);nbW.clear();nb=null};
     nb.onmessage=e=>{const d=e.data;if(d.loading!=null){if(chay){say('Đang tải bộ lấy giọng: '+d.loading+'% (chỉ lần đầu, khoảng 60 MB)');pr(d.loading)}return}if(d.status){if(chay)say(d.status);return}
       const w=nbW.get(d.id);nbW.delete(d.id);if(w)d.error?w.no(new Error(d.error)):w.ok(d.ok)}}
   return new Promise((ok,no)=>{const id=++so;nbW.set(id,{ok,no});nb.postMessage({...m,id},tr||[])});
 }
 function docChu(text,custom,nhan,speed){
-  if(!doc){doc=new Worker('tts/v3worker.js');
+  if(!doc){doc=new Worker('tts/v3worker.js'+(phone?'?nhe=1':''));
     doc.onerror=e=>{const w=docW;docW=null;doc=null;if(w)w.no(new Error(e.message||'trình duyệt chặn bộ đọc'))};
     doc.onmessage=e=>{const d=e.data;if(!docW)return;
       if(d.loading!=null){say('Đang tải bộ đọc: '+d.loading+'% (chỉ lần đầu)');pr(d.loading)}
       if(d.loaded)say(docW.nhan);if(d.status&&noi==='stDoc')say(d.status);
       if(d.error){const w=docW;docW=null;w.no(new Error(d.error))}
       if(d.blob){const w=docW;docW=null;w.ok(d.blob)}}}
+  if(phone)tatNb();
   say(nhan);
   return new Promise((ok,no)=>{docW={ok,no,nhan};doc.postMessage({text,speed:speed||1,custom})});
+}
+const tatNb=()=>{if(nb){nb.terminate();nb=null}},tatDoc=()=>{if(doc){doc.terminate();doc=null}},nghi=()=>new Promise(r=>setTimeout(r,400));
+// Điện thoại ít bộ nhớ: mở từng AI một, xong cái nào tắt hẳn cái đó rồi mới mở cái sau
+async function layNhe(segs,loc){
+  const buoc=async m=>{const r=await goi(m);tatNb();await nghi();return r};tatDoc();await nghi();
+  const [a,b]=segs[0];let w=x.slice(Math.round(a*SR),Math.round(Math.min(b,a+8)*SR));
+  if(loc){say('Bước 1/4: đang lọc ồn…');w=(await buoc({t:'loc',x:w})).w}
+  say('Bước 2/4: đang lấy chất giọng…');const e=(await buoc({t:'chat',x:w})).e;
+  say('Bước 3/4: đang lấy cách nói…');const c=(await buoc({t:'ma',x:w})).c;
+  return {list:[{a,b,w,e,c}],chuan:e,khac:1};
 }
 function tat(){if(nb){nb.terminate();nb=null}if(doc){doc.terminate();doc=null}const er=new Error('dừng');for(const w of nbW.values())w.no(er);nbW.clear();if(docW){const w=docW;docW=null;w.no(er)}}
 
@@ -38,23 +49,25 @@ const giuKq=()=>giu({kq:kq&&{chuan:kq.chuan,list:kq.list.map(({url,...g})=>g)}})
 let henO=0;document.addEventListener('input',()=>{clearTimeout(henO);henO=setTimeout(giuO,300)});document.addEventListener('change',()=>giuO());document.addEventListener('visibilitychange',()=>{if(document.hidden)giuO()});addEventListener('pagehide',()=>giuO());
 addEventListener('beforeunload',e=>{if(chay||mr){e.preventDefault();e.returnValue=''}});
 async function moLai(){
-  let r={};try{const d=await moKho(),s=d.transaction('do').objectStore('do');await Promise.all(['goc','kq','o','doc'].map(k=>new Promise((ok,no)=>{const q=s.get(k);q.onsuccess=()=>{r[k]=q.result;ok()};q.onerror=()=>no(q.error)})))}catch(e){r={}}
+  let r={};try{const d=await moKho(),s=d.transaction('do').objectStore('do');await Promise.all(['goc','kq','o','doc','dang'].map(k=>new Promise((ok,no)=>{const q=s.get(k);q.onsuccess=()=>{r[k]=q.result;ok()};q.onerror=()=>no(q.error)})))}catch(e){r={}}
   await GR.load();
   try{
     if(!x&&!luot&&r.goc){
       const i16=new Int16Array(await r.goc.wav.slice(44).arrayBuffer());if(luot)return;
       x=new Float32Array(i16.length);for(let i=0;i<x.length;i++)x[i]=i16[i]/32767;
       info=r.goc.info;$('goc').src=U(r.goc.wav);canhBao(r.goc.nx,r.goc.lop);$('from').max=Math.max(0,x.length/SR-3).toFixed(1);$('src').hidden=$('buoc2').hidden=false;
-      if(r.kq){kq=r.kq;for(const g of kq.list)g.url=U(g.mau);chon=Math.min(r.o&&r.o.chon||0,kq.list.length-1);$('goc2').src=U(kq.list[chon].goc);hien();$('kq').hidden=$('buoc3').hidden=false}
+      if(r.kq){kq=r.kq;for(const g of kq.list)if(g.mau)g.url=U(g.mau);chon=Math.min(r.o&&r.o.chon||0,kq.list.length-1);$('goc2').src=U(kq.list[chon].goc);hien();$('kq').hidden=$('buoc3').hidden=false}
       $('conLai').hidden=false;
     }
     if(r.o&&!luot){for(const i of O)if(r.o[i]!=null)$(i).value=r.o[i];for(const i of K)$(i).checked=!!r.o[i];$('tay').hidden=$('auto').checked}
     dsDoc(r.o&&r.o.gd||'moi');$('td').oninput();$('chu').oninput();if(x)nhanSo();
+    if(r.dang&&!luot){giu({dang:null});if(r.dang==='lay'&&$('loc').checked){$('loc').checked=false;say('Máy bị hết bộ nhớ giữa chừng nên trang tự tải lại. Cháu đã tắt "Lọc bớt tiếng ồn" cho nhẹ. Ông đóng bớt các tab và app khác rồi bấm nhân bản lại nhé.','canh')}
+      else say(r.kq?'Máy bị hết bộ nhớ giữa chừng nên trang tự tải lại, nhưng giọng đã nhân bản xong và vẫn còn. Ông đóng bớt tab và app khác rồi gõ chữ cho giọng đọc, hoặc bấm Lưu.':'Máy bị hết bộ nhớ giữa chừng nên trang tự tải lại. Ông đóng bớt tab và app khác rồi bấm nhân bản lại nhé.','canh')}
     if(r.doc&&!luot){docBlob=r.doc.b;$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;$('stDoc').textContent='Bài đọc lần trước: '+r.doc.t}
   }finally{chuaXong=false}
 }
 $('lamMoi').onclick=async()=>{const b=$('lamMoi');if(!b.dataset.hoi){b.dataset.hoi=1;b.textContent='Bấm lần nữa để xóa (giọng đã lưu vẫn còn)';setTimeout(()=>{delete b.dataset.hoi;b.textContent='Xóa, làm giọng mới'},4000);return}
-  chuaXong=true;clearTimeout(henO);await giu({goc:null,kq:null,o:null,doc:null});location.reload()};
+  chuaXong=true;clearTimeout(henO);await giu({dang:null,goc:null,kq:null,o:null,doc:null});location.reload()};
 
 /* ---------- bước 1: nhận giọng mẫu ---------- */
 let ac=null;
@@ -130,15 +143,15 @@ const MUC=[['giữ nguyên giọng gốc',0],['giọng gốc, giữ đúng miề
 function boKq(){kq=null;dsDoc();$('kq').hidden=true;$('buoc3').hidden=true;$('ban').textContent='';$('stLuu').textContent='';say('')}
 const ban=v=>{for(const i of ['go','lai','luu','file','rec','doc','gd'])$(i).disabled=v;$('stop').hidden=!v||noi!=='st';$('docDung').hidden=!v||noi==='st';if(!v)pr(null)};
 const muc=d=>d>=.8?'Rất giống':d>=.68?'Khá giống':d>=.5?'Hơi giống':'Chưa giống';
-const cham=async b=>{const r=await giaiMa(await b.arrayBuffer());return (await goi({t:'do',x:r.x,chuan:kq.chuan})).diem};
+const cham=async b=>{if(phone)return null;const r=await giaiMa(await b.arrayBuffer());return (await goi({t:'do',x:r.x,chuan:kq.chuan})).diem};
 function hien(){
   const B=$('ban');B.textContent='';
   kq.list.forEach((g,i)=>{const d=document.createElement('div');d.className='the'+(i===chon?' chon':'');
     d.innerHTML='<div class="dau"><label><input type="radio" name="ban"><span></span></label><span class="diem"></span></div><audio controls preload="metadata"></audio>';
     d.querySelector('label span').textContent='Bản '+(i+1)+': '+g.ten+(kq.list.length>1&&i===1?' (nên thử trước)':'');
-    d.querySelector('.diem').textContent=muc(g.diem)+' · '+Math.max(0,Math.round(g.diem*100))+'/100';
+    d.querySelector('.diem').textContent=g.diem==null?'':muc(g.diem)+' · '+Math.max(0,Math.round(g.diem*100))+'/100';
     const r=d.querySelector('input');r.checked=i===chon;r.onchange=()=>{chon=i;dsDoc('moi');[...B.children].forEach((c,k)=>c.classList.toggle('chon',k===i))};
-    d.querySelector('audio').src=g.url;B.append(d)});
+    if(g.url)d.querySelector('audio').src=g.url;else{const t=document.createElement('p');t.className='small';t.textContent='Chưa có câu nghe thử. Ông bấm "Đọc lại câu thử" ở dưới, hoặc gõ chữ cho giọng đọc.';d.querySelector('audio').replaceWith(t)}B.append(d)});
 }
 // Chỉ cho một tiếng phát mỗi lúc để so cho dễ
 document.addEventListener('play',e=>{for(const a of document.querySelectorAll('audio'))if(a!==e.target)a.pause()},true);
@@ -151,17 +164,18 @@ $('go').onclick=async()=>{
   try{
     const auto=$('auto').checked,f=+$('from').value,segs=auto?info.list.map(s=>[s.a,s.b]):[[f,Math.min(x.length/SR,f+ +$('len').value)]];
     if(segs[0][1]-segs[0][0]<2.5)throw new Error('đoạn chọn ngắn quá, ông kéo lại');
-    const r=await goi({t:'lay',x,segs,loc:$('loc').checked,chon:!auto,lay:2,nhe:phone}),goc=r.list[1]&&!phone?r.list[1]:r.list[0];
-    const L=[];for(const [ten,t] of phone?[MUC[1]]:MUC)L.push({...goc,e0:goc.e,e:await giuMien(goc.e,region,sex,t),ten,region,sex});
-    kq={list:L,chuan:r.chuan};chon=0;
+    await giu({dang:'lay'});
+    const r=phone?await layNhe(segs,$('loc').checked):await goi({t:'lay',x,segs,loc:$('loc').checked,chon:!auto,lay:2,nhe:phone}),goc=r.list[1]&&!phone?r.list[1]:r.list[0];
+    const L=[];for(const [ten,t] of phone?[MUC[1]]:MUC)L.push({...goc,e0:goc.e,e:await giuMien(goc.e,region,sex,t),ten,region,sex,goc:wav(goc.w)});
+    kq={list:L,chuan:r.chuan};chon=0;await giuKq();await giuO();await giu({dang:'doc'});
     for(let i=0;i<kq.list.length;i++){const g=kq.list[i];
-      g.mau=await docChu(cau,{e:g.e,c:g.c},kq.list.length>1?'Đang đọc thử bản '+(i+1)+' / '+kq.list.length+'…':'Đang đọc thử…');
-      pr(Math.round((i+1)/kq.list.length*100));g.diem=await cham(g.mau);g.url=U(g.mau);g.goc=wav(g.w)}
+      g.mau=await docChu(cau,{e:g.e,c:g.c},kq.list.length>1?'Đang đọc thử bản '+(i+1)+' / '+kq.list.length+'…':phone?'Bước 4/4: đang đọc thử…':'Đang đọc thử…');
+      pr(Math.round((i+1)/kq.list.length*100));g.diem=await cham(g.mau);g.url=U(g.mau)}
     chon=phone?0:1;
     $('goc2').src=U(kq.list[chon].goc);hien();dsDoc('moi');$('kq').hidden=false;$('buoc3').hidden=false;giuKq();giuO();
     say(r.khac<.45?'Xong, nhưng giọng mẫu hình như có nhiều người nói hoặc lẫn nhạc. Nếu nghe không giống, ông bỏ dấu "Tự chọn đoạn" rồi kéo tới chỗ chỉ có giọng cần lấy.':'✅ Xong. Ông nghe và so, rồi gõ chữ ở ngay phần dưới cho giọng này đọc.',r.khac<.45?'canh':'');
   }catch(e){boKq();say(e.message==='dừng'?'Đã dừng.':'Chưa làm được: '+e.message+'.',e.message==='dừng'?'':'loi')}
-  finally{if(my===chay){chay=0;ban(false)}}
+  finally{giu({dang:null});if(my===chay){chay=0;ban(false)}}
 };
 $('stop').onclick=tat;
 $('lai').onclick=async()=>{
@@ -188,9 +202,9 @@ $('doc').onclick=async()=>{
   if(!/[\p{L}\p{N}]/u.test(t)){say('Ông gõ chữ vào ô trên đã nhé.','canh');$('chu').focus();noi='st';return}
   const id=$('gd').value,g=id==='moi'?kq.list[chon]:GR.list().find(x=>x.id===id),ten_=$('gd').selectedOptions[0].text;
   chay=1;ban(true);$('docRa').pause();$('docRa').hidden=$('docTai').hidden=true;
-  try{docBlob=await docChu(t,{e:g.e,c:g.c},'Đang đọc…',+$('td').value);$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;say('✅ Đọc xong bằng giọng: '+ten_+'.');giu({doc:{b:docBlob,t:ten_}});$('docRa').play().catch(()=>{})}
+  try{await giu({dang:'doc'});docBlob=await docChu(t,{e:g.e,c:g.c},'Đang đọc…',+$('td').value);$('docRa').src=U(docBlob);$('docRa').hidden=$('docTai').hidden=false;say('✅ Đọc xong bằng giọng: '+ten_+'.');giu({doc:{b:docBlob,t:ten_}});$('docRa').play().catch(()=>{})}
   catch(e){say(e.message==='dừng'?'Đã dừng.':'Chưa đọc được: '+e.message+'.',e.message==='dừng'?'':'loi')}
-  finally{chay=0;ban(false);noi='st'}
+  finally{giu({dang:null});chay=0;ban(false);noi='st'}
 };
 $('docDung').onclick=tat;
 $('docTai').onclick=()=>taive(docBlob,'giong-doc.mp3');

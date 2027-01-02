@@ -18,8 +18,10 @@ async function bytes(k){
     }catch(e){if(lan>=4)throw new Error('mạng bị đứt khi tải bộ lấy giọng, ông bấm lại nhé');await new Promise(r=>setTimeout(r,lan*1500))}
   }
 }
-const ses={};
-const open=k=>ses[k]||=bytes(k).then(b=>ort.InferenceSession.create(b,{executionProviders:['wasm'],graphOptimizationLevel:'all'})).catch(e=>{delete ses[k];throw e});
+const SR=44100;
+const ses={},NHE=/[?&]nhe=1/.test(self.location.search); // điện thoại: dùng ít bộ nhớ
+
+const open=k=>ses[k]||=bytes(k).then(b=>ort.InferenceSession.create(b,{executionProviders:['wasm'],graphOptimizationLevel:'all',enableCpuMemArena:!NHE,enableMemPattern:!NHE})).catch(e=>{delete ses[k];throw e});
 async function close(k){if(ses[k]){const s=await ses[k];delete ses[k];await s.release()}}
 const F=(d,s)=>new ort.Tensor('float32',d,s);
 async function embed(x,sr){
@@ -27,15 +29,19 @@ async function embed(x,sr){
   const o=await s.run({input:F(f.data,[1,f.frames,80])});return Float32Array.from(o.output.data);
 }
 async function clean(x){
-  const s=await open('loc');
-  return AM.denoise(x,async(m,c,i,T)=>{const o=await s.run({mag:F(m,[1,841,T]),cos:F(c,[1,841,T]),sin:F(i,[1,841,T])});return [o.sep_mag.data,o.sep_cos.data,o.sep_sin.data]});
+  const s=await open('loc'),run=y=>AM.denoise(y,async(m,c,i,T)=>{const o=await s.run({mag:F(m,[1,841,T]),cos:F(c,[1,841,T]),sin:F(i,[1,841,T])});return [o.sep_mag.data,o.sep_cos.data,o.sep_sin.data]});
+  if(!NHE||x.length<3.5*SR)return run(x);
+  // lọc từng khúc 3 giây, gối lên nhau 0,5 giây rồi trộn mượt
+  const B=Math.round(2.5*SR),G=Math.round(.5*SR),out=new Float32Array(x.length);
+  for(let a=0;a<x.length;a+=B){const z=Math.min(x.length,a+B+G);if(z-a<=G&&a)break;const y=await run(x.slice(a,z));for(let i=0;i<y.length;i++){const k=a&&i<G?i/G:1;out[a+i]=out[a+i]*(1-k)+y[i]*k}}
+  return out;
 }
 async function codes(x,sr){
   const s=await open('ma'),w=AM.resample(x,sr,48000),n=Math.ceil(w.length/3840),L=n*3840,st=new Float32Array(2*L);st.set(w);st.set(w,L);
   const o=await s.run({waveform:F(st,[1,2,L]),input_lengths:new ort.Tensor('int32',Int32Array.of(L),[1])}),d=o.audio_codes.data,out=[];
   for(let t=0;t<n;t++)out.push(Array.from(d.subarray(t*16,t*16+16),Number));return out;
 }
-const SR=44100,mean=L=>{const m=new Float32Array(192);for(const e of L){let z=0;for(const v of e)z+=v*v;z=Math.sqrt(z);for(let i=0;i<192;i++)m[i]+=e[i]/z/L.length}return m};
+const mean=L=>{const m=new Float32Array(192);for(const e of L){let z=0;for(const v of e)z+=v*v;z=Math.sqrt(z);for(let i=0;i<192;i++)m[i]+=e[i]/z/L.length}return m};
 async function lam(d){
   if(d.t==='tai'){await open('chat');await open('loc');return {}}
   if(d.t==='xem'){const r=AM.segments(d.x,SR);return r}
@@ -53,6 +59,9 @@ async function lam(d){
     if(d.nhe)await close('ma');
     return {list:out,chuan:Array.from(m),khac};
   }
+  if(d.t==='loc')return {w:await clean(d.x)};
+  if(d.t==='chat'){return {e:Array.from(await embed(d.x,SR),v=>+v.toFixed(6))}}
+  if(d.t==='ma')return {c:await codes(d.x,SR)};
   if(d.t==='do')return {diem:AM.cos(await embed(d.x,SR),d.chuan)};
 }
 let hang=Promise.resolve();

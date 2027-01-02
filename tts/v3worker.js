@@ -53,6 +53,7 @@ async function load(){
   const g2p=V3.makeG2P(wasm,f.g2pdict);delete f.g2pdict;
   f.decoder=await remoteDecoder(f);
   if(f.decoder){delete f.codec;delete f.codecData}
+  if(/[?&]nhe=1/.test(self.location.search))f.nhe=true; // điện thoại: dùng ít bộ nhớ
   const model=await V3.load(ort,f,g2p);
   postMessage({loaded:true});
   return {g2p,model,voices};
