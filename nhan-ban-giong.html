@@ -43,7 +43,16 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <button id="lai" type="button" class="phu">🎲 Đọc lại câu thử bằng bản đang chọn</button></div>
 </section>
 
-<section class="box" id="buoc3" hidden aria-labelledby="b3"><h2 id="b3">3. Lưu vào kho</h2>
+<section class="box" id="buocDoc" hidden aria-labelledby="b5"><h2 id="b5">Nhập chữ cho giọng đọc</h2>
+<label for="gd">Giọng đọc</label><select id="gd"></select>
+<label for="chu">Ông gõ hoặc dán chữ vào đây, dài ngắn tùy ý</label><textarea id="chu" maxlength="20000" style="min-height:170px" placeholder="Ví dụ: Chào cả nhà, hôm nay tôi kể một câu chuyện…"></textarea>
+<p class="small" id="dem"></p>
+<label for="td">Tốc độ đọc: <strong id="tdT">1x</strong></label><input id="td" type="range" min="0.6" max="1.6" step="0.05" value="1">
+<button id="doc" type="button">▶ Đọc bằng giọng này</button><button id="docDung" type="button" class="phu" hidden>Dừng</button>
+<p id="stDoc" role="status"></p><audio id="docRa" controls hidden></audio><button id="docTai" type="button" class="phu" hidden>⬇️ Tải MP3</button>
+</section>
+
+<section class="box" id="buoc3" hidden aria-labelledby="b3"><h2 id="b3">4. Lưu vào kho</h2>
 <label for="ten">Tên giọng</label><input id="ten" type="text" maxlength="60" placeholder="Ví dụ: Giọng Cường">
 <div class="hai"><div><label for="sex">Giới tính</label><select id="sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div><div><label for="reg">Vùng miền</label><select id="reg"><option value="Bắc">Bắc</option><option value="Trung">Trung</option><option value="Nam">Nam</option></select></div></div>
 <button id="luu" type="button">💾 Lưu giọng</button><p id="stLuu" role="status"></p>
@@ -54,4 +63,4 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <p id="stDs" role="status"></p>
 <p class="small">Giọng chỉ nằm trên trình duyệt của máy này. Muốn dùng ở máy khác, ở điện thoại hoặc trong tool trên Win thì ông xuất ra file rồi nhập vào bên đó. Xóa dữ liệu trình duyệt là mất giọng, nên ông xuất một bản để dành.</p></section>
 <p class="small">Dùng VieNeu‑TTS v3 Turbo, MOSS‑Audio‑Tokenizer‑Nano và sea‑g2p (Apache 2.0). Không dùng giọng người khác khi họ chưa đồng ý, không giả giọng để lừa người.</p>
-</main><script src="nhan-ban-giong.js?v=1"></script></body></html>
+</main><script src="nhan-ban-giong.js?v=2"></script></body></html>
