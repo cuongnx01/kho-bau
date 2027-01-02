@@ -115,18 +115,41 @@ let hen=0;$('ngheDoan').onclick=()=>{const a=$('goc');clearTimeout(hen);a.curren
 
 /* ---------- thu âm ---------- */
 let mr=null;
+const MIC={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}};
+const phien=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+// Đo tiếng vào micro. iPhone hay trả về micro câm ở lần mở đầu, ngay sau khi ông bấm Cho phép.
+function doMic(s,ac2){const n=ac2.createMediaStreamSource(s),an=ac2.createAnalyser(),u=new Float32Array(1024);an.fftSize=1024;n.connect(an);
+  return {muc:()=>{an.getFloatTimeDomainData(u);let m=0;for(const v of u)m=Math.max(m,Math.abs(v));return m},tat:()=>n.disconnect()}}
+const cho=t=>new Promise(r=>setTimeout(r,t));
+async function moMic(ac2){
+  for(let lan=1;;lan++){
+    const s=await navigator.mediaDevices.getUserMedia(MIC),d=doMic(s,ac2);if(ac2.state!=='running')await Promise.race([ac2.resume().catch(()=>{}),cho(500)]);
+    let co=false;for(let i=0;i<20&&!co;i++){await cho(100);co=d.muc()>1e-5}
+    if(co||lan>=3)return {s,d,co};
+    d.tat();s.getTracks().forEach(t=>t.stop());await cho(300);
+  }
+}
 $('rec').onclick=async()=>{
   if(mr){mr.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){$('recBox').hidden=false;$('recTime').textContent='Trình duyệt này không thu âm được. Ông thu bằng điện thoại rồi chọn file nhé.';return}
-  $('rec').disabled=true;let s;
-  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
-  catch(e){$('recBox').hidden=false;$('recTime').textContent=e.name==='NotFoundError'?'Máy này chưa có micro. Ông cắm mic, hoặc thu bằng điện thoại rồi chọn file.':'Trình duyệt chưa được phép dùng micro. Ông bấm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép Micro rồi bấm lại.';$('rec').disabled=false;return}
-  $('rec').disabled=false;$('recBox').hidden=false;$('goc').pause();$('file').value='';
-  const r=mr=new MediaRecorder(s,{audioBitsPerSecond:192000}),ch=[],t0=Date.now();
-  const hen=setInterval(()=>{const t=Math.floor((Date.now()-t0)/1000);$('recTime').textContent='🔴 Đang thu: '+t+' giây'+(t<15?' (nói thêm nữa nhé)':t<30?' (được rồi, nói thêm càng tốt)':' (đủ rồi, ông dừng lúc nào cũng được)');if(t>=120&&r.state==='recording')r.stop()},250);
+  for(const q of document.querySelectorAll('audio'))q.pause();
+  $('rec').disabled=true;$('recBox').hidden=false;$('recTime').textContent='Đang mở micro, ông khoan nói đã…';
+  phien('play-and-record');const ac2=new (window.AudioContext||window.webkitAudioContext)();ac2.resume().catch(()=>{});
+  const xong=()=>{ac2.close().catch(()=>{});phien('auto')};let m;
+  try{m=await moMic(ac2)}
+  catch(e){xong();$('recTime').textContent=e.name==='NotFoundError'?'Máy này chưa có micro. Ông cắm mic, hoặc thu bằng điện thoại rồi chọn file.':e.name==='NotAllowedError'?'Trình duyệt chưa được phép dùng micro. '+(phone?'Ông vào Cài đặt của iPhone, mục Safari, phần Micrô, chọn Cho phép rồi tải lại trang.':'Ông bấm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép Micro rồi bấm lại.'):'Chưa mở được micro ('+e.name+'). Ông tắt cuộc gọi hay app đang dùng micro rồi bấm lại.';$('rec').disabled=false;return}
+  const s=m.s;
+  if(!m.co){m.d.tat();s.getTracks().forEach(t=>t.stop());xong();$('rec').disabled=false;$('recTime').textContent='Micro đang không có tiếng vào. Ông kiểm tra tai nghe, cuộc gọi hay app khác đang dùng micro rồi bấm lại.';return}
+  $('rec').disabled=false;$('file').value='';
+  let r;try{r=mr=new MediaRecorder(s,{audioBitsPerSecond:192000})}catch(e){r=mr=new MediaRecorder(s)}
+  const ch=[];let t0=Date.now(),to=0;
+  const hen=setInterval(()=>{const t=Math.floor((Date.now()-t0)/1000),v=m.d.muc();to=Math.max(v,to*.97);
+    $('recMuc').value=Math.min(100,Math.sqrt(v)*130);
+    $('recTime').textContent='🔴 Ông nói đi, đang thu: '+t+' giây'+(t>=4&&to<.01?' ⚠️ Chưa nghe thấy tiếng, ông nói to hơn hoặc đưa gần mic':t<15?' (nói thêm nữa nhé)':t<30?' (được rồi, nói thêm càng tốt)':' (đủ rồi, ông dừng lúc nào cũng được)');if(t>=120&&r.state==='recording')r.stop()},120);
   r.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  r.onstop=()=>{clearInterval(hen);s.getTracks().forEach(t=>t.stop());mr=null;$('rec').textContent='🎙️ Thu lại';$('rec').classList.remove('ghi');nhan(new Blob(ch,{type:r.mimeType}))};
-  r.start();$('rec').textContent='⏹ Dừng thu';$('rec').classList.add('ghi');
+  r.onstop=()=>{clearInterval(hen);m.d.tat();s.getTracks().forEach(t=>t.stop());xong();mr=null;$('recMuc').hidden=true;$('rec').textContent='🎙️ Thu lại';$('rec').classList.remove('ghi');
+    const f=new Blob(ch,{type:r.mimeType||'audio/mp4'});if(!f.size){$('recTime').textContent='Lần thu này không có tiếng. Ông bấm thu lại nhé.';return}nhan(f)};
+  r.start(1000);$('recMuc').hidden=false;$('rec').textContent='⏹ Dừng thu';$('rec').classList.add('ghi');
 };
 
 /* ---------- giữ đúng vùng miền: đẩy chất giọng về phía trung bình của miền đã chọn (đo từ giọng người thật 3 miền) ---------- */
@@ -144,14 +167,14 @@ function boKq(){kq=null;dsDoc();$('kq').hidden=true;$('buoc3').hidden=true;$('ba
 const ban=v=>{for(const i of ['go','lai','luu','file','rec','doc','gd'])$(i).disabled=v;$('stop').hidden=!v||noi!=='st';$('docDung').hidden=!v||noi==='st';if(!v)pr(null)};
 const muc=d=>d>=.8?'Rất giống':d>=.68?'Khá giống':d>=.5?'Hơi giống':'Chưa giống';
 const cham=async b=>{if(phone)return null;const r=await giaiMa(await b.arrayBuffer());return (await goi({t:'do',x:r.x,chuan:kq.chuan})).diem};
-function hien(){
-  const B=$('ban');B.textContent='';
-  kq.list.forEach((g,i)=>{const d=document.createElement('div');d.className='the'+(i===chon?' chon':'');
+function hien(rieng){ // rieng: chỉ vẽ lại một bản, để bản đang nghe không bị ngắt
+  const B=$('ban');if(rieng==null)B.textContent='';
+  kq.list.forEach((g,i)=>{if(rieng!=null&&i!==rieng)return;const d=document.createElement('div');d.className='the'+(i===chon?' chon':'');
     d.innerHTML='<div class="dau"><label><input type="radio" name="ban"><span></span></label><span class="diem"></span></div><audio controls preload="metadata"></audio>';
-    d.querySelector('label span').textContent='Bản '+(i+1)+': '+g.ten+(kq.list.length>1&&i===1?' (nên thử trước)':'');
+    d.querySelector('label span').textContent='Bản '+(i+1)+': '+g.ten+(kq.list.length>1&&i===1?' (nên nghe trước)':'');
     d.querySelector('.diem').textContent=g.diem==null?'':muc(g.diem)+' · '+Math.max(0,Math.round(g.diem*100))+'/100';
     const r=d.querySelector('input');r.checked=i===chon;r.onchange=()=>{chon=i;dsDoc('moi');[...B.children].forEach((c,k)=>c.classList.toggle('chon',k===i))};
-    if(g.url)d.querySelector('audio').src=g.url;else{const t=document.createElement('p');t.className='small';t.textContent='Chưa có câu nghe thử. Ông bấm "Đọc lại câu thử" ở dưới, hoặc gõ chữ cho giọng đọc.';d.querySelector('audio').replaceWith(t)}B.append(d)});
+    if(g.url)d.querySelector('audio').src=g.url;else{const t=document.createElement('p');t.className='small';t.textContent=chay?'Đang chờ đọc thử…':'Chưa có câu nghe thử. Ông bấm "Đọc lại câu thử" ở dưới, hoặc gõ chữ cho giọng đọc.';d.querySelector('audio').replaceWith(t)}rieng==null?B.append(d):B.children[i].replaceWith(d)});
 }
 // Chỉ cho một tiếng phát mỗi lúc để so cho dễ
 document.addEventListener('play',e=>{for(const a of document.querySelectorAll('audio'))if(a!==e.target)a.pause()},true);
@@ -165,17 +188,17 @@ $('go').onclick=async()=>{
     const auto=$('auto').checked,f=+$('from').value,segs=auto?info.list.map(s=>[s.a,s.b]):[[f,Math.min(x.length/SR,f+ +$('len').value)]];
     if(segs[0][1]-segs[0][0]<2.5)throw new Error('đoạn chọn ngắn quá, ông kéo lại');
     await giu({dang:'lay'});
-    const r=phone?await layNhe(segs,$('loc').checked):await goi({t:'lay',x,segs,loc:$('loc').checked,chon:!auto,lay:2,nhe:phone}),goc=r.list[1]&&!phone?r.list[1]:r.list[0];
-    const L=[];for(const [ten,t] of phone?[MUC[1]]:MUC)L.push({...goc,e0:goc.e,e:await giuMien(goc.e,region,sex,t),ten,region,sex,goc:wav(goc.w)});
-    kq={list:L,chuan:r.chuan};chon=0;await giuKq();await giuO();await giu({dang:'doc'});
-    for(let i=0;i<kq.list.length;i++){const g=kq.list[i];
-      g.mau=await docChu(cau,{e:g.e,c:g.c},kq.list.length>1?'Đang đọc thử bản '+(i+1)+' / '+kq.list.length+'…':phone?'Bước 4/4: đang đọc thử…':'Đang đọc thử…');
-      pr(Math.round((i+1)/kq.list.length*100));g.diem=await cham(g.mau);g.url=U(g.mau)}
-    chon=phone?0:1;
-    $('goc2').src=U(kq.list[chon].goc);hien();dsDoc('moi');$('kq').hidden=false;$('buoc3').hidden=false;giuKq();giuO();
+    const r=phone?await layNhe(segs,$('loc').checked):await goi({t:'lay',x,segs,loc:$('loc').checked,chon:true,lay:2}),goc=r.list[1]&&!phone?r.list[1]:r.list[0];
+    const L=[];for(const [ten,t] of MUC)L.push({...goc,e0:goc.e,e:await giuMien(goc.e,region,sex,t),ten,region,sex,goc:wav(goc.w)});
+    kq={list:L,chuan:r.chuan};chon=1;await giuKq();await giuO();await giu({dang:'doc'});
+    // Đọc bản giữ đúng miền trước, có bản nào hiện ngay bản đó và cất lại luôn
+    $('goc2').src=U(kq.list[1].goc);$('kq').hidden=$('buoc3').hidden=false;hien();dsDoc('moi');let n=0;
+    for(const i of [1,0,2]){const g=kq.list[i];
+      g.mau=await docChu(cau,{e:g.e,c:g.c},(phone?'Bước 4/4: ':'')+'đang đọc thử bản '+(i+1)+' ('+(++n)+' / 3)…');
+      pr(Math.round(n/3*100));g.diem=await cham(g.mau);g.url=U(g.mau);hien(i);await giuKq()}
     say(r.khac<.45?'Xong, nhưng giọng mẫu hình như có nhiều người nói hoặc lẫn nhạc. Nếu nghe không giống, ông bỏ dấu "Tự chọn đoạn" rồi kéo tới chỗ chỉ có giọng cần lấy.':'✅ Xong. Ông nghe và so, rồi gõ chữ ở ngay phần dưới cho giọng này đọc.',r.khac<.45?'canh':'');
-  }catch(e){boKq();say(e.message==='dừng'?'Đã dừng.':'Chưa làm được: '+e.message+'.',e.message==='dừng'?'':'loi')}
-  finally{giu({dang:null});if(my===chay){chay=0;ban(false)}}
+  }catch(e){if(!kq||!kq.list.some(g=>g.mau))boKq();say(e.message==='dừng'?'Đã dừng.':'Chưa làm được: '+e.message+'.',e.message==='dừng'?'':'loi')}
+  finally{giu({dang:null});if(my===chay){chay=0;ban(false);if(kq)kq.list.forEach((g,i)=>g.mau||hien(i))}}
 };
 $('stop').onclick=tat;
 $('lai').onclick=async()=>{

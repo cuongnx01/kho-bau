@@ -25,7 +25,7 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <button id="rec" type="button">🎙️ Thu âm ngay tại đây</button>
 <div id="recBox" hidden><p>Ông đọc đoạn này bằng giọng tự nhiên, hoặc nói chuyện gì cũng được, khoảng 30 giây đến 1 phút:</p>
 <blockquote>Chào mọi người, hôm nay trời đẹp nên tôi ngồi kể vài chuyện cho vui. Sáng nay tôi dậy sớm, pha một ấm trà nóng rồi ra ban công ngồi ngắm phố. Ngoài đường xe cộ bắt đầu đông, tiếng rao bánh mì nghe quen lắm. Ông hàng xóm hỏi tôi có khỏe không, tôi cười bảo vẫn khỏe, chỉ hơi bận việc thôi. Chiều về, cả nhà ăn cơm, nói chuyện rôm rả, thế là hết một ngày. Cuộc sống đơn giản vậy mà vui, đúng không nào?</blockquote>
-<p id="recTime" role="status"></p></div>
+<p id="recTime" role="status"></p><progress id="recMuc" max="100" value="0" hidden aria-label="Mức tiếng vào micro"></progress></div>
 <p class="small">Giọng ra giống nhất khi: chỉ một người nói, không nhạc nền, không vang, nói đúng kiểu ông muốn nó đọc. Cần ít nhất 4 giây, tốt nhất 30 giây đến 1 phút. File có nhạc thì ông qua <a href="tach-loi-nhac.html">Tách lời và nhạc</a> trước.</p>
 <div id="src" hidden><canvas id="wave" width="1440" height="168" role="img" aria-label="Hình sóng âm của giọng mẫu, phần sáng là đoạn đang chọn"></canvas>
 <audio id="goc" controls></audio><p id="nx"></p>
@@ -65,4 +65,4 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <p id="stDs" role="status"></p>
 <p class="small">Giọng chỉ nằm trên trình duyệt của máy này. Muốn dùng ở máy khác, ở điện thoại hoặc trong tool trên Win thì ông xuất ra file rồi nhập vào bên đó. Xóa dữ liệu trình duyệt là mất giọng, nên ông xuất một bản để dành.</p></section>
 <p class="small">Dùng VieNeu‑TTS v3 Turbo, MOSS‑Audio‑Tokenizer‑Nano và sea‑g2p (Apache 2.0). Không dùng giọng người khác khi họ chưa đồng ý, không giả giọng để lừa người.</p>
-</main><script src="nhan-ban-giong.js?v=5"></script></body></html>
+</main><script src="nhan-ban-giong.js?v=6"></script></body></html>
