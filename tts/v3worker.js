@@ -144,9 +144,9 @@ self.onmessage=async e=>{
     catch(err){postMessage({error:String(err&&err.message||err)})}
     return;
   }
-  const {text,speed,voice}=e.data;
+  const {text,speed,voice,custom}=e.data; // custom: giọng ông tự nhân bản {e,c}
   try{
-    const t=await engine(),v=t.voices[voice];
+    const t=await engine(),v=custom||t.voices[voice];
     if(!v)throw new Error('Không có giọng '+voice);
     const parts=V3.chunks(text);
     if(!parts.length)throw new Error('Chưa có chữ để đọc');

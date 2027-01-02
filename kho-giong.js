@@ -48,3 +48,13 @@ function fromHash(){
 }
 window.addEventListener('hashchange',fromHash);
 show();fromHash();
+// Giọng ông tự nhân bản (cất trong máy này) hiện lên đầu kho
+if(window.GR)GR.load().then(L=>{
+ const moi=L.filter(g=>g.mau).map(g=>{
+  const c=document.createElement('article'),src=GR.mau('rieng:'+g.id);
+  c.dataset.age='Chưa rõ';c.dataset.region=g.region||'Chưa rõ';c.dataset.sex=g.sex||'';c.dataset.kind='Giọng nhân bản';c.dataset.audience='Người lớn';c.dataset.search=g.name+' giọng ông nhân bản '+g.sex+' miền '+g.region;
+  c.innerHTML='<p class="meta"><strong>Giọng nhân bản</strong> · của ông, trên máy này</p><h2></h2><audio controls preload="none"></audio><p><a class="file dl">Tải MP3</a> · <a href="nhan-ban-giong.html">Quản lý</a></p>';
+  c.querySelector('h2').textContent=g.name;c.querySelector('audio').src=src;const a=c.querySelector('.dl');a.href=src;a.download=g.name+'.mp3';return c});
+ if(!moi.length)return;get('voices').prepend(...moi);cards.unshift(...moi);show();
+});
+

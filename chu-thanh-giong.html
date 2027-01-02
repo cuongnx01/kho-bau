@@ -7,7 +7,7 @@ label{display:block;margin:14px 0 6px}textarea,select,input[type=url]{width:100%
 textarea{min-height:220px;resize:vertical}input[type=range]{width:100%}
 button{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:inherit;cursor:pointer;margin:14px 8px 0 0}button:disabled{opacity:.5;cursor:wait}
 audio{width:100%;margin-top:16px}.small{color:#aab6cf;font-size:14px}
-</style><script src="nhanh.js?v=1"></script><script src="nav.js?v=202612301920" defer></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="giong-rieng.js?v=1"></script><script src="nav.js?v=202701021" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>Chữ thành giọng nói</h1>
 <div class="box">
@@ -18,7 +18,7 @@ audio{width:100%;margin-top:16px}.small{color:#aab6cf;font-size:14px}
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch"><input id="link" type="url" inputmode="url" placeholder="https://..." style="flex:1 1 14rem;min-width:0;width:auto"><button id="fetchBtn" type="button" style="margin:0">🔗 Lấy bài</button></div>
 <label for="file">Hoặc tải file chữ lên (.txt)</label>
 <input id="file" type="file" accept=".txt,text/plain">
-<label for="voice">Chọn giọng</label>
+<label for="voice">Chọn giọng (muốn dùng giọng của chính ông thì vào <a href="nhan-ban-giong.html">Nhân bản giọng</a>)</label>
 <select id="voice">
 <optgroup label="Đọc ngay trên web · VAIS1000"><option value="vais:1">Nữ miền Bắc</option><option value="vais:0.88">Nữ miền Bắc, trầm</option><option value="vais:1.08">Nữ trẻ (chỉnh cao)</option><option value="vais:1.22">Bé gái (mô phỏng)</option></optgroup>
 </select>
@@ -62,18 +62,18 @@ const SAMPLE={'1':'co','0.88':'tram','1.08':'tre','1.22':'be-gai'};
 const demo=new Audio();let v3={};
 function sampleUrl(){
   const [kind,key]=$('voice').value.split(':');
-  if(kind==='v3')return key;
+  if(kind==='v3')return /^rieng\//.test(key)?GR.mau(key):key;
   return 'tts/mau-'+SAMPLE[key]+'.mp3';
 }
 const hear=()=>{demo.src=sampleUrl();demo.play().catch(()=>say('Ông bấm "Nghe thử giọng này" nhé.'))};
 $('try').onclick=hear;
 $('voice').onchange=()=>{hear();$('player').pause();$('player').hidden=true;$('save').hidden=true;say('');start($('voice').value.startsWith('v3:')?'v3':'vais')};
-fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(d=>{
+fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(GR.them).then(d=>{
   const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
   const vais=$('voice').firstElementChild;
   for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));
   if(vais)$('voice').append(vais);
-  $('voice').selectedIndex=0;start('v3');
+  $('voice').selectedIndex=0;const q=new URLSearchParams(location.search).get('giong');if(q&&v3['v3:rieng/'+q])$('voice').value='v3:rieng/'+q;start('v3');
 }).catch(()=>say('Chưa nạp được danh sách giọng, ông tải lại trang.'));
 let wanted=false,busy=false,kindNow;
 function fail(m){say('Chưa tạo được giọng: '+m);$('engine').textContent='Bộ đọc chưa sẵn sàng. Bấm "Tạo giọng đọc" để thử lại.';wanted=false;busy=false;$('go').disabled=false;$('voice').disabled=false;$('stop').hidden=true;if(worker){worker.terminate();worker=null}}
@@ -95,7 +95,7 @@ $('go').onclick=()=>{
   const [kind,key]=$('voice').value.split(':'),speed=+$('speed').value;
   say('Đang tạo giọng…');$('stop').hidden=false;$('go').disabled=true;$('voice').disabled=true;$('save').hidden=true;$('player').hidden=true;
   try{start(kind);wanted=true;busy=true;
-    worker.postMessage(kind==='v3'?{text,speed,voice:v3[$('voice').value]}:{text,speed,pitch:+key})}catch(err){fail(err.message)}
+    worker.postMessage(kind==='v3'?{text,speed,voice:v3[$('voice').value],custom:GR.du(v3[$('voice').value])}:{text,speed,pitch:+key})}catch(err){fail(err.message)}
 };
 $('stop').onclick=()=>{
   if(worker){worker.terminate();worker=null}

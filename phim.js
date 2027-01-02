@@ -1303,7 +1303,8 @@ function killWorker(){if(worker)worker.terminate();worker=null}
 async function speak(voice,line){
   const key=voice+'|'+line;
   if(cache.has(key))return cache.get(key);
-  const blob=await new Promise((ok,no)=>{waiting={ok,no};engine().postMessage({text:line,speed:1,voice})});
+  const custom=GR.du(voice);
+  const blob=await new Promise((ok,no)=>{waiting={ok,no};engine().postMessage({text:line,speed:1,voice,custom})});
   const buf=await audioCtx.decodeAudioData(await blob.arrayBuffer());
   const a=buf.getChannelData(0).slice();let peak=1e-6;for(const v of a)peak=Math.max(peak,abs(v));for(let i=0;i<a.length;i++)a[i]*=.82/peak;
   cache.set(key,a);return a;
@@ -1961,4 +1962,4 @@ function fillVoices(){
   const nv=$('nvVoice');
   if(voiceMap.list&&!nv.options.length)for(const [label,items] of voiceMap.list){const g=el('optgroup',{label});for(const [,,,,key,t] of items)g.append(new Option(t,key));nv.append(g)}suggest();for(const k of ['b','m','d','v','c']){const s=$('v_'+k);if(voiceMap.list&&![...s.options].length)for(const [label,items] of voiceMap.list){const g=el('optgroup',{label});for(const [,,,,key,t] of items)g.append(new Option(t,key));s.append(g)}s.value=doc.voices[k];s.onchange=()=>{doc.voices[k]=s.value;store()}}}
 render();still(0);
-fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(d=>{voiceMap.list=d.groups;fillVoices()}).catch(()=>say('Chưa nạp được danh sách giọng, ông tải lại trang.'));
+fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(GR.them).then(d=>{voiceMap.list=d.groups;fillVoices()}).catch(()=>say('Chưa nạp được danh sách giọng, ông tải lại trang.'));

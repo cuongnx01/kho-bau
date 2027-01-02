@@ -1,0 +1,57 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nhân bản giọng · Kho báu của Cường</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#eef2fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}a{color:#9ee6d3}h1{margin:.4em 0}h2{font-size:1.15rem;margin:0 0 8px}h3{font-size:1rem;margin:0}
+.box{background:#18233a;border:1px solid #3a4a6b;border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px}textarea,select,input[type=text]{width:100%;box-sizing:border-box;background:#202d47;color:inherit;border:1px solid #46587d;border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:84px;resize:vertical}input[type=range]{width:100%}input[type=file]{max-width:100%;font:inherit}
+button,.nut{font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #9ee6d3;background:#1f4a47;color:#eef2fb;cursor:pointer;margin:12px 8px 0 0;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}
+button.phu,.nut.phu{background:#202d47;border-color:#46587d}button.ghi{background:#7a2230;border-color:#ff9aa8}
+audio{width:100%;margin-top:8px}.small{color:#aab6cf;font-size:14px}.ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:20px;height:20px;flex:none;margin:2px 0 0}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}canvas{width:100%;height:84px;display:block;background:#0e1626;border-radius:10px;margin-top:12px;cursor:pointer}
+.the{border:1px solid #3a4a6b;border-radius:12px;padding:12px;margin-top:12px}.the.chon{border-color:#9ee6d3;background:#1b2f3c}.the .dau{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.the .dau label{margin:0;display:flex;gap:10px;align-items:center;font-weight:600}.the .dau input{width:20px;height:20px}
+.diem{font-weight:600;color:#9ee6d3}.canh{color:#ffd88a}.loi{color:#ffb3bd}progress{width:100%;height:10px}[hidden]{display:none!important}
+blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px;border-left:4px solid #9ee6d3}ul{padding-left:20px;margin:6px 0}
+@media(max-width:520px){.hai{grid-template-columns:1fr}button,.nut{width:100%;box-sizing:border-box;margin-right:0;text-align:center}}
+</style><script src="giong-rieng.js?v=1"></script><script src="nav.js?v=202701021" defer></script></head><body><main>
+<p><a href="index.html">← Trang chủ</a></p>
+<h1>🧬 Nhân bản giọng</h1>
+<p class="small">Đưa một đoạn ghi âm vào, trang lấy chất giọng rồi đọc được mọi chữ bằng giọng đó. Làm hết trong máy của ông, không gửi ghi âm đi đâu, không tốn tiền.</p>
+
+<section class="box" aria-labelledby="b1"><h2 id="b1">1. Đưa giọng mẫu vào</h2>
+<label for="file">Chọn file ghi âm hoặc video (mp3, m4a, wav, mp4…)</label>
+<input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm">
+<button id="rec" type="button">🎙️ Thu âm ngay tại đây</button>
+<div id="recBox" hidden><p>Ông đọc đoạn này bằng giọng tự nhiên, hoặc nói chuyện gì cũng được, khoảng 30 giây đến 1 phút:</p>
+<blockquote>Chào mọi người, hôm nay trời đẹp nên tôi ngồi kể vài chuyện cho vui. Sáng nay tôi dậy sớm, pha một ấm trà nóng rồi ra ban công ngồi ngắm phố. Ngoài đường xe cộ bắt đầu đông, tiếng rao bánh mì nghe quen lắm. Ông hàng xóm hỏi tôi có khỏe không, tôi cười bảo vẫn khỏe, chỉ hơi bận việc thôi. Chiều về, cả nhà ăn cơm, nói chuyện rôm rả, thế là hết một ngày. Cuộc sống đơn giản vậy mà vui, đúng không nào?</blockquote>
+<p id="recTime" role="status"></p></div>
+<p class="small">Giọng ra giống nhất khi: chỉ một người nói, không nhạc nền, không vang, nói đúng kiểu ông muốn nó đọc. Cần ít nhất 4 giây, tốt nhất 30 giây đến 1 phút. File có nhạc thì ông qua <a href="tach-loi-nhac.html">Tách lời và nhạc</a> trước.</p>
+<div id="src" hidden><canvas id="wave" width="1440" height="168" role="img" aria-label="Hình sóng âm của giọng mẫu, phần sáng là đoạn đang chọn"></canvas>
+<audio id="goc" controls></audio><p id="nx"></p>
+<label class="ck"><input id="auto" type="checkbox" checked><span>Tự chọn đoạn nói rõ và đẹp nhất (nên để vậy)</span></label>
+<div id="tay" hidden><label for="from">Lấy từ giây thứ <strong id="fromT"></strong></label><input id="from" type="range" min="0" step="0.1"><label for="len">Dài <strong id="lenT"></strong></label><input id="len" type="range" min="3" max="8" step="0.5" value="7"><button id="ngheDoan" type="button" class="phu">▶ Nghe đoạn này</button></div>
+<label class="ck"><input id="loc" type="checkbox" checked><span>Lọc bớt tiếng ồn trong giọng mẫu</span></label></div>
+</section>
+
+<section class="box" id="buoc2" hidden aria-labelledby="b2"><h2 id="b2">2. Nhân bản</h2>
+<label class="ck"><input id="ok" type="checkbox"><span>Đây là giọng của tôi, hoặc của người đã đồng ý cho tôi dùng giọng.</span></label>
+<label for="cau">Câu đọc thử (ông sửa tùy ý)</label><textarea id="cau" maxlength="400">Chào cả nhà, đây là giọng đọc vừa được nhân bản. Mọi người nghe thử xem có giống không nhé!</textarea>
+<button id="go" type="button">🧬 Nhân bản giọng này</button><button id="stop" type="button" class="phu" hidden>Dừng</button>
+<p id="st" role="status"></p><progress id="pr" max="100" value="0" hidden aria-label="Tiến độ"></progress>
+<div id="kq" hidden><p class="small">Ông nghe giọng gốc rồi so với từng bản, thấy bản nào giống nhất thì chọn. Điểm do máy so chất giọng: ghi âm thật của cùng một người so với nhau cũng chỉ khoảng 80 đến 90 điểm. Tai ông mới là chuẩn.</p>
+<h3>Giọng gốc</h3><audio id="goc2" controls></audio><div id="ban"></div>
+<button id="lai" type="button" class="phu">🎲 Đọc lại câu thử bằng bản đang chọn</button></div>
+</section>
+
+<section class="box" id="buoc3" hidden aria-labelledby="b3"><h2 id="b3">3. Lưu vào kho</h2>
+<label for="ten">Tên giọng</label><input id="ten" type="text" maxlength="60" placeholder="Ví dụ: Giọng Cường">
+<div class="hai"><div><label for="sex">Giới tính</label><select id="sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div><div><label for="reg">Vùng miền</label><select id="reg"><option value="Bắc">Bắc</option><option value="Trung">Trung</option><option value="Nam">Nam</option></select></div></div>
+<button id="luu" type="button">💾 Lưu giọng</button><p id="stLuu" role="status"></p>
+</section>
+
+<section class="box" aria-labelledby="b4"><h2 id="b4">Giọng ông đã nhân bản</h2><div id="ds"></div>
+<button id="xuatHet" type="button" class="phu" hidden>⬇️ Xuất tất cả ra file</button><button id="nhapBtn" type="button" class="phu">⬆️ Nhập file giọng</button><input id="nhap" type="file" accept=".json,application/json" hidden aria-label="Chọn file giọng để nhập">
+<p id="stDs" role="status"></p>
+<p class="small">Giọng chỉ nằm trên trình duyệt của máy này. Muốn dùng ở máy khác, ở điện thoại hoặc trong tool trên Win thì ông xuất ra file rồi nhập vào bên đó. Xóa dữ liệu trình duyệt là mất giọng, nên ông xuất một bản để dành.</p></section>
+<p class="small">Dùng VieNeu‑TTS v3 Turbo, MOSS‑Audio‑Tokenizer‑Nano và sea‑g2p (Apache 2.0). Không dùng giọng người khác khi họ chưa đồng ý, không giả giọng để lừa người.</p>
+</main><script src="nhan-ban-giong.js?v=1"></script></body></html>

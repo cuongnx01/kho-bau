@@ -12,7 +12,7 @@ progress{width:100%;height:14px;margin-top:12px}.small{color:#aab6cf;font-size:1
 .seg .del{grid-column:3;grid-row:1;margin:0;padding:6px 8px;border-color:#7a4a4a;background:#3a2020}
 .res audio{width:100%;margin-top:8px}.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 input[type=range]{width:100%}
-</style><script src="nhanh.js?v=1"></script><script src="cat-lang.js?v=1"></script><script src="nav.js?v=202612301920" defer></script><script src="tts/lame.min.js"></script></head><body><main>
+</style><script src="nhanh.js?v=1"></script><script src="giong-rieng.js?v=1"></script><script src="cat-lang.js?v=1"></script><script src="nav.js?v=202701021" defer></script><script src="tts/lame.min.js"></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>🔁 Chuyển giọng</h1>
 <p class="small">Ông tải một file mp3 hoặc video lên, chọn một giọng trong Kho báu, trang sẽ chép lời, đọc lại bằng giọng đó theo đúng nhịp của file gốc rồi cho ông tải về. Giọng trong kho là giọng đọc máy, không phải sao chép giọng người, nên cách làm là chép chữ rồi đọc lại.</p>
@@ -236,12 +236,12 @@ function ttsStart(kind){
 }
 function speak(text,voiceKey,speed){
   return new Promise((ok,no)=>{
-    const [kind,key]=voiceKey.split(':');const w=ttsStart(kind);pend={ok,no};
-    w.postMessage(kind==='v3'?{text,speed,voice:v3[voiceKey]}:{text,speed,pitch:+key});
+    const [kind,key]=voiceKey.split(':');const rieng=GR.du(v3[voiceKey]);const w=ttsStart(kind);pend={ok,no};
+    w.postMessage(kind==='v3'?{text,speed,voice:v3[voiceKey],custom:rieng}:{text,speed,pitch:+key});
   });
 }
 function killTts(){if(tw){tw.terminate();tw=null}if(pend){const p=pend;pend=null;p.no(new Error('đã dừng'))}}
-fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(d=>{
+fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(GR.them).then(d=>{
   const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
   for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));
   const vg=document.createElement('optgroup');vg.label='Đọc ngay trên web · VAIS1000';
