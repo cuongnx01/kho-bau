@@ -41,8 +41,9 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <label for="cau">Câu đọc thử (ông sửa tùy ý)</label><textarea id="cau" maxlength="400">Chào cả nhà, đây là giọng đọc vừa được nhân bản. Mọi người nghe thử xem có giống không nhé!</textarea>
 <button id="go" type="button">🧬 Nhân bản giọng này</button><button id="stop" type="button" class="phu" hidden>Dừng</button>
 <p id="st" role="status"></p><progress id="pr" max="100" value="0" hidden aria-label="Tiến độ"></progress>
-<div id="kq" hidden><p class="small">Ông nghe giọng gốc rồi so với từng bản, thấy bản nào vừa giống vừa đúng giọng miền thì chọn. Bản 1 giữ trọn chất giọng gốc; nếu nghe bị lơ lớ miền khác thì chọn bản 2, vẫn lơ lớ mới dùng bản 3. Điểm do máy so chất giọng: ghi âm thật của cùng một người so với nhau cũng chỉ khoảng 80 đến 90 điểm. Tai ông mới là chuẩn.</p>
+<div id="kq" hidden><p class="small">Ông nghe giọng gốc rồi so với bản nhân bản. Chưa ưng thì bấm tạo thêm bản khác, tối đa 3 bản. Điểm là máy so độ giống với giọng gốc trên thang 100: ghi âm thật của cùng một người so với nhau cũng chỉ khoảng 80 đến 90. Tai ông mới là chuẩn.</p>
 <h3>Giọng gốc</h3><audio id="goc2" controls></audio><div id="ban"></div>
+<button id="them" type="button">Chưa ưng, tạo bản 2</button>
 <button id="lai" type="button" class="phu">🎲 Đọc lại câu thử bằng bản đang chọn</button></div>
 </section>
 
@@ -65,4 +66,4 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <p id="stDs" role="status"></p>
 <p class="small">Giọng chỉ nằm trên trình duyệt của máy này. Muốn dùng ở máy khác, ở điện thoại hoặc trong tool trên Win thì ông xuất ra file rồi nhập vào bên đó. Xóa dữ liệu trình duyệt là mất giọng, nên ông xuất một bản để dành.</p></section>
 <p class="small">Dùng VieNeu‑TTS v3 Turbo, MOSS‑Audio‑Tokenizer‑Nano và sea‑g2p (Apache 2.0). Không dùng giọng người khác khi họ chưa đồng ý, không giả giọng để lừa người.</p>
-</main><script src="nhan-ban-giong.js?v=6"></script></body></html>
+</main><script src="nhan-ban-giong.js?v=7"></script></body></html>
