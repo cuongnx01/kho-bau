@@ -1,5 +1,5 @@
 'use strict';
-const get=id=>document.getElementById(id), query=get('query'), names=['age','region','sex','source','kind'], fields=names.map(get);
+const get=id=>document.getElementById(id), query=get('query'), names=['age','region','sex','kind'], fields=names.map(get);
 const cards=[...document.querySelectorAll('#voices article')], picks=[...document.querySelectorAll('[data-pick]')];
 const status=get('count'), empty=get('empty'), more=get('more');
 const agesKid=new Set(['3–5','6–10','11–15','kid-unknown']);
