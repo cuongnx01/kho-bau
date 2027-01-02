@@ -13,7 +13,7 @@ audio{width:100%;margin-top:8px}.small{color:#aab6cf;font-size:14px}.ck{display:
 .diem{font-weight:600;color:#9ee6d3}.canh{color:#ffd88a}.loi{color:#ffb3bd}progress{width:100%;height:10px}[hidden]{display:none!important}
 blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px;border-left:4px solid #9ee6d3}ul{padding-left:20px;margin:6px 0}
 @media(max-width:520px){.hai{grid-template-columns:1fr}button,.nut{width:100%;box-sizing:border-box;margin-right:0;text-align:center}}
-</style><script src="giong-rieng.js?v=1"></script><script src="nav.js?v=202701021" defer></script></head><body><main>
+</style><script src="giong-rieng.js?v=2"></script><script src="nav.js?v=202701021" defer></script></head><body><main>
 <p><a href="index.html">← Trang chủ</a></p>
 <h1>🧬 Nhân bản giọng</h1>
 <p class="small">Đưa một đoạn ghi âm vào, trang lấy chất giọng rồi đọc được mọi chữ bằng giọng đó. Làm hết trong máy của ông, không gửi ghi âm đi đâu, không tốn tiền.</p>
@@ -35,10 +35,12 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 
 <section class="box" id="buoc2" hidden aria-labelledby="b2"><h2 id="b2">2. Nhân bản</h2>
 <label class="ck"><input id="ok" type="checkbox"><span>Đây là giọng của tôi, hoặc của người đã đồng ý cho tôi dùng giọng.</span></label>
+<div class="hai"><div><label for="reg">Giọng mẫu là giọng miền nào?</label><select id="reg"><option value="">— Ông chọn miền —</option><option value="Bắc">Miền Bắc</option><option value="Trung">Miền Trung</option><option value="Nam">Miền Nam</option></select></div><div><label for="sex">Nam hay nữ?</label><select id="sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div></div>
+<p class="small">Chọn đúng miền thì giọng đọc ra mới giữ đúng miền đó, không bị lơ lớ sang miền khác.</p>
 <label for="cau">Câu đọc thử (ông sửa tùy ý)</label><textarea id="cau" maxlength="400">Chào cả nhà, đây là giọng đọc vừa được nhân bản. Mọi người nghe thử xem có giống không nhé!</textarea>
 <button id="go" type="button">🧬 Nhân bản giọng này</button><button id="stop" type="button" class="phu" hidden>Dừng</button>
 <p id="st" role="status"></p><progress id="pr" max="100" value="0" hidden aria-label="Tiến độ"></progress>
-<div id="kq" hidden><p class="small">Ông nghe giọng gốc rồi so với từng bản, thấy bản nào giống nhất thì chọn. Điểm do máy so chất giọng: ghi âm thật của cùng một người so với nhau cũng chỉ khoảng 80 đến 90 điểm. Tai ông mới là chuẩn.</p>
+<div id="kq" hidden><p class="small">Ông nghe giọng gốc rồi so với từng bản, thấy bản nào vừa giống vừa đúng giọng miền thì chọn. Bản 1 giữ trọn chất giọng gốc; nếu nghe bị lơ lớ miền khác thì chọn bản 2, vẫn lơ lớ mới dùng bản 3. Điểm do máy so chất giọng: ghi âm thật của cùng một người so với nhau cũng chỉ khoảng 80 đến 90 điểm. Tai ông mới là chuẩn.</p>
 <h3>Giọng gốc</h3><audio id="goc2" controls></audio><div id="ban"></div>
 <button id="lai" type="button" class="phu">🎲 Đọc lại câu thử bằng bản đang chọn</button></div>
 </section>
@@ -54,7 +56,6 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 
 <section class="box" id="buoc3" hidden aria-labelledby="b3"><h2 id="b3">4. Lưu vào kho</h2>
 <label for="ten">Tên giọng</label><input id="ten" type="text" maxlength="60" placeholder="Ví dụ: Giọng Cường">
-<div class="hai"><div><label for="sex">Giới tính</label><select id="sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div><div><label for="reg">Vùng miền</label><select id="reg"><option value="Bắc">Bắc</option><option value="Trung">Trung</option><option value="Nam">Nam</option></select></div></div>
 <button id="luu" type="button">💾 Lưu giọng</button><p id="stLuu" role="status"></p>
 </section>
 
@@ -63,4 +64,4 @@ blockquote{margin:10px 0;padding:12px 14px;background:#202d47;border-radius:10px
 <p id="stDs" role="status"></p>
 <p class="small">Giọng chỉ nằm trên trình duyệt của máy này. Muốn dùng ở máy khác, ở điện thoại hoặc trong tool trên Win thì ông xuất ra file rồi nhập vào bên đó. Xóa dữ liệu trình duyệt là mất giọng, nên ông xuất một bản để dành.</p></section>
 <p class="small">Dùng VieNeu‑TTS v3 Turbo, MOSS‑Audio‑Tokenizer‑Nano và sea‑g2p (Apache 2.0). Không dùng giọng người khác khi họ chưa đồng ý, không giả giọng để lừa người.</p>
-</main><script src="nhan-ban-giong.js?v=2"></script></body></html>
+</main><script src="nhan-ban-giong.js?v=3"></script></body></html>

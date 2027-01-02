@@ -20,13 +20,14 @@ window.GR={
   // Dữ liệu giọng gửi kèm cho bộ đọc; giọng có sẵn thì trả về undefined
   du:k=>{if(!/^rieng:/.test(k||''))return undefined;const g=tim(k);if(!g)throw new Error('giọng nhân bản này không có trên máy đang dùng. Ông nhập file giọng ở mục Nhân bản giọng, hoặc chọn giọng khác');return {e:g.e,c:g.c}},
   mau:k=>{const g=tim(k);if(!g||!g.mau)return '';if(!url.has(g.id))url.set(g.id,URL.createObjectURL(g.mau));return url.get(g.id)},
+  quen:id=>{if(url.has(id)){URL.revokeObjectURL(url.get(id));url.delete(id)}},
   luu:async g=>{g={...g,id:g.id||moi(),t:g.t||Date.now()};await lam('readwrite',s=>s.put(g));await lai();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return g},
   xoa:async id=>{await lam('readwrite',s=>s.delete(id));if(url.has(id)){URL.revokeObjectURL(url.get(id));url.delete(id)}await lai()},
-  xuat:async L=>new Blob([JSON.stringify({loai:'kho-bau-giong',ban:1,giong:await Promise.all(L.map(async g=>({name:g.name,sex:g.sex,region:g.region,e:g.e,c:g.c,diem:g.diem,mau:g.mau?await b64(g.mau):null,goc:g.goc?await b64(g.goc):null})))})],{type:'application/json'}),
+  xuat:async L=>new Blob([JSON.stringify({loai:'kho-bau-giong',ban:1,giong:await Promise.all(L.map(async g=>({name:g.name,sex:g.sex,region:g.region,e:g.e,e0:g.e0||null,c:g.c,diem:g.diem,mau:g.mau?await b64(g.mau):null,goc:g.goc?await b64(g.goc):null})))})],{type:'application/json'}),
   nhap:async f=>{let d;try{d=JSON.parse(await f.text())}catch(e){throw new Error('file này không phải file giọng của Kho báu')}
     if(!d||d.loai!=='kho-bau-giong'||!Array.isArray(d.giong)||!d.giong.length||!d.giong.every(dung))throw new Error('file này không phải file giọng của Kho báu');
     let n=0;for(const g of d.giong){let name=g.name.trim().slice(0,60),i=2;while(ds.some(x=>x.name===name))name=g.name.trim().slice(0,56)+' '+i++;
-      await GR.luu({name,sex:/^(Nam|Nữ)$/.test(g.sex)?g.sex:'',region:/^(Bắc|Trung|Nam)$/.test(g.region)?g.region:'',e:g.e,c:g.c,diem:Number.isFinite(g.diem)?g.diem:null,mau:unb64(g.mau),goc:unb64(g.goc)});n++}
+      await GR.luu({name,sex:/^(Nam|Nữ)$/.test(g.sex)?g.sex:'',region:/^(Bắc|Trung|Nam)$/.test(g.region)?g.region:'',e:g.e,e0:so(g.e0,192)?g.e0:null,c:g.c,diem:Number.isFinite(g.diem)?g.diem:null,mau:unb64(g.mau),goc:unb64(g.goc)});n++}
     return n},
 };
 })();

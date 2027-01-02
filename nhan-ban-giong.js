@@ -88,6 +88,16 @@ $('rec').onclick=async()=>{
   r.start();$('rec').textContent='⏹ Dừng thu';$('rec').classList.add('ghi');
 };
 
+/* ---------- giữ đúng vùng miền: đẩy chất giọng về phía trung bình của miền đã chọn (đo từ giọng người thật 3 miền) ---------- */
+let bangMien=null;
+const layMien=()=>bangMien||=fetch('tts/nb/mien.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{bangMien=null;throw new Error('mạng bị đứt khi tải bảng giọng miền, ông bấm lại nhé')});
+async function giuMien(e,region,sex,t){
+  const M=await layMien(),R={'Bắc':'N','Nam':'S','Trung':'C'}[region],g=sex==='Nữ'?0:1;if(!R||!t)return e;
+  const k=['N','S','C'].filter(x=>x!==R),z=Math.hypot(...e),m=e.map((v,i)=>v/z+t*(M[R][g][i]-(M[k[0]][g][i]+M[k[1]][g][i])/2)),y=Math.hypot(...m);
+  return m.map(v=>+(v/y*z).toFixed(6));
+}
+const MUC=[['giữ nguyên giọng gốc',0],['giọng gốc, giữ đúng miền',1],['giữ miền mạnh hơn',1.6]],MUC_TOT=1;
+
 /* ---------- bước 2: nhân bản ---------- */
 function boKq(){kq=null;dsDoc();$('kq').hidden=true;$('buoc3').hidden=true;$('ban').textContent='';$('stLuu').textContent='';say('')}
 const ban=v=>{for(const i of ['go','lai','luu','file','rec','doc','gd'])$(i).disabled=v;$('stop').hidden=!v||noi!=='st';$('docDung').hidden=!v||noi==='st';if(!v)pr(null)};
@@ -97,7 +107,7 @@ function hien(){
   const B=$('ban');B.textContent='';
   kq.list.forEach((g,i)=>{const d=document.createElement('div');d.className='the'+(i===chon?' chon':'');
     d.innerHTML='<div class="dau"><label><input type="radio" name="ban"><span></span></label><span class="diem"></span></div><audio controls preload="metadata"></audio>';
-    d.querySelector('label span').textContent='Bản '+(i+1)+(kq.list.length>1&&i===kq.tot?' (máy chấm giống nhất)':'');
+    d.querySelector('label span').textContent='Bản '+(i+1)+': '+g.ten+(kq.list.length>1&&i===1?' (nên thử trước)':'');
     d.querySelector('.diem').textContent=muc(g.diem)+' · '+Math.max(0,Math.round(g.diem*100))+'/100';
     const r=d.querySelector('input');r.checked=i===chon;r.onchange=()=>{chon=i;dsDoc('moi');[...B.children].forEach((c,k)=>c.classList.toggle('chon',k===i))};
     d.querySelector('audio').src=g.url;B.append(d)});
@@ -107,17 +117,19 @@ document.addEventListener('play',e=>{for(const a of document.querySelectorAll('a
 $('go').onclick=async()=>{
   if(!x)return;
   if(!$('ok').checked){say('Ông đánh dấu vào ô xác nhận giọng ở trên rồi bấm lại nhé.','canh');$('ok').focus();return}
-  const cau=$('cau').value.trim();if(!/[\p{L}\p{N}]/u.test(cau)){say('Ông gõ câu đọc thử đã.','canh');return}
+  if(!$('reg').value){say('Ông chọn giọng mẫu là miền nào đã nhé.','canh');$('reg').focus();return}
+  const region=$('reg').value,sex=$('sex').value,cau=$('cau').value.trim();if(!/[\p{L}\p{N}]/u.test(cau)){say('Ông gõ câu đọc thử đã.','canh');return}
   const my=++chay;boKq();ban(true);say('Đang chuẩn bị…');
   try{
     const auto=$('auto').checked,f=+$('from').value,segs=auto?info.list.map(s=>[s.a,s.b]):[[f,Math.min(x.length/SR,f+ +$('len').value)]];
     if(segs[0][1]-segs[0][0]<2.5)throw new Error('đoạn chọn ngắn quá, ông kéo lại');
-    const r=await goi({t:'lay',x,segs,loc:$('loc').checked,chon:!auto,lay:phone?1:3,nhe:phone});
-    kq={list:r.list,chuan:r.chuan,tot:0};chon=0;
+    const r=await goi({t:'lay',x,segs,loc:$('loc').checked,chon:!auto,lay:2,nhe:phone}),goc=r.list[1]&&!phone?r.list[1]:r.list[0];
+    const L=[];for(const [ten,t] of phone?[MUC[1]]:MUC)L.push({...goc,e0:goc.e,e:await giuMien(goc.e,region,sex,t),ten,region,sex});
+    kq={list:L,chuan:r.chuan};chon=0;
     for(let i=0;i<kq.list.length;i++){const g=kq.list[i];
       g.mau=await docChu(cau,{e:g.e,c:g.c},kq.list.length>1?'Đang đọc thử bản '+(i+1)+' / '+kq.list.length+'…':'Đang đọc thử…');
       pr(Math.round((i+1)/kq.list.length*100));g.diem=await cham(g.mau);g.url=U(g.mau);g.goc=wav(g.w)}
-    kq.list.forEach((g,i)=>{if(g.diem>kq.list[kq.tot].diem)kq.tot=i});chon=kq.tot;
+    chon=phone?0:1;
     $('goc2').src=U(kq.list[chon].goc);hien();dsDoc('moi');$('kq').hidden=false;$('buoc3').hidden=false;
     say(r.khac<.45?'Xong, nhưng giọng mẫu hình như có nhiều người nói hoặc lẫn nhạc. Nếu nghe không giống, ông bỏ dấu "Tự chọn đoạn" rồi kéo tới chỗ chỉ có giọng cần lấy.':'✅ Xong. Ông nghe và so, rồi gõ chữ ở ngay phần dưới cho giọng này đọc.',r.khac<.45?'canh':'');
   }catch(e){boKq();say(e.message==='dừng'?'Đã dừng.':'Chưa làm được: '+e.message+'.',e.message==='dừng'?'':'loi')}
@@ -160,7 +172,7 @@ $('luu').onclick=async()=>{
   const name=$('ten').value.trim();if(!name){$('stLuu').textContent='Ông đặt tên cho giọng đã.';$('ten').focus();return}
   if(GR.list().some(g=>g.name===name)){$('stLuu').textContent='Đã có giọng tên này rồi, ông đặt tên khác nhé.';$('ten').focus();return}
   const g=kq.list[chon];$('luu').disabled=true;
-  try{const r=await GR.luu({name,sex:$('sex').value,region:$('reg').value,e:g.e,c:g.c,diem:g.diem,mau:g.mau,goc:g.goc});ds();$('ten').value='';
+  try{const r=await GR.luu({name,sex:g.sex,region:g.region,e0:g.e===g.e0?null:g.e0,e:g.e,c:g.c,diem:g.diem,mau:g.mau,goc:g.goc});ds();$('ten').value='';
     $('stLuu').textContent='✅ Đã lưu "'+name+'". Giọng này giờ có ở Kho giọng, Chữ thành giọng nói, Chuyển giọng và Làm phim. ';const a=document.createElement('a');a.href='chu-thanh-giong.html?giong='+r.id;a.textContent='Dùng ngay';$('stLuu').append(a)}
   catch(e){$('stLuu').textContent='Máy không cho lưu ('+(e.message||e.name)+'). Nếu đang mở cửa sổ ẩn danh, ông mở cửa sổ thường rồi làm lại.'}
   finally{$('luu').disabled=false}
@@ -171,15 +183,21 @@ function ds(){dsDoc();
   const L=GR.list(),D=$('ds');D.textContent='';$('xuatHet').hidden=L.length<2;
   if(!L.length){const p=document.createElement('p');p.className='small';p.textContent='Chưa có giọng nào. Ông làm theo 3 bước ở trên nhé.';D.append(p)}
   for(const g of L){const d=document.createElement('div');d.className='the';
-    d.innerHTML='<div class="dau"><h3></h3><span class="small"></span></div><audio controls preload="none"></audio><button type="button">✍️ Nhập chữ để đọc</button><a class="nut phu">Mở ở Chữ thành giọng nói</a><button type="button" class="phu">Đổi tên</button><button type="button" class="phu">⬇️ Xuất file</button><button type="button" class="phu">Xóa</button>';
+    d.innerHTML='<div class="dau"><h3></h3><span class="small"></span></div><audio controls preload="none"></audio><button type="button">✍️ Nhập chữ để đọc</button><a class="nut phu">Mở ở Chữ thành giọng nói</a><button type="button" class="phu">Đổi tên</button><button type="button" class="phu">⬇️ Xuất file</button><button type="button" class="phu">Xóa</button><button type="button" class="phu"></button>';
     d.querySelector('h3').textContent=g.name;d.querySelector('span').textContent=[g.sex,g.region,g.diem!=null?Math.round(g.diem*100)+'/100':''].filter(Boolean).join(' · ');
     const a=d.querySelector('audio');if(g.mau)a.src=GR.mau('rieng:'+g.id);else a.hidden=true;
-    d.querySelector('a').href='chu-thanh-giong.html?giong='+g.id;const [b0,b1,b2,b3]=d.querySelectorAll('button');b0.onclick=()=>{if(!$('gd').disabled)$('gd').value=g.id;$('buocDoc').scrollIntoView({behavior:'smooth',block:'center'});$('chu').focus({preventScroll:true})};
+    d.querySelector('a').href='chu-thanh-giong.html?giong='+g.id;const [b0,b1,b2,b3,b4]=d.querySelectorAll('button');b0.onclick=()=>{if(!$('gd').disabled)$('gd').value=g.id;$('buocDoc').scrollIntoView({behavior:'smooth',block:'center'});$('chu').focus({preventScroll:true})};
     b1.onclick=async()=>{const h=d.querySelector('h3'),i=document.createElement('input');if(h.hidden)return;i.type='text';i.maxLength=60;i.value=g.name;i.setAttribute('aria-label','Tên mới');h.hidden=true;h.after(i);i.focus();i.select();let xong=false;
       const luu=async ok=>{if(xong)return;xong=true;const n=i.value.trim();if(ok&&n&&n!==g.name){if(GR.list().some(y=>y.name===n))$('stDs').textContent='Đã có giọng tên "'+n+'" rồi.';else{await GR.luu({...g,name:n});$('stDs').textContent='Đã đổi tên.'}}ds()};
       i.onkeydown=e=>{if(e.key==='Enter')luu(true);if(e.key==='Escape')luu(false)};i.onblur=()=>luu(true)};
     b2.onclick=async()=>taive(await GR.xuat([g]),'Kho bau - '+ten(g.name)+'.json');
     b3.onclick=async()=>{if(b3.dataset.hoi){await GR.xoa(g.id);$('stDs').textContent='Đã xóa "'+g.name+'".';ds()}else{b3.dataset.hoi=1;b3.textContent='Bấm lần nữa để xóa hẳn';setTimeout(()=>{if(b3.isConnected){delete b3.dataset.hoi;b3.textContent='Xóa'}},4000)}};
+    b4.textContent=g.e0?'🧭 Bỏ chỉnh miền':'🧭 Sửa cho đúng giọng miền '+(g.region||'Bắc');
+    b4.onclick=async()=>{if(chay)return;const st=$('stDs');chay=1;noi='stDs';ban(true);
+      try{const n={...g,region:g.region||'Bắc'};if(g.e0){n.e=g.e0;n.e0=null}else{n.e0=g.e;n.e=await giuMien(g.e,n.region,g.sex,MUC_TOT)}
+        n.mau=await docChu('Chào cả nhà, đây là giọng đọc vừa được nhân bản. Mọi người nghe thử xem có giống không nhé!',{e:n.e,c:n.c},'Đang đọc lại "'+g.name+'"…');n.diem=null;GR.quen(g.id);await GR.luu(n);ds();st.textContent=n.e0?'✅ Đã sửa "'+g.name+'" theo giọng miền '+n.region+'. Ông nghe lại nhé.':'Đã trả "'+g.name+'" về như cũ.'}
+      catch(e){st.textContent=e.message==='dừng'?'Đã dừng.':'Chưa sửa được: '+e.message+'.'}
+      finally{chay=0;ban(false);noi='st'}};
     D.append(d)}
 }
 $('xuatHet').onclick=async()=>taive(await GR.xuat(GR.list()),'Giong nhan ban Kho bau.json');
