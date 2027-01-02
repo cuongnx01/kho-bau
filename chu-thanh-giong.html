@@ -29,7 +29,7 @@ audio{width:100%;margin-top:16px}.small{color:#aab6cf;font-size:14px}
 <p id="status" role="status"></p>
 <audio id="player" controls hidden></audio>
 </div>
-<p class="small">Lấy bài từ link nhờ dịch vụ r.jina.ai nên một số trang chặn thì phải chép chữ dán tay. Giọng máy tạo từ Piper VAIS1000, dữ liệu VAIS‑1000 của Truong Do (CC BY 4.0), các kiểu VAIS1000 khác là bản chỉnh cao độ; khi đăng công khai nhớ ghi nguồn này. Nhóm V3 dùng VieNeu‑TTS v3 Turbo và sea‑g2p (Apache 2.0).</p>
+<p class="small">Lấy bài từ link nhờ dịch vụ r.jina.ai nên một số trang chặn thì phải chép chữ dán tay. Giọng máy tạo từ Piper VAIS1000, dữ liệu VAIS‑1000 của Truong Do (CC BY 4.0), các kiểu VAIS1000 khác là bản chỉnh cao độ; khi đăng công khai nhớ ghi nguồn này. Các giọng còn lại dùng VieNeu‑TTS v3 Turbo và sea‑g2p (Apache 2.0).</p>
 </main>
 <script>
 'use strict';
@@ -68,7 +68,7 @@ function sampleUrl(){
 const hear=()=>{demo.src=sampleUrl();demo.play().catch(()=>say('Ông bấm "Nghe thử giọng này" nhé.'))};
 $('try').onclick=hear;
 $('voice').onchange=()=>{hear();$('player').pause();$('player').hidden=true;$('save').hidden=true;say('');start($('voice').value.startsWith('v3:')?'v3':'vais')};
-fetch('tts/giong.json').then(r=>r.json()).then(d=>{
+fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(d=>{
   const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
   const vais=$('voice').firstElementChild;
   for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));

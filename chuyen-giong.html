@@ -241,7 +241,7 @@ function speak(text,voiceKey,speed){
   });
 }
 function killTts(){if(tw){tw.terminate();tw=null}if(pend){const p=pend;pend=null;p.no(new Error('đã dừng'))}}
-fetch('tts/giong.json').then(r=>r.json()).then(d=>{
+fetch('tts/giong.json?v=20270102').then(r=>r.json()).then(d=>{
   const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [value,text] of items){const o=document.createElement('option');o.value=value;o.textContent=text;g.append(o)}$('voice').append(g)};
   for(const [label,items] of d.groups)group(label,items.map(([src,,,,key,text])=>{v3['v3:'+src]=key;return ['v3:'+src,text]}));
   const vg=document.createElement('optgroup');vg.label='Đọc ngay trên web · VAIS1000';
